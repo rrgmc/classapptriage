@@ -15,6 +15,12 @@ val keystoreProperties = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
+// The version is the release tag: CI passes -PappVersion=X.Y.Z[-rc.N]. Never hand-edit it.
+val appVersion = (findProperty("appVersion") as String?) ?: "0.0.0-dev"
+val appVersionCode = appVersion.substringBefore('-').split('.').map { it.toInt() }
+    .let { (major, minor, patch) -> major * 10_000 + minor * 100 + patch }
+    .coerceAtLeast(1)
+
 android {
     namespace = "com.rrgmc.classapptriage"
     compileSdk = 35
@@ -23,8 +29,8 @@ android {
         applicationId = "com.rrgmc.classapptriage"
         minSdk = 26
         targetSdk = 35
-        versionCode = 9
-        versionName = "0.5.0"
+        versionCode = appVersionCode
+        versionName = appVersion
     }
 
     signingConfigs {
