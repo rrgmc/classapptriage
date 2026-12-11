@@ -1,24 +1,46 @@
 name: Android
 
+# Custom CI and release (personal-rules `custom: [ci, release]`): /personal-rules:check audits its
+# contract and never replaces it. Pull request runs are titled "PR #<number>: <title>".
+run-name: >-
+  ${{ github.event_name == 'pull_request'
+  && format('PR #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title)
+  || '' }}
+
 on:
   workflow_dispatch:
   push:
     branches: [master]
-    # Path filters are not evaluated for tag pushes, so every v* tag builds and releases.
+    # A v* tag runs the whole CI, then publishes the release with the APK.
     tags: ["v*"]
-    paths: ["android/**", ".github/workflows/android.yml"]
+  # labeled/unlabeled: the label ci:full builds everything; adding or removing it re-runs CI.
   pull_request:
-    paths: ["android/**", ".github/workflows/android.yml"]
-
-concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  merge_group:
 
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run; every other run (master, tags) finishes.
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # What changed: documentation-only changes (docs/, *.md, changelog.d/) build nothing.
+  changes:
+    uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v0.12.0
+    with:
+      components: |
+        android: android
+
   build:
+    needs: changes
+    if: >-
+      startsWith(github.ref, 'refs/tags/v')
+      || needs.changes.outputs.shared == 'true'
+      || contains(fromJSON(needs.changes.outputs.components), 'android')
+      || (needs.changes.outputs.code == 'true' && needs.changes.outputs.full == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     defaults:
@@ -32,33 +54,56 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Test, lint and build
-        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+        env:
+          REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # On a release tag the APK carries the tag's version; elsewhere a dev version.
+          version_arg=
+          case "$REF" in refs/tags/v*) version_arg="-PappVersion=${TAG#v}" ;; esac
+          ./gradlew --no-daemon $version_arg testDebugUnitTest lintDebug assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: debug-apk
+          name: release-debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 7
 
-  # On a v* tag, attach the debug APK to that tag's GitHub release, creating the release if
-  # it doesn't exist yet (it may already exist when the tag was created from the Releases page).
-  release:
+  # Fragments in changelog.d/ on pull requests.
+  changelog:
+    needs: changes
+    if: github.event_name == 'pull_request'
+    uses: RangelReale/personal-ai-rules/.github/workflows/changelog-check.yml@v0.12.0
+
+  # On a v* tag: the tag is vX.Y.Z[-rc.N] and on master.
+  release-check:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.12.0
+
+  # Publishes the release once the build passed on the tag: a prerelease for -rc.N, notes from
+  # CHANGELOG.md's section for the version, and the debug APK attached.
+  release:
+    needs: [release-check, build]
     permissions:
       contents: write
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.12.0
+    with:
+      tag: ${{ needs.release-check.outputs.tag }}
+      version: ${{ needs.release-check.outputs.version }}
+      prerelease: ${{ needs.release-check.outputs.prerelease }}
+      title: ${{ needs.release-check.outputs.tag }}
+
+  # The one check to require if master is ever protected. Skipped jobs pass.
+  ci-result:
+    name: CI result
+    needs: [changes, build, changelog, release-check, release]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: debug-apk
-          path: apk
-      - name: Create release and upload APK
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 \
-            || gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
-          gh release upload "$TAG" apk/*.apk --clobber
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in success | skipped) ;; *) exit 1 ;; esac
+          done
