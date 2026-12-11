@@ -1,0 +1,16 @@
+# personal-rules: what this repository opted into. /personal-rules:check audits against it, and
+# the always-on rules read `stage` to decide how work reaches master.
+version: 0.12.0             # personal-rules version last applied
+stage: early                # early: merge locally, no CI | established: PR-only master, CI result required
+language: none              # the main language, which holds the version: android | rust | go | cpp | none
+features: [ci, release, changelog, license]  # any of: ci, release, changelog, dependabot, license, update-check
+release-environment: ''     # GitHub environment holding the signing secrets; '' = repository secrets
+# Features whose workflow the repository writes itself (ci, release): check audits what the rules
+# rely on, and never replaces the file with the template. Both live in .github/workflows/android.yml.
+custom: [ci, release]
+# Other parts of the repository, each in its own folder, built on the main code:
+components:
+  - name: android
+    language: android
+    path: android
+    native: none
