@@ -34,3 +34,7 @@ no analytics or tracking.
 ## License
 
 [MIT](LICENSE)
+
+## Author
+
+Rangel Reale <realerangel@gmail.com>
