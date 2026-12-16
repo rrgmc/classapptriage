@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ClassApp Triage app icon: a plain copy of the Android adaptive launcher icon
+     (android/app/src/main/res/drawable/ic_launcher_foreground.xml on the
+     ic_launcher_background color), cropped to the 72x72 visible area of the
+     108x108 icon. Update it whenever the launcher icon changes. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
+  <defs>
+    <linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="2.25" y1="0" x2="140.5" y2="0">
+      <stop offset="0" stop-color="#03AC6D"/>
+      <stop offset="0.49" stop-color="#FAB23B"/>
+      <stop offset="1" stop-color="#EC355E"/>
+    </linearGradient>
+  </defs>
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#FFFFFF"/>
+  <g transform="translate(21.9 26.4) scale(0.41)">
+    <path fill="#015EDB" d="M154.2,62.5c0-32.8-34-59.4-76-59.4s-76,26.6-76,59.4s34,59.4,76,59.4c6.6,0,13.2-0.7,19.6-2.1l23.1,11.6v-19.8C141.1,100.9,154.2,82.9,154.2,62.5z"/>
+    <path fill="url(#arc)" d="M7,67.3C7,34.5,41,7.9,83,7.9c23,0,43.6,8,57.5,20.6C126.8,13.2,104,3.2,78.2,3.2c-42,0-76,26.6-76,59.4c0,14.8,7,28.3,18.5,38.8C12.1,91.7,7,80,7,67.3z"/>
+    <path fill="#FFFFFF" d="M46,36 H110 Q114,36 111.5,39.5 L86,70 V92 Q86,94.5 83.8,95.6 L73.2,100.6 Q70,102 70,98.5 V70 L44.5,39.5 Q42,36 46,36 Z"/>
+  </g>
+</svg>
