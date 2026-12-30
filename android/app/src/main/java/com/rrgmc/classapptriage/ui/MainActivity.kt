@@ -16,6 +16,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.rrgmc.classapptriage.ClassAppTriageApp
 import com.rrgmc.classapptriage.notify.ImportantNotifier
 import com.rrgmc.classapptriage.ui.entity.EntityPickerScreen
 import com.rrgmc.classapptriage.ui.login.LoginScreen
@@ -27,6 +28,7 @@ import com.rrgmc.classapptriage.ui.rules.RuleDraft
 import com.rrgmc.classapptriage.ui.rules.RuleEditScreen
 import com.rrgmc.classapptriage.ui.rules.RulesScreen
 import com.rrgmc.classapptriage.ui.theme.ClassAppTriageTheme
+import com.rrgmc.classapptriage.ui.updates.UpdateDialog
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
@@ -40,6 +42,12 @@ class MainActivity : ComponentActivity() {
         setContent {
             ClassAppTriageTheme { AppRoot(openMessage) }
         }
+    }
+
+    /** Also on each return to the app, which can stay open for days. */
+    override fun onStart() {
+        super.onStart()
+        (application as ClassAppTriageApp).container.updates.checkIfDue()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -63,6 +71,7 @@ fun AppRoot(openMessage: MutableStateFlow<Long?>) {
     } else {
         MainNav(openMessage)
     }
+    UpdateDialog(container.updates)
 }
 
 private object Routes {

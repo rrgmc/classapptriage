@@ -219,4 +219,13 @@
         <item quantity="one">%d like</item>
         <item quantity="other">%d likes</item>
     </plurals>
+
+    <!-- Updates of the app -->
+    <string name="update_title">Version %1$s is available</string>
+    <string name="update_current">You have version %1$s.</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_open_failed">Can\'t open the download</string>
+    <string name="action_check_updates">Check for updates</string>
+    <string name="action_download_update">Download version %1$s</string>
 </resources>

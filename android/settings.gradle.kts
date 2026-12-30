@@ -13,7 +13,7 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // com.github.rrgmc.classapp-lib, built from the tags of rrgmc/classapp-lib.
+        // Built from the tags and commits of rrgmc/classapp-lib and RangelReale/personal-ai-shared.
         maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\..*") } }
     }
 }

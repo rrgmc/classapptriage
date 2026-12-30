@@ -14,6 +14,10 @@ coil = "3.1.0"
 credentials = "1.5.0"
 work = "2.10.0"
 classapp = "v0.1.0"
+# The update-check module of personal-ai-shared: a commit until v0.6.0 is released.
+personalAiShared = "a438f19579"
+# Android's own org.json, which that module reads with. In JVM tests the SDK only has stubs of it.
+androidJson = "0.0.20131108.vaadin1"
 
 [libraries]
 classapp = { group = "com.github.rrgmc.classapp-lib", name = "classapp", version.ref = "classapp" }
@@ -34,6 +38,9 @@ kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 okhttp-mockwebserver = { group = "com.squareup.okhttp3", name = "mockwebserver", version.ref = "okhttp" }
+# JitPack leaves out the module's name, update-check, while the repository publishes only one.
+personal-ai-shared-update-check = { group = "com.github.RangelReale", name = "personal-ai-shared", version.ref = "personalAiShared" }
+android-json = { group = "com.vaadin.external.google", name = "android-json", version.ref = "androidJson" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
 androidx-credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
