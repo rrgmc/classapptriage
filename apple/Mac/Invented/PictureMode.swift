@@ -24,7 +24,7 @@
             await app.services.library.reload()
             app.window.followLibrary()
             await prepare(app)
-            await prepareMomentsAndPolls(app)
+            await changeMomentsAndPolls(app)
             if let data = try? await export(app) {
                 FileHandle.standardOutput.write(data)
                 return finish(nil)
@@ -76,6 +76,8 @@
                 }
                 await app.window.reader.waitUntilDone()
             }
+            await loadMomentsAndPolls(app)
+            await prepareActions(app)
             if InventedMode.has("--renew") { app.window.isSigningIn = true }
         }
 

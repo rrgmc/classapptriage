@@ -17,6 +17,11 @@
             return state.withLock { state in
                 state.operations.append(operation)
                 let variables = (try? JSONSerialization.jsonObject(with: variables)) as? [String: Any] ?? [:]
+                if ["updateRecipientInBatch", "createMessageStatusInBatch"].contains(operation),
+                    state.behavior.hasFaultyChanges
+                {
+                    return (503, Data("<html>Service unavailable</html>".utf8))
+                }
                 do {
                     let data = try Self.run(operation, Arguments(variables), isAuthorized: isAuthorized, state: &state)
                     return (200, Self.json(["data": data]))
@@ -108,11 +113,13 @@
                 try state.content.vote(poll: arguments.int("surveyId"), option: arguments.int("surveyOptionId"))
                 return ["createSurveyResult": [:] as [String: Any]]
             case "updateRecipientInBatch":
+                try accept(arguments, state: &state)
                 for id in arguments.ints("messagesId") {
                     state.content.setUnread(arguments.text("status") == "AS_UNREAD", id: id, inboxID: inboxID)
                 }
                 return ["updateRecipientInBatch": [:] as [String: Any]]
             case "createMessageStatusInBatch":
+                try accept(arguments, state: &state)
                 for id in arguments.ints("messagesId") { state.content.delete(id: id, inboxID: inboxID) }
                 return ["createMessageStatusInBatch": [:] as [String: Any]]
             case "EntityMomentsQuery":
@@ -127,6 +134,21 @@
                 return [operation: [:] as [String: Any]]
             default:
                 throw Rejection(message: "Invalid request")
+            }
+        }
+
+        /// Records a request that changes messages, or rejects it.
+        private static func accept(_ arguments: Arguments, state: inout State) throws {
+            let change = ReceivedChange(
+                inboxID: arguments.int("entityId"), messageIDs: arguments.ints("messagesId"),
+                status: arguments.text("status"))
+            if !state.behavior.rejectedMessages.isDisjoint(with: change.messageIDs) {
+                throw Rejection(message: "Mensagem rejeitada pelo servidor inventado")
+            }
+            state.receivedChanges.append(change)
+            if let left = state.behavior.changesUntilOffline {
+                state.behavior.changesUntilOffline = left > 1 ? left - 1 : nil
+                if left <= 1 { state.behavior.isOffline = true }
             }
         }
 

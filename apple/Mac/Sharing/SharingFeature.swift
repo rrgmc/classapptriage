@@ -91,10 +91,13 @@ struct SharingContextMenuItems: View {
     }
 
     var body: some View {
-        Menu(.Sharing.share) { ShareFormItems(window: window, message: message) }
-            .disabled(message == nil || window.sharing.isWorking)
-        Button(.Sharing.copyText) { if let message { window.sharing.copyText(of: message) } }
-            .disabled(message == nil)
+        if keys.count == 1 {
+            Menu(.Sharing.share) { ShareFormItems(window: window, message: message) }
+                .disabled(message == nil || window.sharing.isWorking)
+            Button(.Sharing.copyText) { if let message { window.sharing.copyText(of: message) } }
+                .disabled(message == nil)
+            Divider()
+        }
     }
 }
 

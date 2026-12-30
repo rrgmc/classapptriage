@@ -62,6 +62,20 @@ struct MomentsTests {
         app.remove()
     }
 
+    @Test func commandsForMessagesDoNothingInTheMoments() async throws {
+        let app = TestApp()
+        await app.start()
+        let window = app.model.window
+        window.open(key(1002))
+        await window.reader.waitUntilDone()
+        #expect(window.sharedMessage != nil)
+        window.show(.moments)
+        await window.reader.waitUntilDone()
+        #expect(window.selectedMessages.isEmpty && !window.hasMailboxActions)
+        #expect(window.sharedMessage == nil)
+        app.remove()
+    }
+
     @Test func aVideoPlaysFromThisMacAndStopsWithItsMoment() async throws {
         let app = TestApp()
         _ = try await openMoments(app)

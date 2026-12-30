@@ -13,8 +13,7 @@ struct MenuBar: Commands {
         }
         CommandGroup(replacing: .printItem) { PrintMenuItems() }
 
-        // The Edit menu.
-        ActionsUndoCommands(app: app)
+        // The Edit menu. Undo and Redo are those of the window's undo manager.
         CommandGroup(after: .textEditing) { SearchMenuItems() }
 
         // The View menu.

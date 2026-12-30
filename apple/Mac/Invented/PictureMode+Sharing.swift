@@ -6,36 +6,37 @@
 
     /// The arguments of `--picture` for moments, polls and sharing.
     extension PictureMode {
-        /// Opens a moment and answers a poll, as the arguments say. `--message` already opened its message.
-        static func prepareMomentsAndPolls(_ app: AppModel) async {
+        /// Loads the moments or the polls that the window shows, and opens a moment.
+        static func loadMomentsAndPolls(_ app: AppModel) async {
             let feed = app.window.momentsFeed
             feed?.refresh()
             await feed?.waitUntilDone()
-            let moment = InventedMode.value(of: "--moment").flatMap { Int($0) }
-            if let moment { app.window.moments.selection = moment }
+            if let moment = InventedMode.value(of: "--moment") { app.window.moments.selection = Int(moment) }
             let polls = app.window.reader.key.map(app.services.polls.polls)
             polls?.load()
             await polls?.waitUntilDone()
+        }
 
-            if InventedMode.has("--then-offline") {
-                InventedMode.server.behavior.isOffline = true
-                app.services.sync.sync()
-                await app.services.sync.waitUntilDone()
-            }
+        /// Likes the open moment, plays its video or answers a poll, as the arguments say.
+        static func changeMomentsAndPolls(_ app: AppModel) async {
             func operations(_ argument: String) -> Set<String> {
                 Set((InventedMode.value(of: argument) ?? "").split(separator: ",").map(String.init))
             }
             InventedMode.server.behavior.lostAnswers = operations("--lost")
             InventedMode.server.behavior.unreachableOperations = operations("--unreachable")
 
-            if let moment, InventedMode.has("--like") { feed?.toggleLike(moment) }
+            if InventedMode.has("--like"), let moment = app.window.openMoment {
+                app.window.momentsFeed?.toggleLike(moment.id)
+            }
             if InventedMode.has("--play"), let file = app.window.targetMomentFile { app.window.moments.play(file.file) }
-            if let polls, let option = InventedMode.value(of: "--answer").flatMap({ Int($0) }),
+            if let polls = app.window.reader.key.map(app.services.polls.polls),
+                let option = InventedMode.value(of: "--answer").flatMap({ Int($0) }),
                 let poll = polls.polls?.first(where: { $0.options.contains { $0.id == option } })
             {
                 polls.answer(poll.id, with: option)
                 await polls.waitUntilDone()
             }
+            if InventedMode.has("--print"), let message = app.window.sharedMessage { app.window.sharing.print(message) }
         }
 
         /// What the open message looks like when it is shared: `--export=pdf`, `--export=text`, or

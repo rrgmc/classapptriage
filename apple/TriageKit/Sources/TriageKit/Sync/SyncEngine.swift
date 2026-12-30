@@ -54,19 +54,19 @@ public struct SyncReport: Sendable {
 actor SyncEngine {
     private let store: MailStore
     private let files: FileCache
-    private let changeSender: (any ChangeSender)?
+    private let changes: ChangeDelivery
 
     /// How many full messages of an inbox one sync fetches ahead. The next syncs fetch the rest, so that
     /// the server does not get hundreds of requests at once.
     static let contentsPerSync = 50
 
-    init(store: MailStore, files: FileCache, changeSender: (any ChangeSender)?) {
+    init(store: MailStore, files: FileCache, changes: ChangeDelivery) {
         self.store = store
         self.files = files
-        self.changeSender = changeSender
+        self.changes = changes
     }
 
-    /// Sends the waiting changes, and then loads the inboxes, their messages and the contents of messages
+    /// Sends the changes that are due, and then loads the inboxes, their messages and the contents of messages
     /// that the person has read. It throws only when its task is canceled.
     func run(
         with client: ClassAppClient, messagesToLoad: Int, progress: @Sendable (SyncProgress) async -> Void
@@ -74,7 +74,7 @@ actor SyncEngine {
         var report = SyncReport()
         do {
             await progress(.messages)
-            try await changeSender?.sendWaitingChanges(of: store, with: client)
+            try await changes.sendDueChanges(with: client)
             let viewer = try await client.viewer()
             report.viewer = viewer
             for id in try await store.saveInboxes(viewer.entities) {

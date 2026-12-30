@@ -13,6 +13,7 @@ final class MainWindowModel {
     let search = SearchModel()
     let moments: MomentsModel
     let sharing: SharingModel
+    let actions: ActionsModel
 
     /// The selected mailbox. It is remembered for the next start.
     var mailbox: Mailbox? {
@@ -44,6 +45,8 @@ final class MainWindowModel {
         preview = FilePreview(files: services.files)
         moments = MomentsModel(files: services.files, preview: preview)
         sharing = SharingModel(services: services)
+        actions = ActionsModel(services: services)
+        actions.window = self
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.reader.retry() }
             self?.momentsFeed?.refresh()

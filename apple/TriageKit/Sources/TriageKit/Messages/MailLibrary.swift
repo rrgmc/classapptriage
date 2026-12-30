@@ -9,7 +9,7 @@ public final class MailLibrary {
     public private(set) var inboxes: [InboxContents] = []
     /// False until the stored messages were read for the first time.
     public private(set) var isLoaded = false
-    /// How many changes the server did not get yet.
+    /// How many messages have changes that the server did not get yet.
     public private(set) var waitingChanges = 0
 
     @ObservationIgnored private var lastRequest = 0
@@ -45,7 +45,7 @@ public final class MailLibrary {
         guard request > lastShown else { return }
         lastShown = request
         inboxes = split
-        waitingChanges = stored.reduce(0) { $0 + $1.changes.count { !$0.isSent } }
+        waitingChanges = stored.reduce(0) { $0 + Set($1.changes.filter { !$0.isSent }.map(\.message)).count }
         isLoaded = true
     }
 

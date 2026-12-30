@@ -33,10 +33,10 @@
         /// Nil when the app uses the real server.
         static var environment: TriageEnvironment? {
             guard isOn else { return nil }
-            // Apps that run at the same time need `--data` with names of their own.
-            let name = value(of: "--data") ?? ""
-            let folder = URL.temporaryDirectory.appending(path: "Invented" + name)
-            let suite = "invented" + name
+            // Every debug build shares these. Two that run at the same time need different names.
+            let suffix = value(of: "--data").map { "-\($0)" } ?? ""
+            let folder = URL.temporaryDirectory.appending(path: "Invented" + suffix)
+            let suite = "invented" + suffix
             if !has("--keep") {
                 try? FileManager.default.removeItem(at: folder)
                 UserDefaults.standard.removePersistentDomain(forName: suite)

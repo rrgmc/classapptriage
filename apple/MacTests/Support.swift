@@ -9,6 +9,8 @@ import TriageKit
 struct TestApp {
     let server: InventedServer
     let model: AppModel
+    /// Changes are only sent when a test moves this clock, or syncs.
+    let clock = InventedClock()
     private let folder = URL.temporaryDirectory.appending(path: "tests-\(UUID().uuidString)")
 
     init(_ behavior: InventedServer.Behavior = .init(), signedIn: Bool = true) {
@@ -16,7 +18,7 @@ struct TestApp {
         model = AppModel(
             environment: server.environment(
                 folder: folder, defaults: UserDefaults(suiteName: folder.lastPathComponent)!,
-                tokenStore: MemoryTokenStore(signedIn ? InventedServer.signedIn : nil)))
+                tokenStore: MemoryTokenStore(signedIn ? InventedServer.signedIn : nil), clock: clock))
     }
 
     /// Starts and waits for the first sync.
