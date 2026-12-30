@@ -1,0 +1,1 @@
+- Android: pictures placed inside the text of a message are shown, and are included when it is shared as image or PDF.

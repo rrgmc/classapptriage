@@ -472,8 +472,11 @@ Returns `data.node.message` as a `MessageDetail`.
 - Polls have a query of their own (§5.4.2). Forms, events and charges
   (payments) attached to a message are not part of this query. The list's
   counts (§10.2) tell which ones a message has; apps that don't support them
-  should say so and point to the official app. An HTML-to-text conversion may turn embedded objects in `rendered`
-  into U+FFFC (drawn as an "OBJ" box); drop those characters.
+  should say so and point to the official app.
+- `rendered` can hold pictures as `<img>` elements (§10.4), which are not in
+  `medias`. Show them in their place in the text. An HTML-to-text conversion may
+  turn them, and other embedded objects, into U+FFFC (drawn as an "OBJ" box):
+  replace that character with the picture, or drop it.
 
 #### 5.4.2 Polls
 
@@ -1015,6 +1018,11 @@ opened in an external viewer; `original` is sharp. Despite the web client
 aliasing plain `uri` as `fullUri`, it is not the full-size file for images.
 Apps should both display and open `original` for images, falling back to
 `uri`. Non-image types keep plain `uri`.
+
+Pictures inside a message's HTML (web client only): the web app's editor
+inserts them as `<img src="…">` and replaces pasted `data:image/…` sources with
+the address of an uploaded file. It shows `rendered` as is, so load the `src`
+without a `size`, and accept both `https:` and `data:image/` sources.
 
 A message's page in the web app (read from the web client's routes, not yet
 live-verified) is `https://classapp.com.br/entities/{entityId}/messages/{messageId}`,

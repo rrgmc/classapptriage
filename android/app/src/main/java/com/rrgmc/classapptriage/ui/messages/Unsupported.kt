@@ -7,8 +7,6 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Paid
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.buildAnnotatedString
 import com.rrgmc.classapptriage.R
 import com.rrgmc.classapptriage.api.Message
 
@@ -38,22 +36,4 @@ fun unsupportedContent(m: Message?, pollsShown: Boolean = false): List<Unsupport
     if (m.formsCount > 0) add(UnsupportedContent.FORM)
     if (m.commitmentsCount > 0) add(UnsupportedContent.COMMITMENT)
     if (m.chargesCount > 0) add(UnsupportedContent.CHARGE)
-}
-
-/** Object replacement character: what an embedded object the text can't draw turns into (shown as "OBJ"). */
-const val OBJECT_CHAR = '￼'
-
-/** This text without [OBJECT_CHAR]s, keeping the styles of the rest. */
-fun AnnotatedString.withoutObjects(): AnnotatedString {
-    if (OBJECT_CHAR !in text) return this
-    return buildAnnotatedString {
-        var start = 0
-        while (true) {
-            val i = text.indexOf(OBJECT_CHAR, start)
-            if (i < 0) break
-            append(this@withoutObjects.subSequence(start, i))
-            start = i + 1
-        }
-        append(this@withoutObjects.subSequence(start, text.length))
-    }
 }

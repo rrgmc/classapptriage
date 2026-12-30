@@ -26,7 +26,9 @@ import com.rrgmc.classapptriage.api.MessageDetail
 import com.rrgmc.classapptriage.api.Moment
 import com.rrgmc.classapptriage.api.MomentMedia
 import com.rrgmc.classapptriage.ui.messages.OBJECT_CHAR
+import com.rrgmc.classapptriage.ui.messages.InlineImage
 import com.rrgmc.classapptriage.ui.messages.UnsupportedContent
+import com.rrgmc.classapptriage.ui.messages.inlineImages
 import com.rrgmc.classapptriage.ui.messages.looksLikeHtml
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
@@ -64,17 +66,20 @@ class MessageSharer(private val app: Application) {
             val title = m.subject?.takeIf { it.isNotBlank() } ?: m.summary
             val baseName = titleFileName(title)
             val images = if (format == ShareFormat.TEXT) emptyList() else m.medias.filter { it.isShownImage }
+            val body = body(m.rendered?.takeIf { it.isNotBlank() } ?: m.content.orEmpty())
+            val content = content(m, title, body, unsupported, images, bodyImages = format != ShareFormat.TEXT)
+            suspend fun pictures() = (body.images.map { it.uri } + images.map { it.shareUri }).map { bitmap(it) }
             when (format) {
-                ShareFormat.TEXT -> Shareable(title, text = content(m, title, unsupported, images).plainText())
+                ShareFormat.TEXT -> Shareable(title, text = content.plainText())
                 ShareFormat.ATTACHMENTS -> Shareable(title, files = download(m.medias.map { RemoteFile(it.shareUri, it.filename) }, newDir()))
                 ShareFormat.PDF -> {
-                    val pages = MessagePages(content(m, title, unsupported, images), images.map { bitmap(it) }, PageSpec.PDF)
+                    val pages = MessagePages(content, pictures(), PageSpec.PDF)
                     val file = File(newDir(), shareFileName(baseName, "ClassApp", "pdf", mutableSetOf()))
                     pages.writePdf(file)
                     Shareable(title, files = listOf(file))
                 }
                 ShareFormat.IMAGE -> {
-                    val pages = MessagePages(content(m, title, unsupported, images), images.map { bitmap(it) }, PageSpec.IMAGE)
+                    val pages = MessagePages(content, pictures(), PageSpec.IMAGE)
                     val dir = newDir()
                     Shareable(title, files = pages.writeImages(PageSpec.IMAGE_SCALE) { i, count ->
                         val name = if (count > 1) "$baseName ${i + 1}" else baseName
@@ -104,19 +109,30 @@ class MessageSharer(private val app: Application) {
 
     private fun newDir() = File(root, UUID.randomUUID().toString()).apply { mkdirs() }
 
-    /** [drawn] are the attachments shown as pictures; the names of the others are listed. */
-    private fun content(m: MessageDetail, title: String, unsupported: List<UnsupportedContent>, drawn: List<Media>): SharedMessage {
+    /**
+     * [drawn] are the attachments shown as pictures; the names of the others are
+     * listed. Without [bodyImages], the pictures of the body are named as missing.
+     */
+    private fun content(
+        m: MessageDetail,
+        title: String,
+        body: Body,
+        unsupported: List<UnsupportedContent>,
+        drawn: List<Media>,
+        bodyImages: Boolean,
+    ): SharedMessage {
         val res = app.resources
-        val raw = m.rendered?.takeIf { it.isNotBlank() } ?: m.content.orEmpty()
-        val (body, hasObjects) = body(raw)
         val names = (m.medias - drawn.toSet()).mapNotNull { it.filename?.takeIf(String::isNotBlank) }
-        val missing = unsupported.map { res.getString(it.label) }
-            .ifEmpty { if (hasObjects) listOf(res.getString(R.string.detail_unsupported_title)) else emptyList() }
+        val missing = buildList {
+            if (!bodyImages && body.images.isNotEmpty()) add(res.getString(R.string.row_images))
+            if (unsupported.isEmpty() && body.hasUnknownObjects) add(res.getString(R.string.detail_unsupported_title))
+            unsupported.forEach { add(res.getString(it.label)) }
+        }
         return SharedMessage(
             title = title,
             sender = m.entity?.fullname.orEmpty(),
             date = formatDateTime(m.sentAt ?: m.created, res.configuration.locales[0]),
-            body = body,
+            body = body.text,
             reports = m.reports.filter { it.results.isNotEmpty() },
             footer = buildList {
                 if (names.isNotEmpty()) add(res.getString(R.string.share_attachment_names, names.joinToString(", ")))
@@ -125,10 +141,14 @@ class MessageSharer(private val app: Application) {
         )
     }
 
-    /** The styled body with link addresses and list bullets written out, and whether it had embedded objects. */
-    private fun body(raw: String): Pair<CharSequence, Boolean> {
-        if (!looksLikeHtml(raw)) return raw.trim() to false
+    /** A message's text without its [images], and whether it embedded anything else. */
+    private class Body(val text: CharSequence, val images: List<InlineImage> = emptyList(), val hasUnknownObjects: Boolean = false)
+
+    /** The styled body with link addresses and list bullets written out. */
+    private fun body(raw: String): Body {
+        if (!looksLikeHtml(raw)) return Body(raw.trim())
         val s = SpannableStringBuilder(HtmlCompat.fromHtml(raw, HtmlCompat.FROM_HTML_MODE_COMPACT))
+        val objects = s.inlineImages()
         for (span in s.getSpans(0, s.length, URLSpan::class.java)) {
             val end = s.getSpanEnd(span)
             linkAddress(s.substring(s.getSpanStart(span), end), span.url.orEmpty())?.let { s.insert(end, " ($it)") }
@@ -138,18 +158,14 @@ class MessageSharer(private val app: Application) {
             s.removeSpan(span)
         }
         s.getSpans(0, s.length, ImageSpan::class.java).forEach(s::removeSpan)
-        var hasObjects = false
         for (i in s.indices.reversed()) {
-            if (s[i] == OBJECT_CHAR) {
-                s.delete(i, i + 1)
-                hasObjects = true
-            }
+            if (s[i] == OBJECT_CHAR) s.delete(i, i + 1)
         }
-        return s.trim() to hasObjects
+        return Body(s.trim(), objects.filterNotNull(), hasUnknownObjects = null in objects)
     }
 
-    private suspend fun bitmap(media: Media): Bitmap {
-        val request = ImageRequest.Builder(app).data(media.shareUri).allowHardware(false).build()
+    private suspend fun bitmap(uri: String?): Bitmap {
+        val request = ImageRequest.Builder(app).data(uri).allowHardware(false).build()
         return when (val result = app.imageLoader.execute(request)) {
             is SuccessResult -> result.image.toBitmap()
             is ErrorResult -> throw ClassAppException(app.getString(R.string.share_failed), result.throwable)
