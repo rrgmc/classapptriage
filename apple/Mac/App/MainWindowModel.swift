@@ -10,13 +10,14 @@ final class MainWindowModel {
     let services: TriageServices
     let reader: MessageReader
     let preview: FilePreview
-    let search = SearchModel()
+    let search: SearchModel
 
     /// The selected mailbox. It is remembered for the next start.
     var mailbox: Mailbox? {
         didSet {
             guard mailbox != oldValue else { return }
             services.settings.selectedMailbox = mailbox
+            search.end()
             selection = []
         }
     }
@@ -38,6 +39,7 @@ final class MainWindowModel {
     init(services: TriageServices) {
         self.services = services
         reader = services.makeReader()
+        search = SearchModel(store: services.store)
         preview = FilePreview(files: services.files)
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.reader.retry() }
@@ -49,7 +51,8 @@ final class MainWindowModel {
 
     /// The messages of the list, in its order.
     var messages: [ListedMessage] {
-        mailbox.map { search.results(in: services.library.messages(in: $0)) } ?? []
+        guard let mailbox, let inbox else { return [] }
+        return search.results(in: inbox, kind: mailbox.kind)
     }
 
     /// The selected messages in the order of the list. Commands act on them.
@@ -78,6 +81,7 @@ final class MainWindowModel {
     /// Shows a message in its mailbox.
     func open(_ key: MessageKey) {
         guard let message = services.library.message(key) else { return }
+        search.end()
         mailbox = Mailbox(inboxID: key.inboxID, kind: message.triage.category == .routine ? .routine : .important)
         selection = [key]
     }
