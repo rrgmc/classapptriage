@@ -22,8 +22,29 @@
             public var isSessionExpired = false
             /// Changes, votes and likes are rejected.
             public var rejectsChanges = false
+            /// A request that changes one of these messages is rejected as a whole.
+            public var rejectedMessages: Set<Int> = []
+            /// Requests that change messages get an answer that does not come from ClassApp.
+            public var hasFaultyChanges = false
+            /// Nothing can be reached after this many more requests that change messages. The device still
+            /// believes that it has a connection.
+            public var changesUntilOffline: Int?
 
             public init() {}
+        }
+
+        /// A request that changed the state of messages.
+        public struct ReceivedChange: Equatable, Sendable {
+            public var inboxID: Int
+            public var messageIDs: [Int]
+            /// READ, AS_UNREAD or DELETED.
+            public var status: String
+
+            public init(inboxID: Int, messageIDs: [Int], status: String) {
+                self.inboxID = inboxID
+                self.messageIDs = messageIDs
+                self.status = status
+            }
         }
 
         struct State {
@@ -31,6 +52,8 @@
             var content: InventedContent
             var operations: [String] = []
             var openedMessages: [Int] = []
+            var receivedChanges: [ReceivedChange] = []
+            var waitingRequests = 0
             var connectionListeners: [UUID: AsyncStream<Bool>.Continuation] = [:]
         }
 
@@ -60,6 +83,10 @@
         public var operations: [String] { state.withLock { $0.operations } }
         /// The ids of the messages whose contents were asked for.
         public var openedMessages: [Int] { state.withLock { $0.openedMessages } }
+        /// The changes of messages that the server accepted, in their order.
+        public var receivedChanges: [ReceivedChange] { state.withLock { $0.receivedChanges } }
+        /// How many requests arrived and have no answer yet.
+        public var waitingRequests: Int { state.withLock { $0.waitingRequests } }
 
         /// Changes what is on the server, as if somebody else had done it.
         public func update(_ change: @Sendable (inout InventedContent) -> Void) {
@@ -92,12 +119,12 @@
         /// Everything that the app needs to use this server. Nothing is written outside `folder`, `defaults`
         /// and `tokenStore`.
         public func environment(
-            folder: URL, defaults: UserDefaults, tokenStore: any TokenStore, changeSender: (any ChangeSender)? = nil
+            folder: URL, defaults: UserDefaults, tokenStore: any TokenStore, clock: any AppClock = SystemClock()
         ) -> TriageEnvironment {
             TriageEnvironment(
                 folder: folder, defaults: defaults, tokenStore: tokenStore, clientConfiguration: clientConfiguration,
                 session: Self.session, fileSession: Self.session, connection: InventedConnection(server: self),
-                changeSender: changeSender)
+                clock: clock)
         }
     }
 
@@ -142,6 +169,8 @@
                     self.client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
                     return
                 }
+                server.state.withLock { $0.waitingRequests += 1 }
+                defer { server.state.withLock { $0.waitingRequests -= 1 } }
                 try? await Task.sleep(for: behavior.delay)
                 if Task.isCancelled { return }
                 let (status, data) =

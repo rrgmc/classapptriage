@@ -11,14 +11,14 @@ public struct TriageEnvironment {
     public var session: URLSession
     public var fileSession: URLSession
     public var connection: any ConnectionMonitor
-    /// Sends the waiting changes. Without one, they stay in the queue.
-    public var changeSender: (any ChangeSender)?
+    /// Says when a held deletion is sent.
+    public var clock: any AppClock
 
     public init(
         folder: URL, defaults: UserDefaults = .standard, tokenStore: any TokenStore,
         clientConfiguration: ClassAppClient.Configuration = .init(),
         session: URLSession = ClassAppClient.defaultSession, fileSession: URLSession = FileCache.defaultSession,
-        connection: any ConnectionMonitor = NetworkConnectionMonitor(), changeSender: (any ChangeSender)? = nil
+        connection: any ConnectionMonitor = NetworkConnectionMonitor(), clock: any AppClock = SystemClock()
     ) {
         self.folder = folder
         self.defaults = defaults
@@ -27,7 +27,7 @@ public struct TriageEnvironment {
         self.session = session
         self.fileSession = fileSession
         self.connection = connection
-        self.changeSender = changeSender
+        self.clock = clock
     }
 }
 
@@ -40,6 +40,8 @@ public final class TriageServices {
     public let files: FileCache
     public let account: AccountSession
     public let library: MailLibrary
+    /// Changes messages, and sends the changes.
+    public let changes: ChangeDelivery
     public let sync: SyncController
 
     public init(_ environment: TriageEnvironment) {
@@ -53,8 +55,9 @@ public final class TriageServices {
             tokenStore: environment.tokenStore, store: store, settings: settings,
             client: ClassAppClient(configuration: environment.clientConfiguration, session: environment.session))
         library = MailLibrary(store: store, rules: rules)
+        changes = ChangeDelivery(store: store, account: account, clock: environment.clock)
         sync = SyncController(
-            engine: SyncEngine(store: store, files: files, changeSender: environment.changeSender),
+            engine: SyncEngine(store: store, files: files, changes: changes),
             account: account, settings: settings, connection: environment.connection)
 
         account.onSignIn = { [weak self] in self?.sync.sync(again: true) }
@@ -64,12 +67,13 @@ public final class TriageServices {
     /// Reads what is stored, and starts the first sync.
     public func start() async {
         await library.start()
+        await changes.start(sync)
         sync.start()
         await account.start()
     }
 
     /// A model for a window that shows a message.
-    public func makeReader() -> MessageReader { MessageReader(store: store, library: library, account: account) }
+    public func makeReader() -> MessageReader { MessageReader(store: store, library: library, account: account, changes: changes) }
 
     /// Loads more of the older messages of an inbox.
     public func loadOlderMessages(inboxID: Int) async {
@@ -91,6 +95,7 @@ public final class TriageServices {
     public func signOut() async throws { try await account.signOut() }
 
     private func eraseAccount() async throws {
+        await changes.stop()
         await sync.stop()
         sync.reset()
         settings.forgetAccount()

@@ -26,12 +26,14 @@ public final class MessageReader {
     @ObservationIgnored private let store: MailStore
     @ObservationIgnored private let library: MailLibrary
     @ObservationIgnored private let account: AccountSession
+    @ObservationIgnored private let changes: ChangeDelivery
     @ObservationIgnored private var task: Task<Void, Never>?
 
-    init(store: MailStore, library: MailLibrary, account: AccountSession) {
+    init(store: MailStore, library: MailLibrary, account: AccountSession, changes: ChangeDelivery) {
         self.store = store
         self.library = library
         self.account = account
+        self.changes = changes
     }
 
     /// The open message as the list has it.
@@ -90,7 +92,7 @@ public final class MessageReader {
         body = parsed
         phase = .shown
         if isFirst, library.message(key)?.isRead != true {
-            _ = try? await store.add(.read, to: [key], sendAfter: .now)
+            _ = try? await changes.add(.read, to: [key])
         }
     }
 

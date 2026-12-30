@@ -71,6 +71,7 @@
                 }
                 await app.window.reader.waitUntilDone()
             }
+            await prepareActions(app)
             if let query = InventedMode.value(of: "--search") {
                 app.window.search.isPresented = true
                 app.window.search.query = query

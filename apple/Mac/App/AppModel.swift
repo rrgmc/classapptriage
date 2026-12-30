@@ -15,25 +15,19 @@ final class AppModel {
     let window: MainWindowModel
     let backgroundChecks: BackgroundChecks
 
-    let actions: ActionsModel
     let notifications: NotificationsModel
     let rules: RulesModel
     let openAtLogin = OpenAtLoginModel()
 
     init(environment: TriageEnvironment? = nil) {
-        var environment = environment ?? Self.defaultEnvironment()
-        let actions = ActionsModel()
-        environment.changeSender = actions.sender
-        services = TriageServices(environment)
+        services = TriageServices(environment ?? Self.defaultEnvironment())
         window = MainWindowModel(services: services)
         backgroundChecks = BackgroundChecks(services: services)
-        self.actions = actions
         notifications = NotificationsModel()
         rules = RulesModel(services: services)
     }
 
     func start() {
-        actions.start(self)
         notifications.start(self)
         backgroundChecks.start()
         Task {

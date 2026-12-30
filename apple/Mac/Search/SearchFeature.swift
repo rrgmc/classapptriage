@@ -15,6 +15,8 @@ final class SearchModel {
     var scope = SearchScope.inbox
     /// Whether the search field is in use.
     var isPresented = false
+    /// Whether the cursor is in the search field.
+    fileprivate(set) var hasFocus = false
 
     /// What the last finished search looked for, and what it found in the inbox.
     private var finished = SearchWords("")
@@ -65,6 +67,9 @@ final class SearchModel {
 }
 
 extension MainWindowModel {
+    /// Whether keys go to a text. The Delete key must then not delete messages.
+    var isEditingText: Bool { search.hasFocus || ruleDraft != nil || isSigningIn }
+
     /// Takes messages that the list no longer shows out of the selection, so that commands never act on
     /// something that cannot be seen.
     func deselectHiddenMessages() {
@@ -77,6 +82,7 @@ extension MainWindowModel {
 struct SearchModifier: ViewModifier {
     let window: MainWindowModel
     @Bindable private var search: SearchModel
+    @FocusState private var hasFocus: Bool
 
     init(window: MainWindowModel) {
         self.window = window
@@ -93,6 +99,8 @@ struct SearchModifier: ViewModifier {
             .searchable(
                 text: $search.query, isPresented: $search.isPresented, placement: .toolbar, prompt: Text(.Search.prompt)
             )
+            .searchFocused($hasFocus)
+            .onChange(of: hasFocus) { search.hasFocus = hasFocus }
             .searchScopes($search.scope, activation: .onSearchPresentation) {
                 Text(.Search.scopeInbox).tag(SearchScope.inbox)
                 Text(window.mailbox?.kind.title ?? .Search.scopeInbox).tag(SearchScope.mailbox)
@@ -105,6 +113,7 @@ struct SearchModifier: ViewModifier {
             .onDisappear {
                 // Such as after a logout. No text of a message stays in the memory.
                 search.end()
+                search.hasFocus = false
                 Task { await search.run(in: nil) }
             }
     }
