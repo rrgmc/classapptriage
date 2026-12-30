@@ -87,6 +87,7 @@ import com.rrgmc.classapptriage.ui.appContainer
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.formatElapsed
 import com.rrgmc.classapptriage.ui.rules.RuleDraft
+import com.rrgmc.classapptriage.ui.updates.UpdateMenuItems
 import kotlinx.coroutines.delay
 import java.time.Instant
 
@@ -253,6 +254,7 @@ fun MessagesScreen(
                                         }
                                     },
                                 )
+                                UpdateMenuItems(container.updates, onClose = { menuOpen = false })
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.log_out)) },
                                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, null) },

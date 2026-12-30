@@ -25,8 +25,9 @@ Android and a `.dmg` file for the Mac.
 ## Privacy
 
 You log in with your own ClassApp credentials. The apps talk only to ClassApp's
-servers and the hosts that serve message attachments. The apps never save the
-password. There is no analytics or tracking.
+servers, the hosts that serve message attachments and, to check for updates, GitHub.
+That check runs once a day, sends only the app's name and version, and can be turned
+off in each app. The apps never save the password. There is no analytics or tracking.
 
 - **Android:** only the session token is stored, encrypted on the device.
 - **Mac:** the session token is stored in the Keychain. The app also keeps the

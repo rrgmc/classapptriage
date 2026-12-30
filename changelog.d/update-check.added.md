@@ -1,0 +1,1 @@
+- Both apps tell you when a newer version is out, with what changed and a link to download it. They ask GitHub once a day, and you can turn that off: on Android in the menu of the messages, on the Mac in the settings under *General*.

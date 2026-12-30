@@ -79,6 +79,12 @@ Their version is `classapp` in `gradle/libs.versions.toml`.
   been read elsewhere; tapping it opens the message. Logging out cancels the
   check.
 
+- **Updates**: once a day, when you open the app, it asks GitHub for the latest
+  release. When that is newer, a notice shows what changed, once for each version,
+  and *Download* opens the APK in the browser. The messages screen's menu also
+  offers the download, and *Check for updates* there turns the check off. A build
+  without a release version, such as a debug build, never checks. To try it, build
+  with `-PappVersion=0.1.0`.
 - **Languages**: English and Brazilian Portuguese, following the device
   language (on Android 13+ it can also be chosen per app in system settings).
   The API `locale` follows the app language, so server messages match.
@@ -90,7 +96,7 @@ Deleting sets the ClassApp `DELETED` status for your user (as the web app does).
 
 ## Build
 
-Requires JDK 17+ and the Android SDK (platform 35). Point Gradle at the SDK
+Requires JDK 17+ and the Android SDK (platform 36). Point Gradle at the SDK
 with `ANDROID_HOME` or a `local.properties` containing `sdk.dir=...`.
 
 ```sh

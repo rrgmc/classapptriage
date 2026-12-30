@@ -12,13 +12,19 @@ unread, and delete them. A deletion waits 30 seconds before it is sent, so that 
 edit the rules, get notifications for new Important messages, see and like moments, answer polls, and share,
 export and print messages.
 
+Once a day, the app asks GitHub for the latest release. When that is newer, it shows what changed, once for each
+version, and *Download* opens the disk image in the browser. The switch is in the settings, under *General*. A
+build without a release version, such as a debug build, never checks.
+
 ## Requirements to build it
 
 - macOS 26 or later.
 - Xcode 26 or later. CI builds it with Xcode 26.6.
 
 There is nothing else to install. Xcode loads
-[`classapp-lib`](https://github.com/rrgmc/classapp-lib), the API client and the rules.
+[`classapp-lib`](https://github.com/rrgmc/classapp-lib), the API client and the rules, and
+[`personal-ai-shared`](https://github.com/RangelReale/personal-ai-shared), which reads what a release says
+about itself.
 
 ## Build and test
 
@@ -55,6 +61,7 @@ Without `--invented`, a debug build connects to ClassApp.
 | `--expired` | The session is expired |
 | `--reject` | The server rejects every change |
 | `--notifications=denied` | macOS does not allow notifications. With `undetermined`, the app asks first |
+| `--update=1.2.0` | A newer version of the app is out. Without it, the app never looks for one |
 | `--keep` | Keeps the data of the last start with `--invented`, such as to test a restart |
 | `--data=name` | Keeps the data in a place with this name. Debug builds that run at the same time need it |
 | `--quiet` | Keeps every window out of sight |

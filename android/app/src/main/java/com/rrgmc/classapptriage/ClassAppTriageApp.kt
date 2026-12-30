@@ -12,6 +12,10 @@ import com.rrgmc.classapptriage.data.newClient
 import com.rrgmc.classapptriage.notify.ImportantNotifier
 import com.rrgmc.classapptriage.notify.NotifyState
 import com.rrgmc.classapptriage.share.MessageSharer
+import com.rrgmc.classapptriage.updates.ManifestSource
+import com.rrgmc.classapptriage.updates.PreferencesUpdateStore
+import com.rrgmc.classapptriage.updates.Updates
+import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +28,12 @@ class AppContainer(private val app: Application) {
     val settings = SettingsStore(app)
     val notifyState = NotifyState(app)
     val sharer = MessageSharer(app)
+    val updates = Updates(
+        scope = MainScope(),
+        store = PreferencesUpdateStore(app),
+        currentVersion = BuildConfig.VERSION_NAME,
+        fetch = ManifestSource(BuildConfig.VERSION_NAME)::fetch,
+    )
 
     /** Resources in the current app language, for view-model messages. */
     val res: Resources get() = app.resources

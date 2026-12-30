@@ -15,6 +15,8 @@ public struct TriageEnvironment {
     public var sharedFilesFolder = URL.temporaryDirectory.appending(path: "Shared")
     /// Says when a held deletion is sent.
     public var clock: any AppClock
+    /// Where the app learns about its newer versions. Without it, the app never looks for one.
+    public var updates: AppUpdates.Source?
 
     public init(
         folder: URL, defaults: UserDefaults = .standard, tokenStore: any TokenStore,
@@ -48,6 +50,8 @@ public final class TriageServices {
     public let moments: MomentsLibrary
     public let polls: PollsLibrary
     public let sharedFiles: SharedFiles
+    /// Newer versions of the app.
+    public let updates: AppUpdates
 
     public init(_ environment: TriageEnvironment) {
         // Everything in this folder belongs to the account and is deleted on logout.
@@ -68,6 +72,7 @@ public final class TriageServices {
         moments = MomentsLibrary(context: context, files: files)
         polls = PollsLibrary(context: context)
         sharedFiles = SharedFiles(folder: environment.sharedFilesFolder, cache: files)
+        updates = AppUpdates(settings: settings, source: environment.updates)
 
         account.onSignIn = { [weak self] in self?.sync.sync(again: true) }
         account.eraseAccount = { [weak self] in try await self?.eraseAccount() }

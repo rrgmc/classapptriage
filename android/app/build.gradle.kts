@@ -17,7 +17,7 @@ val appVersionCode = appVersion.substringBefore('-').split('.').map { it.toInt()
 
 android {
     namespace = "com.rrgmc.classapptriage"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.rrgmc.classapptriage"
@@ -66,6 +66,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -77,6 +78,7 @@ base {
 dependencies {
     implementation(libs.classapp)
     implementation(libs.classapp.triage)
+    implementation(libs.personal.ai.shared.update.check)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
@@ -98,6 +100,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     testImplementation(libs.junit)
+    testImplementation(libs.android.json)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
 }
