@@ -6,7 +6,7 @@ language: none              # the main language, which holds the version: androi
 features: [ci, release, changelog, license]  # any of: ci, release, changelog, dependabot, license, update-check
 release-environment: ''     # GitHub environment holding the signing secrets; '' = repository secrets
 # Features whose workflow the repository writes itself (ci, release): check audits what the rules
-# rely on, and never replaces the file with the template. Both live in .github/workflows/android.yml.
+# rely on, and never replaces the file with the template. Both live in .github/workflows/ci.yml.
 custom: [ci, release]
 # Other parts of the repository, each in its own folder, built on the main code:
 components:

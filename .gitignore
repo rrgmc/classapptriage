@@ -12,4 +12,5 @@ local/
 .build/
 DerivedData/
 xcuserdata/
+apple/dist/
 apple/Local.xcconfig

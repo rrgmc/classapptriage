@@ -134,10 +134,18 @@ screens were looked at in light and dark mode with invented data, and the docume
 - [x] **M4. Moments, polls, sharing and printing.** The moments feed with photos, videos, likes and sharing.
   Polls with a confirmed answer that is final. Sharing a message as text, picture, PDF or attachments, without
   its recipients. Printing.
-- [ ] **M5. Icon, CI and packaging.** The app icon from `docs/icon.svg`, CI on macOS that runs only when
+- [x] **M5. Icon, CI and packaging.** The app icon from `docs/icon.svg`, CI on macOS that runs only when
   `apple/` changes, a script that builds, signs, notarizes and packages the app, and the release job.
 - [ ] **M6. Try it with a real account** (the owner). Read-only first, then marking, deleting and a poll.
   Check whether fetching an unread message marks it as read.
-- [ ] **M7. First release** (the owner). Add the signing and notarization secrets to GitHub, then release.
+- [ ] **M7. First release** (the owner). It needs, in this order:
+  1. M6 done.
+  2. The five secrets for the Mac app in GitHub. [`apple/README.md`](../../apple/README.md#secrets-for-a-release)
+     says how to get them. Until then, a release has only the Android app.
+  3. The documents that say that the Mac app is not released: `README.md`, `apple/README.md` and the
+     fragment in `changelog.d/`.
+  4. A test release `vX.Y.Z-rc.1`, which GitHub marks as a prerelease. It is the first run that signs and
+     notarizes. Download its disk image with a browser, and check that the app opens without a warning.
+  5. The release.
 
 M1 comes first. M2, M3 and M4 can then run side by side. M5 needs M1.
