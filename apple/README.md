@@ -3,9 +3,9 @@
 A native Mac app that sorts a ClassApp inbox into Important and Routine messages. The
 [plan](../docs/plans/mac-app.md) lists the decisions and the milestones.
 
-**In development. No version is released yet.** Today you can sign in, read messages, also without a
-connection, and open attachments. Opening a message marks it as read only on the Mac: sending changes to
-ClassApp comes with milestone M2.
+**In development. No version is released yet.** Today you can sign in, read and search messages, also
+without a connection, open attachments, edit the rules, and get notifications for new Important messages.
+Opening a message marks it as read only on the Mac: sending changes to ClassApp comes with milestone M2.
 
 ## Requirements
 
@@ -49,7 +49,11 @@ Without `--invented`, a debug build connects to ClassApp.
 | `--slow` | Every answer takes 3 seconds |
 | `--expired` | The session is expired |
 | `--reject` | The server rejects every change |
+| `--notifications=denied` | macOS does not allow notifications. With `undetermined`, the app asks first |
 | `--keep` | Keeps the data of the last start with `--invented`, such as to test a restart |
+
+Notifications and *Open at Login* only seem to work with `--invented`: the app asks for no permission, shows
+nothing but the badge in the Dock, and registers nothing on the Mac.
 
 The menu *Invented* switches the same faults while the app runs, and adds new messages. In the sign-in,
 these values have a meaning:
@@ -82,6 +86,9 @@ Write a value after `=`. The system takes a separate word for a file to open.
 | `--later-offline`, `--later-expired` | The fault starts after the first sync |
 | `--renew` | Opens the sheet for an expired session |
 | `--settings=0` | A picture of the settings, with the pane at this position |
+| `--search=clara`, `--search-mailbox` | Searches the inbox, or only the mailbox |
+| `--new-rule` | Opens the editor with a rule from the selected message |
+| `--settings=1 --edit-rule` | Opens the last rule in the settings |
 | `--quick-look` | A picture of Quick Look. The system draws the file itself, so the picture lacks it |
 | `--wait=5` | Seconds to wait before the picture |
 
@@ -112,9 +119,10 @@ the types below, so most work stays inside the folder. Types that show nothing t
 | Milestone | Folder | Types that the app already uses |
 |---|---|---|
 | M2 | `Actions/` | `ActionsModel` with `sender` ∅, `ActionsUndoCommands` ∅, `ActionsMenuItems` ∅, `ActionsMailboxMenuItems` ∅, `ActionsContextMenuItems` ∅, `ActionsToolbarItems` ∅, `ActionsRowModifier` ∅, `ActionsListModifier` ∅ |
-| M3 | `Rules/` | `RulesPane` (only shows the rules), `RulesMessageMenuItems` ∅, `RulesContextMenuItems` ∅ |
-| M3 | `Search/` | `SearchModel` ∅, `SearchModifier` ∅, `SearchMenuItems` ∅ |
-| M3 | `Notifications/` | `NotificationsModel` ∅. Its settings pane goes into `Settings/SettingsWindow.swift` |
+| M3 | `Rules/` | `RulesModel`, `RulesPane`, `RuleEditor`, `NewRuleSheet`, `RulesMessageMenuItems`, `RulesContextMenuItems` |
+| M3 | `Search/` | `SearchModel`, `SearchModifier`, `NoSearchResults`, `SearchMenuItems` |
+| M3 | `Notifications/` | `NotificationsModel`, `NotificationsPane`, `NotificationCenterAccess` |
+| M3 | `Settings/` | `OpenAtLoginModel`, `OpenAtLoginSection`, `LoginItem` |
 | M4 | `Moments/` | `MomentsFeature.isAvailable`, `MomentsList` ∅, `MomentReader` ∅ |
 | M4 | `Polls/` | `PollsFeature.isAvailable`, `PollsSection` ∅ |
 | M4 | `Sharing/` | `SharingMenuItems` ∅, `SharingContextMenuItems` ∅, `SharingToolbarItems` ∅ |
@@ -147,6 +155,19 @@ These files list the features, with one line for each. Change them only to add a
 - **Settings of a feature** are an extension of `AppSettings` in the feature's file, with `value` and `set`.
 - **Tables of a feature** are a `SchemaPart` of their own, added to `Schema.parts`. Each part counts its
   versions by itself. Never change a migration that was merged.
+
+### Rules, search and notifications
+
+- **Every change of the rules** goes through `RulesEditor` in `TriageKit`. It saves the change and registers its
+  undo. Undo brings back all rules as they were, so a change in one window ends the undo of another window.
+- **A search** covers the whole inbox at first, because Apple's guidelines ask for the broader scope. It looks
+  at the messages that are stored on the Mac. `MainWindowModel.messages` is what the list shows, so commands
+  that use it or `selectedMessages` act on the messages that were found. A command for a whole mailbox must
+  ask `MailLibrary` instead.
+- **Which messages are notified** is decided by `MailStore.takeNewNotable`. It remembers in the database which
+  messages it has seen, so each one is notified once.
+- **The system's notifications and login items** are behind the protocols `NotificationCenterAccess` and
+  `LoginItem`. `Invented/` has the versions for tests and invented data.
 
 ### The queue of changes
 
