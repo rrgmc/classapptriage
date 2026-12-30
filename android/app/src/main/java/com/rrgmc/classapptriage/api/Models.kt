@@ -200,6 +200,9 @@ data class MomentMedia(
     val height: Int = 0,
 ) {
     val isVideo: Boolean get() = mimetype?.startsWith("video/") == true
+
+    /** The video, or the sharp rendition of the photo; what is opened and shared. */
+    val fileUri: String? get() = if (isVideo) uri else original?.takeIf { it.isNotBlank() } ?: uri
 }
 
 /** A post of the school's photo feed; a [Message] of its own type (docs/API.md §5.6). */

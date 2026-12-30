@@ -21,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,7 +32,10 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -49,7 +53,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -89,6 +95,11 @@ fun MomentsScreen(onBack: () -> Unit) {
         val text = state.error ?: return@LaunchedEffect
         snackbar.showSnackbar(text)
         vm.dismissError()
+    }
+    LaunchedEffect(state.shareable) {
+        val shareable = state.shareable ?: return@LaunchedEffect
+        context.startActivity(shareable.chooser(context))
+        vm.shareHandled()
     }
     // Loads the next page as the end of the list comes into view.
     val nearEnd by remember {
@@ -146,7 +157,15 @@ fun MomentsScreen(onBack: () -> Unit) {
                 }
                 else -> LazyColumn(Modifier.fillMaxSize(), state = listState) {
                     items(state.moments, key = { it.id }) { m ->
-                        MomentCard(m, now, liking = m.id in state.liking, onLike = { vm.toggleLike(m.id) })
+                        MomentCard(
+                            m,
+                            now,
+                            liking = m.id in state.liking,
+                            onLike = { vm.toggleLike(m.id) },
+                            sharing = state.sharing == m.id,
+                            canShare = state.sharing == null,
+                            onShare = { vm.share(m, it) },
+                        )
                         HorizontalDivider()
                     }
                     if (state.loading) {
@@ -163,7 +182,16 @@ fun MomentsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun MomentCard(m: Moment, now: Instant, liking: Boolean, onLike: () -> Unit) {
+private fun MomentCard(
+    m: Moment,
+    now: Instant,
+    liking: Boolean,
+    onLike: () -> Unit,
+    sharing: Boolean,
+    canShare: Boolean,
+    onShare: (List<MomentMedia>) -> Unit,
+) {
+    val pager = rememberPagerState { m.medias.size }
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -184,7 +212,7 @@ private fun MomentCard(m: Moment, now: Instant, liking: Boolean, onLike: () -> U
             )
             Text(formatElapsed(m.created, now), style = MaterialTheme.typography.labelMedium, color = muted)
         }
-        if (m.medias.isNotEmpty()) MomentMedias(m.medias)
+        if (m.medias.isNotEmpty()) MomentMedias(m.medias, pager)
         Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onLike, enabled = !liking) {
                 if (m.liked) Icon(Icons.Filled.Favorite, stringResource(R.string.moments_unlike), tint = Color(0xFFE53935))
@@ -193,6 +221,8 @@ private fun MomentCard(m: Moment, now: Instant, liking: Boolean, onLike: () -> U
             if (m.likes > 0) {
                 Text(pluralStringResource(R.plurals.moments_likes, m.likes, m.likes), style = MaterialTheme.typography.labelLarge)
             }
+            Spacer(Modifier.weight(1f))
+            ShareButton(m.medias, pager, sharing, canShare, onShare)
         }
         val raw = m.content.orEmpty()
         if (raw.isNotBlank()) {
@@ -202,9 +232,44 @@ private fun MomentCard(m: Moment, now: Instant, liking: Boolean, onLike: () -> U
     }
 }
 
+/** Shares the moment's only photo or video, or asks whether to share the one shown or all of them. */
+@Composable
+private fun ShareButton(
+    medias: List<MomentMedia>,
+    pager: PagerState,
+    sharing: Boolean,
+    enabled: Boolean,
+    onShare: (List<MomentMedia>) -> Unit,
+) {
+    if (medias.none { !it.fileUri.isNullOrBlank() }) return
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { if (medias.size == 1) onShare(medias) else open = true }, enabled = enabled) {
+            if (sharing) CircularProgressIndicator(Modifier.size(24.dp))
+            else Icon(Icons.Filled.Share, stringResource(R.string.share))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            val shown = medias.getOrNull(pager.currentPage)
+            if (shown != null && !shown.fileUri.isNullOrBlank()) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(if (shown.isVideo) R.string.moments_share_video else R.string.moments_share_photo)) },
+                    onClick = {
+                        open = false
+                        onShare(listOf(shown))
+                    },
+                )
+            }
+            DropdownMenuItem(text = { Text(stringResource(R.string.moments_share_all, medias.size)) }, onClick = {
+                open = false
+                onShare(medias)
+            })
+        }
+    }
+}
+
 /** The moment's photos and videos, swiped through when there are several. */
 @Composable
-private fun MomentMedias(medias: List<MomentMedia>) {
+private fun MomentMedias(medias: List<MomentMedia>, pager: PagerState) {
     // One aspect ratio for the whole pager (the first item's), kept within
     // portrait 4:5 and landscape 1.91:1 so a single tall photo can't fill the screen.
     val first = medias.first()
@@ -213,7 +278,6 @@ private fun MomentMedias(medias: List<MomentMedia>) {
         MediaPage(first, Modifier.fillMaxWidth().aspectRatio(ratio))
         return
     }
-    val pager = rememberPagerState { medias.size }
     Box {
         HorizontalPager(pager, Modifier.fillMaxWidth().aspectRatio(ratio), key = { medias[it].id }) { page ->
             MediaPage(medias[page], Modifier.fillMaxSize())
@@ -233,12 +297,11 @@ private fun MomentMedias(medias: List<MomentMedia>) {
 @Composable
 private fun MediaPage(media: MomentMedia, modifier: Modifier) {
     val context = LocalContext.current
-    val image = if (media.isVideo) media.thumbnail else media.original?.takeIf { it.isNotBlank() } ?: media.uri
-    val target = if (media.isVideo) media.uri else image
+    val image = if (media.isVideo) media.thumbnail else media.fileUri
     Box(
         modifier
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable { openUri(context, target, media.mimetype) },
+            .clickable { openUri(context, media.fileUri, media.mimetype) },
         contentAlignment = Alignment.Center,
     ) {
         if (!image.isNullOrBlank()) {

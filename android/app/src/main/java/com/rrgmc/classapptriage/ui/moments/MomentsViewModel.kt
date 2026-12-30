@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.api.Moment
+import com.rrgmc.classapptriage.api.MomentMedia
 import com.rrgmc.classapptriage.api.UnauthorizedException
+import com.rrgmc.classapptriage.share.Shareable
 import com.rrgmc.classapptriage.ui.userMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,6 +25,10 @@ data class MomentsState(
     val error: String? = null,
     /** Moments whose like is being sent. */
     val liking: Set<Long> = emptySet(),
+    /** The moment whose files are being downloaded to share. */
+    val sharing: Long? = null,
+    /** Files ready for the share sheet, until the screen has opened it. */
+    val shareable: Shareable? = null,
 )
 
 /** The inbox's moments feed (docs/API.md §5.6), newest first, paged as the list scrolls. */
@@ -83,6 +90,26 @@ class MomentsViewModel(private val container: AppContainer) : ViewModel() {
             }
         }
     }
+
+    /** Downloads [medias] of [moment] to share them; the result arrives in [MomentsState.shareable]. */
+    fun share(moment: Moment, medias: List<MomentMedia>) {
+        if (_state.value.sharing != null) return
+        _state.update { it.copy(sharing = moment.id, error = null) }
+        viewModelScope.launch {
+            try {
+                val shareable = container.sharer.prepare(moment, medias)
+                _state.update { it.copy(shareable = shareable) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                handle(e)
+            } finally {
+                _state.update { it.copy(sharing = null) }
+            }
+        }
+    }
+
+    fun shareHandled() = _state.update { it.copy(shareable = null) }
 
     private fun setLiked(id: Long, liked: Boolean) = _state.update { s ->
         s.copy(moments = s.moments.map {
