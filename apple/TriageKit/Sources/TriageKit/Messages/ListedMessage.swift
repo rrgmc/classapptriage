@@ -18,6 +18,8 @@ public struct ListedMessage: Hashable, Sendable, Identifiable {
     public var isSent: Bool { message.entity?.id == key.inboxID }
     /// Who sent it or, for a sent message, who received it.
     public var otherParty: String { (isSent ? message.toEntity?.fullname : message.entity?.fullname) ?? "" }
+    /// The picture of the sender. The server sends none for the receiver.
+    public var picture: RemoteFile? { isSent ? nil : message.entity.flatMap(RemoteFile.init(pictureOf:)) }
 }
 
 /// An inbox with its messages split by the rules.

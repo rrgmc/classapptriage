@@ -97,7 +97,8 @@
                     (labels.isEmpty || labels.contains($0.label?.id ?? 0))
                         && (search.isEmpty || "\($0.summary) \($0.body)".lowercased().contains(search))
                 }
-                return ["node": ["messages": page(messages.map(\.listJSON), arguments)]]
+                let files = state.content.filesAddress
+                return ["node": ["messages": page(messages.map { $0.listJSON(files: files) }, arguments)]]
             case "EntityMessageQuery":
                 guard let message = state.content.message(arguments.int("id"), inboxID: inboxID) else {
                     return ["node": ["message": NSNull()]]

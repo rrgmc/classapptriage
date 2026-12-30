@@ -21,7 +21,7 @@ struct FilePicture<Picture: View, Placeholder: View>: View {
     @ViewBuilder let placeholder: (FilePictureState) -> Placeholder
 
     @Environment(AppModel.self) private var app
-    @State private var image: CGImage?
+    @State private var loaded: (file: RemoteFile, image: CGImage)?
     @State private var state = FilePictureState.loading
 
     private struct Attempt: Equatable {
@@ -31,7 +31,7 @@ struct FilePicture<Picture: View, Placeholder: View>: View {
 
     var body: some View {
         Group {
-            if let image {
+            if let image = loaded?.file == file ? loaded?.image : PictureMemory.picture(of: file, maxPixels: maxPixels) {
                 picture(Image(decorative: image, scale: 1), CGSize(width: image.width, height: image.height))
             } else {
                 placeholder(state)
@@ -41,14 +41,40 @@ struct FilePicture<Picture: View, Placeholder: View>: View {
     }
 
     private func load() async {
-        guard image == nil, let file else { return }
+        guard let file, loaded?.file != file else { return }
+        if let known = PictureMemory.picture(of: file, maxPixels: maxPixels) {
+            loaded = (file, known)
+            return
+        }
         state = .loading
-        guard let url = try? await app.services.files.url(of: file), let loaded = await PictureDecoder.decode(url, maxPixels: maxPixels)
+        guard let url = try? await app.services.files.url(of: file), let image = await PictureDecoder.decode(url, maxPixels: maxPixels)
         else {
             if !Task.isCancelled { state = .failed }
             return
         }
-        image = loaded
+        PictureMemory.keep(image, of: file, maxPixels: maxPixels)
+        loaded = (file, image)
+    }
+}
+
+/// Keeps the small pictures of people in memory. The list shows the same few again and again, and without
+/// this, each row would show the initials for a moment while it scrolls into view.
+enum PictureMemory {
+    /// Enough for the largest one on a Retina screen.
+    static let maxPixels = 128
+    private static let pictures: NSCache<NSURL, CGImage> = {
+        let cache = NSCache<NSURL, CGImage>()
+        cache.countLimit = 200
+        return cache
+    }()
+
+    static func picture(of file: RemoteFile?, maxPixels: Int) -> CGImage? {
+        guard let file, maxPixels == Self.maxPixels else { return nil }
+        return pictures.object(forKey: file.url as NSURL)
+    }
+
+    static func keep(_ picture: CGImage, of file: RemoteFile, maxPixels: Int) {
+        if maxPixels == Self.maxPixels { pictures.setObject(picture, forKey: file.url as NSURL) }
     }
 }
 

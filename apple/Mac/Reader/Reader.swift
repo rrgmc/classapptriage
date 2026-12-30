@@ -115,9 +115,7 @@ struct MessageHeader: View {
             title = subject.isEmpty ? message.message.summary : subject
             let entity = detail?.entity ?? message.message.entity
             sender = entity?.fullname ?? ""
-            picture = entity?.picture?.uri.flatMap(URL.init(string:)).map {
-                RemoteFile(url: $0, name: "picture", owner: .people)
-            }
+            picture = entity.flatMap(RemoteFile.init(pictureOf:))
             recipients = detail.flatMap { MessageRecipients(of: $0, inbox: inbox) }
             date = detail?.sentAt ?? detail?.created ?? message.date
             label = [detail?.label, message.message.label].compactMap(\.self).first { !$0.title.isEmpty }
@@ -180,9 +178,10 @@ struct MessageHeader: View {
 struct PersonPicture: View {
     let name: String
     let picture: RemoteFile?
+    var size: CGFloat = 36
 
     var body: some View {
-        FilePicture(file: picture) { image, _ in
+        FilePicture(file: picture, maxPixels: PictureMemory.maxPixels) { image, _ in
             image.resizable().scaledToFill()
         } placeholder: { _ in
             Text(verbatim: initials(of: name))
@@ -191,7 +190,7 @@ struct PersonPicture: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.quaternary)
         }
-        .frame(width: 36, height: 36)
+        .frame(width: size, height: size)
         .clipShape(.circle)
         .accessibilityHidden(true)
     }

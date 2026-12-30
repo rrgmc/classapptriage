@@ -1,3 +1,4 @@
+import ClassApp
 import CryptoKit
 import Foundation
 
@@ -31,6 +32,12 @@ public struct RemoteFile: Hashable, Sendable {
         self.url = url
         self.name = name
         self.owner = owner
+    }
+
+    /// The picture of a person, or nil when there is none.
+    public init?(pictureOf entity: Entity) {
+        guard let url = entity.picture?.uri.flatMap(URL.init(string:)) else { return nil }
+        self.init(url: url, name: "picture", owner: .people)
     }
 
     /// The name without anything that means something in a path.

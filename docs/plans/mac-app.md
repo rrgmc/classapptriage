@@ -64,7 +64,7 @@ One main window with three columns:
 | Part | Content |
 |---|---|
 | Sidebar | For each inbox of the account: Important, Routine and Moments, with unread counts. It can be hidden |
-| List | Sender, summary, label, age, read state, icons for the content, and the rule that matched |
+| List | Sender with a picture, summary, label, age, read state, icons for the content, and the rule that matched |
 | Reading pane | The message: subject, sender, date, recipients, body with links and pictures, attachments, reports and polls |
 
 - **Toolbar:** standard items that the person can customize. Every item is also in the menu bar.
