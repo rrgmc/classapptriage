@@ -49,6 +49,9 @@
     <string name="moments_like">Like</string>
     <string name="moments_unlike">Unlike</string>
     <string name="moments_play_video">Play video</string>
+    <string name="moments_share_photo">Share this photo</string>
+    <string name="moments_share_video">Share this video</string>
+    <string name="moments_share_all">Share all (%1$d)</string>
     <string name="action_switch_inbox">Switch inbox</string>
     <string name="action_messages_to_scan">Messages to scan: %1$d</string>
     <string name="action_notify_important">Notify new important messages</string>
@@ -201,7 +204,7 @@
     <string name="share_attachments">Attachments only (%1$d)</string>
     <string name="share_attachment_names">Attachments: %1$s</string>
     <string name="share_not_included">Not included: %1$s</string>
-    <string name="share_failed">Couldn\'t load the attachments of this message</string>
+    <string name="share_failed">Couldn\'t load the files to share</string>
 
     <!-- Notifications -->
     <string name="notify_channel">Important messages</string>

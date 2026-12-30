@@ -23,6 +23,8 @@ import com.rrgmc.classapptriage.api.ClassAppClient
 import com.rrgmc.classapptriage.api.ClassAppException
 import com.rrgmc.classapptriage.api.Media
 import com.rrgmc.classapptriage.api.MessageDetail
+import com.rrgmc.classapptriage.api.Moment
+import com.rrgmc.classapptriage.api.MomentMedia
 import com.rrgmc.classapptriage.ui.messages.OBJECT_CHAR
 import com.rrgmc.classapptriage.ui.messages.UnsupportedContent
 import com.rrgmc.classapptriage.ui.messages.looksLikeHtml
@@ -50,7 +52,7 @@ class Shareable(private val subject: String, private val text: String? = null, p
     }
 }
 
-/** Turns messages into [Shareable]s. Files go to the cache, where the FileProvider serves them. */
+/** Turns messages and moments into [Shareable]s. Files go to the cache, where the FileProvider serves them. */
 class MessageSharer(private val app: Application) {
     private val root = File(app.cacheDir, "shared")
     // A video can take longer than the time limit of an API call.
@@ -64,7 +66,7 @@ class MessageSharer(private val app: Application) {
             val images = if (format == ShareFormat.TEXT) emptyList() else m.medias.filter { it.isShownImage }
             when (format) {
                 ShareFormat.TEXT -> Shareable(title, text = content(m, title, unsupported, images).plainText())
-                ShareFormat.ATTACHMENTS -> Shareable(title, files = download(m.medias, newDir()))
+                ShareFormat.ATTACHMENTS -> Shareable(title, files = download(m.medias.map { RemoteFile(it.shareUri, it.filename) }, newDir()))
                 ShareFormat.PDF -> {
                     val pages = MessagePages(content(m, title, unsupported, images), images.map { bitmap(it) }, PageSpec.PDF)
                     val file = File(newDir(), shareFileName(baseName, "ClassApp", "pdf", mutableSetOf()))
@@ -81,6 +83,13 @@ class MessageSharer(private val app: Application) {
                 }
             }
         }
+
+    /** The photos and videos [medias] of moment [m], without its caption. */
+    suspend fun prepare(m: Moment, medias: List<MomentMedia>): Shareable = withContext(Dispatchers.IO) {
+        deleteOld()
+        val files = medias.map { RemoteFile(it.fileUri, it.origName, it.mimetype) }
+        Shareable(m.entity?.fullname.orEmpty(), files = download(files, newDir()))
+    }
 
     /** Deletes every shared file, on logout. */
     fun clear() {
@@ -147,20 +156,24 @@ class MessageSharer(private val app: Application) {
         }
     }
 
-    private suspend fun download(medias: List<Media>, dir: File): List<File> {
+    /** A file to download; [mimetype] is used when the response has no specific type. */
+    private class RemoteFile(val uri: String?, val name: String?, val mimetype: String? = null)
+
+    private suspend fun download(files: List<RemoteFile>, dir: File): List<File> {
         val taken = mutableSetOf<String>()
-        return medias.filter { !it.shareUri.isNullOrBlank() }.map { media ->
+        return files.filter { !it.uri.isNullOrBlank() }.map { remote ->
             runInterruptible {
                 try {
-                    http.newCall(Request.Builder().url(media.shareUri!!).build()).execute().use { response ->
+                    http.newCall(Request.Builder().url(remote.uri!!).build()).execute().use { response ->
                         if (!response.isSuccessful) throw ClassAppException(app.getString(R.string.share_failed))
                         val body = response.body ?: throw IOException("empty response")
                         val type = body.contentType()?.let { "${it.type}/${it.subtype}" }
+                            ?.takeIf { it != "application/octet-stream" } ?: remote.mimetype
                         val extension = type?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
                         // The server resizes images, which can change their format but not their name.
                         val converted = type?.startsWith("image/") == true &&
-                            mimeType(media.filename.orEmpty().substringAfterLast('.', "")) != type
-                        val file = File(dir, shareFileName(media.filename, "ClassApp", extension, taken, converted))
+                            mimeType(remote.name.orEmpty().substringAfterLast('.', "")) != type
+                        val file = File(dir, shareFileName(remote.name, "ClassApp", extension, taken, converted))
                         file.outputStream().use { body.byteStream().copyTo(it) }
                         file
                     }

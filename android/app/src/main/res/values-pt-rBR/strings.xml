@@ -49,6 +49,9 @@
     <string name="moments_like">Curtir</string>
     <string name="moments_unlike">Descurtir</string>
     <string name="moments_play_video">Reproduzir vídeo</string>
+    <string name="moments_share_photo">Compartilhar esta foto</string>
+    <string name="moments_share_video">Compartilhar este vídeo</string>
+    <string name="moments_share_all">Compartilhar tudo (%1$d)</string>
     <string name="action_switch_inbox">Trocar caixa de entrada</string>
     <string name="action_messages_to_scan">Mensagens a carregar: %1$d</string>
     <string name="action_notify_important">Notificar novas mensagens importantes</string>
@@ -210,7 +213,7 @@
     <string name="share_attachments">Só os anexos (%1$d)</string>
     <string name="share_attachment_names">Anexos: %1$s</string>
     <string name="share_not_included">Não incluído: %1$s</string>
-    <string name="share_failed">Não foi possível carregar os anexos desta mensagem</string>
+    <string name="share_failed">Não foi possível carregar os arquivos para compartilhar</string>
 
     <!-- Notifications -->
     <string name="notify_channel">Mensagens importantes</string>
