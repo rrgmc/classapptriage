@@ -49,11 +49,12 @@
             public var maxChoices = 1
             public var deadline: Date?
             public var isExpired = false
+            public var isDeleted = false
             public var chosen: [Int] = []
 
             func json(inboxID: Int) -> [String: Any] {
                 [
-                    "id": id, "name": question, "expired": isExpired, "deleted": NSNull(),
+                    "id": id, "name": question, "expired": isExpired, "deleted": isDeleted ? true : NSNull(),
                     "dateLimit": deadline.map { $0.formatted(.iso8601) } ?? NSNull(), "optionNumber": maxChoices,
                     "summary": ["nodes": options.map { ["id": $0.id, "value": $0.text] as [String: Any] }],
                     "results": ["nodes": chosen.map { ["entityId": inboxID, "surveyOptionId": $0] }],
@@ -169,9 +170,11 @@
                             let isVideo = file.hasSuffix(".mp4")
                             return [
                                 "id": id * 10 + index, "mimetype": isVideo ? "video/mp4" : "image/jpeg",
-                                "uri": address + file, "original": address + file,
-                                "thumbnail": isVideo ? address + "photo-park.jpg" : NSNull(), "origName": file,
-                                "width": isVideo ? 640 : 1280, "height": isVideo ? 360 : 860,
+                                // As on the real server, the plain address of a photo is a small version of it.
+                                "uri": address + (isVideo ? file : "small-" + file), "original": address + file,
+                                "thumbnail": isVideo ? address + "small-photo-park.jpg" : NSNull(), "origName": file,
+                                "width": isVideo ? 640 : file.hasPrefix("photo-library") ? 860 : 1280,
+                                "height": isVideo ? 360 : file.hasPrefix("photo-library") ? 1280 : 860,
                             ]
                         }
                     ],

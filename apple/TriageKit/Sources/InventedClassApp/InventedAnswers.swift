@@ -29,6 +29,11 @@
             }
         }
 
+        static func operationName(of body: Data) -> String {
+            let request = try? JSONSerialization.jsonObject(with: body) as? [String: Any]
+            return request?["operationName"] as? String ?? ""
+        }
+
         private static func json(_ value: [String: Any]) -> Data {
             (try? JSONSerialization.data(withJSONObject: value)) ?? Data()
         }
@@ -149,7 +154,7 @@
             for index in messages.indices {
                 guard let poll = messages[index].polls.firstIndex(where: { $0.id == pollID }) else { continue }
                 let value = messages[index].polls[poll]
-                guard !value.isExpired, value.chosen.count < value.maxChoices, !value.chosen.contains(option),
+                guard !value.isExpired, !value.isDeleted, value.chosen.count < value.maxChoices, !value.chosen.contains(option),
                     value.options.contains(where: { $0.id == option })
                 else { throw VoteRejected() }
                 messages[index].polls[poll].chosen.append(option)

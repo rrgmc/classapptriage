@@ -155,7 +155,10 @@
                 $0.polls = [
                     Poll(
                         id: 603, question: "Qual será o tema da festa?", options: [(6031, "Circo"), (6032, "Espaço")],
-                        deadline: ago(24), isExpired: true, chosen: [6032])
+                        deadline: ago(24), isExpired: true, chosen: [6032]),
+                    Poll(
+                        id: 604, question: "Quem quer ajudar na decoração?",
+                        options: [(6041, "Posso ajudar"), (6042, "Não posso")], isDeleted: true),
                 ]
             }
 
@@ -247,6 +250,15 @@
                     id: 3101, inboxID: Self.inboxIDs[1], author: Self.schoolOffice, created: ago(20),
                     caption: "<p>Our new garden is open!</p>", files: ["photo-garden.jpg", "clip.mp4"], likes: 1),
             ]
+            // Enough old moments to load in more than one page.
+            let photos = ["photo-garden.jpg", "photo-park.jpg", "photo-library.jpg"]
+            for day in 0..<45 {
+                moments.append(
+                    Moment(
+                        id: 2999 - day, inboxID: Self.inboxIDs[0], author: day.isMultiple(of: 2) ? Self.teacher : Self.office,
+                        created: ago(104 + Double(day) * 24), caption: "<p>Momento inventado número \(day + 1).</p>",
+                        files: [photos[day % photos.count]], likes: day % 5))
+            }
         }
 
         private static let longText: String = {
