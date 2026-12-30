@@ -6,3 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.7.0] - 2026-12-30
+
+### Added
+
+- Polls attached to a message are shown in the app and can be answered, with a confirmation first.
+- Android: messages can be shared with other apps as text, images or a PDF, or as their attachments only.
+- Android: photos and videos of a moment can be shared with other apps, one or all of them.

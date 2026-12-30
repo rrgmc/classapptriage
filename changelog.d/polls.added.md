@@ -1,1 +1,0 @@
-- Polls attached to a message are shown in the app and can be answered, with a confirmation first.
