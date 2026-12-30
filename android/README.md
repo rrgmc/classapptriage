@@ -90,7 +90,7 @@ Deleting sets the ClassApp `DELETED` status for your user (as the web app does).
 
 ## Build
 
-Requires JDK 17+ and the Android SDK (platform 35). Point Gradle at the SDK
+Requires JDK 17+ and the Android SDK (platform 36). Point Gradle at the SDK
 with `ANDROID_HOME` or a `local.properties` containing `sdk.dir=...`.
 
 ```sh

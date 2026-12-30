@@ -17,7 +17,7 @@ val appVersionCode = appVersion.substringBefore('-').split('.').map { it.toInt()
 
 android {
     namespace = "com.rrgmc.classapptriage"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.rrgmc.classapptriage"

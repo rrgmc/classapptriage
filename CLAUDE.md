@@ -14,7 +14,7 @@ Apps for the ClassApp (classapp.com.br) school-communication platform that split
 ## Commands
 
 ```sh
-# Needs JDK 17+ and Android SDK platform 35 (ANDROID_HOME or android/local.properties)
+# Needs JDK 17+ and Android SDK platform 36 (ANDROID_HOME or android/local.properties)
 cd android && ./gradlew testDebugUnitTest lintDebug assembleDebug
 
 # Needs macOS 26+ and Xcode 26+. Tests use invented data. Never try the app with a real login: start it with `--invented`, and with `--quiet` when the user need not see it, so that no window disturbs them.
