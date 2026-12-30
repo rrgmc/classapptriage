@@ -6,8 +6,8 @@ import TriageKit
 /// A message in the list: who sent it, with a picture, its summary, its label and age, what it contains, and
 /// the rule that chose its mailbox.
 ///
-/// An unread message has a dot, bold text and a tinted background. A read one is gray as a whole, so that the
-/// difference is easy to see in a long list, also without colors.
+/// An unread message has a dot and bold text. A read one is gray as a whole, so that the difference is easy
+/// to see in a long list. The background stays plain, as a tinted one looks like a selection.
 struct MessageRow: View {
     let message: ListedMessage
 
@@ -90,19 +90,6 @@ struct MessageRow: View {
         parts += MessageIcon.icons(for: message.message).map { String(localized: $0.title) }
         if let rule = message.triage.rule { parts.append(String(localized: .Messages.rule(name: rule))) }
         return parts.filter { !$0.isEmpty }.joined(separator: ", ")
-    }
-}
-
-/// The tint behind an unread message, in the shape of the selection.
-struct UnreadBackground: View {
-    let isUnread: Bool
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 8)
-            .fill(.tint)
-            .opacity(isUnread ? 0.1 : 0)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 1)
     }
 }
 
