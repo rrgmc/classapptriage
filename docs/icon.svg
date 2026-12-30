@@ -2,7 +2,8 @@
 <!-- ClassApp Triage app icon: a plain copy of the Android adaptive launcher icon
      (android/app/src/main/res/drawable/ic_launcher_foreground.xml on the
      ic_launcher_background color), cropped to the 72x72 visible area of the
-     108x108 icon. Update it whenever the launcher icon changes. -->
+     108x108 icon. Update it whenever the launcher icon changes, then make icon.png again:
+     rsvg-convert -w 512 -h 512 docs/icon.svg -o docs/icon.png -->
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
   <defs>
     <linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="2.25" y1="0" x2="140.5" y2="0">
