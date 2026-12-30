@@ -42,6 +42,13 @@ Keep the code and the specs in sync.
   Answering needs a connection and asks for confirmation, because ClassApp
   doesn't let an answer be changed. If the app can't confirm that an answer
   arrived, it blocks another one until the poll is reloaded.
+- **Sharing**: the message view's *Share* button sends the message to another
+  app as text, as images (pages of phone-screen size, since chat apps shrink a
+  single tall picture until it can't be read), as a PDF, or as its attachments
+  only. The first three carry the sender, date, title, body and reports; image
+  attachments are drawn in the images and the PDF, other attachments are listed
+  by name. The recipients are left out, since they can name a child or a class.
+  Files are kept in the app's cache for a day and deleted on logout.
 - **Moments**: the school's photo and video feed, opened from the messages
   screen's top bar. Photos show inline (swipe when a moment has several);
   videos and full-size photos open in an external app. Moments can be liked
@@ -121,5 +128,6 @@ app/src/main/java/com/rrgmc/classapptriage/
   triage/     rule engine (docs/TRIAGE.md)
   data/       TokenStore (encrypted session), RulesStore (rules.json), SettingsStore
   notify/     hourly Important-message check (WorkManager) and notifications
+  share/      messages as text, images, PDF or attachments for other apps
   ui/         Compose screens: login, entity picker, messages, rules
 ```

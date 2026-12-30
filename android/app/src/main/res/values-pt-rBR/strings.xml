@@ -202,6 +202,16 @@
         <item quantity="other">Você ainda pode escolher %d opções</item>
     </plurals>
 
+    <!-- Sharing a message -->
+    <string name="share">Compartilhar</string>
+    <string name="share_text">Como texto</string>
+    <string name="share_image">Como imagem</string>
+    <string name="share_pdf">Como PDF</string>
+    <string name="share_attachments">Só os anexos (%1$d)</string>
+    <string name="share_attachment_names">Anexos: %1$s</string>
+    <string name="share_not_included">Não incluído: %1$s</string>
+    <string name="share_failed">Não foi possível carregar os anexos desta mensagem</string>
+
     <!-- Notifications -->
     <string name="notify_channel">Mensagens importantes</string>
     <string name="notify_channel_description">Novas mensagens importantes, verificadas cerca de uma vez por hora</string>
