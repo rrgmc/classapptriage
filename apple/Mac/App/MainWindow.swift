@@ -56,6 +56,7 @@ private struct MailView: View {
         .focusedSceneValue(\.mainWindow, window)
         .quickLookPreview($preview.shown, in: preview.urls)
         .sheet(isPresented: $window.isSigningIn) { RenewSessionSheet() }
+        .modifier(NewRuleSheet(window: window))
         .onChange(of: library.inboxes, initial: true) { window.followLibrary() }
         .onChange(of: library.isLoaded) { window.followLibrary() }
         .onChange(of: window.services.account.state) { _, state in

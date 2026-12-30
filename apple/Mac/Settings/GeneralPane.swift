@@ -7,6 +7,7 @@ struct GeneralPane: View {
     var body: some View {
         @Bindable var settings = app.services.settings
         Form {
+            OpenAtLoginSection(model: app.openAtLogin)
             Section {
                 Picker(.Settings.checkInterval, selection: $settings.checkInterval) {
                     ForEach(CheckInterval.allCases) { Text($0.title).tag($0) }

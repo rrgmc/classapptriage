@@ -139,6 +139,78 @@
         }
       }
     },
+    "loginApproval" : {
+      "comment" : "macOS needs the permission of the person",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow the app in System Settings, under Login Items, so that it opens."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita o app nos Ajustes do Sistema, em Itens de Início, para que ele abra."
+          }
+        }
+      }
+    },
+    "loginHelp" : {
+      "comment" : "Below openAtLogin",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New messages are then found without opening the app yourself."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assim, as novas mensagens são encontradas sem que você precise abrir o app."
+          }
+        }
+      }
+    },
+    "loginProblem" : {
+      "comment" : "The switch could not be changed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS did not change this setting. Move the app to the Applications folder and try again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS não mudou este ajuste. Mova o app para a pasta Aplicativos e tente novamente."
+          }
+        }
+      }
+    },
+    "loginSettings" : {
+      "comment" : "A button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Login Items…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir Itens de Início…"
+          }
+        }
+      }
+    },
     "messagesToLoad" : {
       "comment" : "A setting",
       "extractionState" : "manual",
@@ -189,6 +261,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Manualmente"
+          }
+        }
+      }
+    },
+    "openAtLogin" : {
+      "comment" : "A switch",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at Login"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir ao iniciar a sessão"
           }
         }
       }

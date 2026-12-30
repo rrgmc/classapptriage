@@ -1,3 +1,4 @@
+import ClassAppTriage
 import Foundation
 import InventedClassApp
 import Testing
@@ -96,6 +97,23 @@ struct MainWindowTests {
         await app.model.services.library.reload()
         window.followLibrary()
         #expect(window.selection == [key(1007)])
+        app.remove()
+    }
+
+    @Test func aRuleIsMadeFromTheSelectedMessages() async throws {
+        let app = TestApp()
+        await app.start()
+        let window = app.model.window
+        window.makeRule(from: [])
+        #expect(window.ruleDraft == nil)
+        window.makeRule(from: [key(1001), key(1006)])
+        let draft = try #require(window.ruleDraft)
+        #expect(draft.senders == "Secretaria Inventada")
+        #expect(draft.labels == "Comunicados")
+        #expect(draft.group == .routine)
+        app.model.rules.perform(draft.change, undoManager: nil)
+        await app.model.services.library.reload()
+        #expect(app.model.services.library.message(key(1001))?.triage.category == .routine)
         app.remove()
     }
 }

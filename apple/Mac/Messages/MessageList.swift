@@ -12,8 +12,8 @@ struct MessageList: View {
             SyncNotice(window: window).layoutPriority(1)
             list
         }
-        .modifier(SearchModifier(search: window.search))
-        .navigationTitle(Text(window.mailbox?.kind.title ?? .App.appName))
+        .modifier(SearchModifier(window: window))
+        .navigationTitle(Text(window.search.title ?? window.mailbox?.kind.title ?? .App.appName))
         .navigationSubtitle(Text(verbatim: subtitle))
     }
 
@@ -61,13 +61,16 @@ struct MessageList: View {
 
     private var subtitle: String {
         guard let mailbox = window.mailbox, let inbox = window.inbox else { return "" }
+        if window.search.isActive { return String(localized: .Search.found(count: window.messages.count)) }
         let unread = inbox.unreadCount(in: mailbox.kind)
         let name = inbox.inbox.fullname
         return unread == 0 ? name : String(localized: .Messages.subtitle(inbox: name, count: unread))
     }
 
     @ViewBuilder private var emptyList: some View {
-        if window.inbox?.lastSync == nil {
+        if window.search.isActive {
+            NoSearchResults(search: window.search)
+        } else if window.inbox?.lastSync == nil {
             if services.sync.isSyncing || !services.library.isLoaded {
                 ProgressView()
             } else {
