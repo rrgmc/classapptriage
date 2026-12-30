@@ -118,6 +118,7 @@
         private struct Missing: Error {}
 
         private static func picture(of window: NSWindow) async throws -> Data {
+            await QuietWindows.prepareForPicture(window)
             let content = try await SCShareableContent.currentProcess
             guard let shared = content.windows.first(where: { $0.windowID == CGWindowID(window.windowNumber) }) else {
                 throw Missing()
