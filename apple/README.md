@@ -4,8 +4,9 @@ A native Mac app that sorts a ClassApp inbox into Important and Routine messages
 [plan](../docs/plans/mac-app.md) lists the decisions and the milestones.
 
 **In development. No version is released yet.** Today you can sign in, read messages, also without a
-connection, and open attachments. Opening a message marks it as read only on the Mac: sending changes to
-ClassApp comes with milestone M2.
+connection, open attachments, mark messages as read or unread, and delete them. A deletion waits 30 seconds
+before it is sent, so that Undo works. You can also see and like moments, answer polls, and share, export and
+print messages.
 
 ## Requirements
 
@@ -50,6 +51,7 @@ Without `--invented`, a debug build connects to ClassApp.
 | `--expired` | The session is expired |
 | `--reject` | The server rejects every change |
 | `--keep` | Keeps the data of the last start with `--invented`, such as to test a restart |
+| `--data=name` | Keeps the data in a place with this name. Debug builds that run at the same time need it |
 
 The menu *Invented* switches the same faults while the app runs, and adds new messages. In the sign-in,
 these values have a meaning:
@@ -81,6 +83,18 @@ Write a value after `=`. The system takes a separate word for a file to open.
 | `--sign-in=code@example.com`, `--password=wrong` | Tries to sign in. Use it with `--signed-out` |
 | `--later-offline`, `--later-expired` | The fault starts after the first sync |
 | `--renew` | Opens the sheet for an expired session |
+| `--mark-unread`, `--delete` | Changes the selected messages |
+| `--then=offline` | A fault that starts after these changes: `offline`, `expired`, `reject` or `faulty` |
+| `--delete-all` | Opens the question before all routine messages are deleted |
+| `--mailbox=moments`, `--moment=3001` | Opens a moment |
+| `--like`, `--play` | Likes the open moment, or plays its video |
+| `--answer=6011` | Answers the poll of the open message with this option, without the question |
+| `--lost=createSurveyResult` | The server does these GraphQL operations, but its answers are lost |
+| `--unreachable=createSurveyResult` | These GraphQL operations never arrive. Several names: separate them with commas |
+| `--print` | Opens the print dialog for the open message |
+| `--click=475,273/524,326` | Clicks these points of the window, counted from its top left |
+| `--export=pdf` | Writes what sharing makes of the open message, instead of a picture of the window: `pdf`, `text` or `picture`, with `--page=2` for a later page |
+| `--too-late` | Shows the notice for an Undo that came too late |
 | `--settings=0` | A picture of the settings, with the pane at this position |
 | `--quick-look` | A picture of Quick Look. The system draws the file itself, so the picture lacks it |
 | `--wait=5` | Seconds to wait before the picture |
@@ -111,17 +125,14 @@ the types below, so most work stays inside the folder. Types that show nothing t
 
 | Milestone | Folder | Types that the app already uses |
 |---|---|---|
-| M2 | `Actions/` | `ActionsModel` with `sender` ∅, `ActionsUndoCommands` ∅, `ActionsMenuItems` ∅, `ActionsMailboxMenuItems` ∅, `ActionsContextMenuItems` ∅, `ActionsToolbarItems` ∅, `ActionsRowModifier` ∅, `ActionsListModifier` ∅ |
+| M2, done | `Actions/` | `ActionsModel`, `ActionsNotice`, and the menu, toolbar and swipe items in `ActionsCommands.swift` |
 | M3 | `Rules/` | `RulesPane` (only shows the rules), `RulesMessageMenuItems` ∅, `RulesContextMenuItems` ∅ |
 | M3 | `Search/` | `SearchModel` ∅, `SearchModifier` ∅, `SearchMenuItems` ∅ |
 | M3 | `Notifications/` | `NotificationsModel` ∅. Its settings pane goes into `Settings/SettingsWindow.swift` |
-| M4 | `Moments/` | `MomentsFeature.isAvailable`, `MomentsList` ∅, `MomentReader` ∅ |
-| M4 | `Polls/` | `PollsFeature.isAvailable`, `PollsSection` ∅ |
-| M4 | `Sharing/` | `SharingMenuItems` ∅, `SharingContextMenuItems` ∅, `SharingToolbarItems` ∅ |
-| M4 | `Printing/` | `PrintMenuItems` ∅ |
-
-Setting `isAvailable` to true shows the moments in the sidebar and the menu, or replaces the notice for
-polls in the reading pane.
+| M4, done | `Moments/` | `MomentsModel`, `MomentsList`, `MomentReader`, `MomentsMenuItems` |
+| M4, done | `Polls/` | `PollsSection` |
+| M4, done | `Sharing/` | `SharingModel`, and the menu, context menu and toolbar items in `SharingFeature.swift` |
+| M4, done | `Printing/` | `PrintMenuItems`, and `MessagePages`, which sharing also uses |
 
 These files list the features, with one line for each. Change them only to add a new place:
 
@@ -150,13 +161,34 @@ These files list the features, with one line for each. Change them only to add a
 
 ### The queue of changes
 
-`TriageKit/Sources/TriageKit/Changes/` holds the seam for M2:
+`TriageKit/Sources/TriageKit/Changes/` keeps what the person did until the server has it:
 
-- `ChangeQueue` stores changes. `MailStore` implements it. `sendAfter` holds a change back, such as for
-  the 30 seconds of a deletion.
-- `merge` puts the waiting changes over the state of the server. The list, the counts and the reading pane
-  already use the result.
-- `ChangeSender` sends the waiting changes. Each sync calls it first. Give it to the app as
-  `ActionsModel.sender`. Without one, changes wait.
-- After sending, call `markSent`, not `remove`. The change then hides the old state of the server until a
-  later sync has seen the new one.
+- `MailStore` stores the changes. `sendAfter` holds a change back, such as for the 30 seconds of a deletion.
+- `merge` puts the changes over the state of the server. The list, the counts and the reading pane use the
+  result. A sent change still hides the old state of the server, until a later sync has seen the new one.
+- `ChangeDelivery` is the only way to add a change, to take it back and to send it. It sends a change after
+  one second, a deletion when its hold ends, and everything that is due before each sync. After a problem it
+  tries again, at growing intervals.
+- `ChangePlan` decides what goes into one request: at most 50 messages of one inbox with the same change.
+- When the server rejects a request, `ChangeDelivery` looks for the message that caused it and sends the
+  others. The rejected change is removed.
+
+To change messages from a window, use `ActionsModel`. It also registers the step for Undo in the window's
+undo manager. A step for a deletion ends when the server accepted the deletion.
+
+Tests use `InventedClock`, which only moves when they say so.
+
+### Moments, polls and shared messages
+
+- **Likes and answers never go into the queue of changes.** They need a connection. A like goes back when the
+  server refuses it.
+- **An answer to a poll is final.** `MessagePolls` sends it once and never again by itself. When it is unknown
+  whether the answer arrived, no other answer is possible until the polls were loaded again.
+- **The deadline of a poll** is the sender's wall-clock time marked as UTC. `Poll.deadlineText` formats it so.
+- **The first 40 moments** of an inbox and their pictures stay on the device. A moment shows its small picture
+  until the large file is needed.
+- **Only `SharedMessage` turns a message into something for other apps.** It never reads the recipients or the label,
+  because they can name a child or a class. Texts, pictures, PDF files and paper are all made from it.
+- **`MessagePages` lays a message out on pages**, dark on white, for printing, PDF files and pictures.
+- **Shared files** get safe names and lie in a temporary folder, which is emptied at each start and at logout.
+- Printing needs the entitlement `com.apple.security.print`.
