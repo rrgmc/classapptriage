@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-30
+
+### Changed
+
+- Android: releases now carry the release app, signed with a private key, instead of the debug app. It installs as a separate app: export your rules from the debug app, install the new one, sign in and import the rules, then uninstall the debug app.
+
 ## [0.7.0] - 2026-12-30
 
 ### Added

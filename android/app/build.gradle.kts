@@ -1,5 +1,3 @@
-import java.util.Properties
-
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,13 +5,9 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Release signing comes from android/keystore.properties (not in git):
-// storeFile, storePassword, keyAlias, keyPassword. Without it, release
-// builds are produced unsigned.
-val keystoreProperties = Properties().apply {
-    val f = rootProject.file("keystore.properties")
-    if (f.exists()) f.inputStream().use { load(it) }
-}
+// Release signing comes from SIGNING_* environment variables (see android/README.md).
+// Without them, release builds use the debug key; CI refuses to publish such an APK.
+val releaseStoreFile: String? = System.getenv("SIGNING_STORE_FILE")
 
 // The version is the release tag: CI passes -PappVersion=X.Y.Z[-rc.N]. Never hand-edit it.
 val appVersion = (findProperty("appVersion") as String?) ?: "0.0.0-dev"
@@ -42,12 +36,12 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
-        if (keystoreProperties.isNotEmpty()) {
+        if (releaseStoreFile != null) {
             create("release") {
-                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
-                storePassword = keystoreProperties.getProperty("storePassword")
-                keyAlias = keystoreProperties.getProperty("keyAlias")
-                keyPassword = keystoreProperties.getProperty("keyPassword")
+                storeFile = file(releaseStoreFile)
+                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
+                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
+                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
             }
         }
     }
@@ -58,7 +52,7 @@ android {
             applicationIdSuffix = ".debug"
         }
         release {
-            signingConfig = signingConfigs.findByName("release")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
