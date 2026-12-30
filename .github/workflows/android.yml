@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    # A v* tag runs the whole CI, then publishes the release with the APK.
+    # A v* tag runs the whole CI, then publishes the release with the signed release APK.
     tags: ["v*"]
   # labeled/unlabeled: the label ci:full builds everything; adding or removing it re-runs CI.
   pull_request:
@@ -64,7 +64,8 @@ jobs:
           ./gradlew --no-daemon $version_arg testDebugUnitTest lintDebug assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: release-debug-apk
+          # Not release-*: those artifacts are attached to the release.
+          name: debug-apk
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 7
 
@@ -79,10 +80,25 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.15.0
 
+  # On a v* tag: the release APK, signed with the repository's signing secrets. It fails when they
+  # are missing or the APK carries a debug key.
+  release-apk:
+    needs: release-check
+    uses: RangelReale/personal-ai-rules/.github/workflows/android-release.yml@v0.15.0
+    with:
+      version: ${{ needs.release-check.outputs.version }}
+      working-directory: android
+      apk: app/build/outputs/apk/release/ClassAppTriage-${{ needs.release-check.outputs.version }}-release.apk
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
   # Publishes the release once the build passed on the tag: a prerelease for -rc.N, notes from
-  # CHANGELOG.md's section for the version, and the debug APK attached.
+  # CHANGELOG.md's section for the version, and the signed APK attached.
   release:
-    needs: [release-check, build]
+    needs: [release-check, build, release-apk]
     permissions:
       contents: write
     uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.15.0
@@ -95,7 +111,7 @@ jobs:
   # The one check to require if master is ever protected. Skipped jobs pass.
   ci-result:
     name: CI result
-    needs: [changes, build, changelog, release-check, release]
+    needs: [changes, build, changelog, release-check, release-apk, release]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
