@@ -1,5 +1,7 @@
 # ClassApp Triage
 
+<img src="docs/icon.png" alt="ClassApp Triage icon" width="128" height="128">
+
 Apps that sort a [ClassApp](https://www.classapp.com.br) school-communication
 inbox into **Important** and **Routine** messages using editable rules. They
 can then mark routine messages as read or delete them in bulk, so only what
