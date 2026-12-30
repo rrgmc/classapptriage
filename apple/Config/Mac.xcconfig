@@ -7,6 +7,14 @@ PRODUCT_MODULE_NAME = ClassAppTriageMac
 PRODUCT_BUNDLE_IDENTIFIER = com.rrgmc.classapptriage$(BUNDLE_ID_SUFFIX)
 BUNDLE_ID_SUFFIX[config=Debug] = .debug
 
+// It has its own name too, from the texts of the Info.plist in Mac/Invented instead of those in Mac/App.
+// A text that is added to one of the two files goes into both.
+EXCLUDED_SOURCE_FILE_NAMES[config=Debug] = */Mac/App/InfoPlist.xcstrings
+EXCLUDED_SOURCE_FILE_NAMES[config=Release] = */Mac/Invented/InfoPlist.xcstrings
+
+// Mac/AppIcon.icon. make-icon.py makes it.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_KEY_CFBundleDisplayName = ClassApp Triage
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.education
