@@ -1,6 +1,102 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "changesFailed" : {
+      "comment" : "Above the list, when the server does not answer correctly",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The change to %(count)lld message could not be sent. The app tries again by itself."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The changes to %(count)lld messages could not be sent. The app tries again by itself."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível enviar as alterações em %(count)lld mensagens. O app vai tentar novamente."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível enviar a alteração em %(count)lld mensagem. O app vai tentar novamente."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível enviar as alterações em %(count)lld mensagens. O app vai tentar novamente."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "changesWaiting" : {
+      "comment" : "At the bottom of the sidebar, with a problem",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld change waiting"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld changes waiting"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld alterações aguardando envio"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld alteração aguardando envio"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld alterações aguardando envio"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "checking" : {
       "comment" : "While a sync runs",
       "extractionState" : "manual",
@@ -15,6 +111,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscando mensagens…"
+          }
+        }
+      }
+    },
+    "lastUpdated" : {
+      "comment" : "Below the problem, at the bottom of the sidebar. The argument is a relative time such as 5 minutes ago",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated %(time)@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última atualização %(time)@"
+          }
+        }
+      }
+    },
+    "lastUpdatedNow" : {
+      "comment" : "Below the problem, at the bottom of the sidebar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last updated just now"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Última atualização agora mesmo"
           }
         }
       }
@@ -73,6 +205,102 @@
         }
       }
     },
+    "sentAfterSignIn" : {
+      "comment" : "Above the list, after the notice that the session expired",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The change to %(count)lld message is sent after that."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The changes to %(count)lld messages are sent after that."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Depois disso, as alterações em %(count)lld mensagens serão enviadas."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Depois disso, a alteração em %(count)lld mensagem será enviada."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Depois disso, as alterações em %(count)lld mensagens serão enviadas."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sentWhenOnline" : {
+      "comment" : "Above the list, after the notice that there is no connection",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The change to %(count)lld message is sent when you are online again."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The changes to %(count)lld messages are sent when you are online again."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As alterações em %(count)lld mensagens serão enviadas quando você estiver online novamente."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A alteração em %(count)lld mensagem será enviada quando você estiver online novamente."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As alterações em %(count)lld mensagens serão enviadas quando você estiver online novamente."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "serverSays" : {
       "comment" : "Above the list. The argument is a message of the server",
       "extractionState" : "manual",
@@ -123,6 +351,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Entrar…"
+          }
+        }
+      }
+    },
+    "stateExpired" : {
+      "comment" : "At the bottom of the sidebar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session expired"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessão expirada"
+          }
+        }
+      }
+    },
+    "stateFailed" : {
+      "comment" : "At the bottom of the sidebar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last sync failed"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A última sincronização falhou"
+          }
+        }
+      }
+    },
+    "stateOffline" : {
+      "comment" : "At the bottom of the sidebar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No connection"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem conexão"
           }
         }
       }

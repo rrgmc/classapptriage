@@ -19,7 +19,10 @@ extension SchemaPart {
         ])
 }
 
-extension MailStore: ChangeQueue {
+/// The queue of changes. ``ChangeDelivery`` sends them.
+extension MailStore {
+    /// Adds a change for each message and returns the added ones. A message whose last change is
+    /// already of this kind is left out.
     @discardableResult
     public func add(_ kind: ChangeKind, to messages: [MessageKey], sendAfter: Date) throws -> [PendingChange] {
         let database = try database()
@@ -48,11 +51,13 @@ extension MailStore: ChangeQueue {
         return added
     }
 
+    /// The changes that were not sent yet, in the order in which they were made.
     public func waitingChanges() throws -> [PendingChange] {
         try changes(where: "sent = 0")
     }
 
-    public func markSent(_ ids: [PendingChange.ID]) throws {
+    /// Records that the server accepted the changes.
+    func markSent(_ ids: [PendingChange.ID]) throws {
         let database = try database()
         try database.transaction {
             for id in ids { try database.execute("UPDATE change SET sent = 1 WHERE id = ?", [.integer(id)]) }
@@ -60,16 +65,17 @@ extension MailStore: ChangeQueue {
         notify()
     }
 
-    public func remove(_ ids: [PendingChange.ID]) throws {
-        try deleteChanges(ids)
-        notify()
-    }
-
-    func deleteChanges(_ ids: [PendingChange.ID]) throws {
+    /// Forgets the changes that were not sent, so that the server's state shows again. It returns the ids
+    /// of those that it found.
+    @discardableResult
+    func remove(_ ids: [PendingChange.ID]) throws -> Set<PendingChange.ID> {
         let database = try database()
+        let waiting = Set(try waitingChanges().map(\.id)).intersection(ids)
         try database.transaction {
-            for id in ids { try database.execute("DELETE FROM change WHERE id = ?", [.integer(id)]) }
+            for id in waiting { try database.execute("DELETE FROM change WHERE id = ?", [.integer(id)]) }
         }
+        if !waiting.isEmpty { notify() }
+        return waiting
     }
 
     /// Changes in the order in which they were made. `condition` is SQL.

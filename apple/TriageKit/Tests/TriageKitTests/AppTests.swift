@@ -128,11 +128,9 @@ import Testing
         #expect(reader.body.parts.count == 3)
         #expect(app.library.message(key(1002))?.isRead == true)
         #expect(try await app.store.waitingChanges().map(\.kind) == [.read])
-        // Nothing sends it yet, so the server does not know.
-        #expect(server.content { $0.message(1002, inboxID: firstInbox)?.isUnread } == true)
 
         // A message that is made unread while it is open stays unread.
-        try await app.store.add(.unread, to: [key(1002)], sendAfter: .now)
+        try await app.changes.add(.unread, to: [key(1002)])
         reader.open(key(1002))
         await reader.waitUntilDone()
         await app.library.reload()
@@ -370,29 +368,5 @@ import Testing
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try Data("{\"importnat\": []}".utf8).write(to: folder.appending(path: "rules.json"))
         #expect(RulesStore(folder: folder).config == .default)
-    }
-
-    // MARK: - The seam for sending changes
-
-    @Test func waitingChangesAreSentBeforeTheMessagesAreLoaded() async throws {
-        struct Sender: ChangeSender {
-            func sendWaitingChanges(of queue: any ChangeQueue, with client: ClassAppClient) async throws {
-                for change in try await queue.waitingChanges() {
-                    try await client.setMessagesStatus(
-                        entityID: change.message.inboxID, ids: [change.message.messageID],
-                        status: change.kind == .read ? .read : .deleted)
-                    try await queue.markSent([change.id])
-                }
-            }
-        }
-        let app = workspace.services(server, tokenStore: tokens, changeSender: Sender())
-        await app.startAndSync()
-        try await app.store.add(.read, to: [key(1001)], sendAfter: .now)
-        try await app.store.add(.deleted, to: [key(1002)], sendAfter: .now)
-        await app.syncNow()
-        #expect(app.library.message(key(1001))?.isRead == true)
-        #expect(app.library.message(key(1002)) == nil)
-        #expect(server.content { $0.message(1001, inboxID: firstInbox)?.isUnread } == false)
-        #expect(app.library.waitingChanges == 0)
     }
 }

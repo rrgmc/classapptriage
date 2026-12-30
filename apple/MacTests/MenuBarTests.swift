@@ -42,6 +42,7 @@ struct MenuBarTests {
         let titles = Set(items.map(\.title))
         let expected: [LocalizedStringResource] = [
             .Sync.syncNow, .Account.menuLogOut, .Account.menuSignIn, .Sidebar.important, .Sidebar.routine,
+            .Actions.markRead, .Actions.markUnread, .Actions.delete, .Actions.markAllRead, .Actions.deleteAll,
             .Messages.loadOlder, .App.help, .Reader.quickLookAttachment, .Reader.openInWeb,
         ]
         for title in expected { #expect(titles.contains(String(localized: title))) }
