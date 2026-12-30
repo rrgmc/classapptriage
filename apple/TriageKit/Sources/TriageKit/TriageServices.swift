@@ -11,6 +11,8 @@ public struct TriageEnvironment {
     public var session: URLSession
     public var fileSession: URLSession
     public var connection: any ConnectionMonitor
+    /// Where the files are that other apps get. They are deleted at each start.
+    public var sharedFilesFolder = URL.temporaryDirectory.appending(path: "Shared")
     /// Sends the waiting changes. Without one, they stay in the queue.
     public var changeSender: (any ChangeSender)?
 
@@ -41,6 +43,9 @@ public final class TriageServices {
     public let account: AccountSession
     public let library: MailLibrary
     public let sync: SyncController
+    public let moments: MomentsLibrary
+    public let polls: PollsLibrary
+    public let sharedFiles: SharedFiles
 
     public init(_ environment: TriageEnvironment) {
         // Everything in this folder belongs to the account and is deleted on logout.
@@ -56,6 +61,10 @@ public final class TriageServices {
         sync = SyncController(
             engine: SyncEngine(store: store, files: files, changeSender: environment.changeSender),
             account: account, settings: settings, connection: environment.connection)
+        let context = OnlineContext(store: store, account: account, sync: sync)
+        moments = MomentsLibrary(context: context, files: files)
+        polls = PollsLibrary(context: context)
+        sharedFiles = SharedFiles(folder: environment.sharedFilesFolder, cache: files)
 
         account.onSignIn = { [weak self] in self?.sync.sync(again: true) }
         account.eraseAccount = { [weak self] in try await self?.eraseAccount() }
@@ -63,6 +72,7 @@ public final class TriageServices {
 
     /// Reads what is stored, and starts the first sync.
     public func start() async {
+        await sharedFiles.removeAll()
         await library.start()
         sync.start()
         await account.start()
@@ -93,6 +103,9 @@ public final class TriageServices {
     private func eraseAccount() async throws {
         await sync.stop()
         sync.reset()
+        moments.reset()
+        polls.reset()
+        await sharedFiles.removeAll()
         settings.forgetAccount()
         // Each part is tried, whatever happens to the other.
         var problem: (any Error)?

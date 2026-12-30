@@ -148,6 +148,16 @@ public actor FileCache {
         try? FileManager.default.removeItem(at: folder.appending(path: owner.path))
     }
 
+    /// Deletes the files of every owner whose folder is directly in the one of `parent`, except these.
+    func removeFiles(in parent: FileOwner, except kept: Set<FileOwner>) {
+        let owners = (try? FileManager.default.contentsOfDirectory(
+            atPath: folder.appending(path: parent.path).path(percentEncoded: false))) ?? []
+        for name in owners {
+            let owner = FileOwner(path: "\(parent.path)/\(name)")
+            if !kept.contains(owner) { removeFiles(of: owner) }
+        }
+    }
+
     /// Deletes every file and stops the downloads.
     public func removeAll() throws {
         generation += 1

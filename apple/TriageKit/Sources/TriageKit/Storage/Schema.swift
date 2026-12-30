@@ -15,6 +15,8 @@ enum Schema {
         .account,
         .messages,
         .changes,
+        .moments,
+        .polls,
     ]
 
     /// Brings the tables up to date.
