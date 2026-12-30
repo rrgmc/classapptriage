@@ -18,6 +18,7 @@ final class AppModel {
     let actions: ActionsModel
     let notifications: NotificationsModel
     let rules: RulesModel
+    let openAtLogin = OpenAtLoginModel()
 
     init(environment: TriageEnvironment? = nil) {
         var environment = environment ?? Self.defaultEnvironment()
