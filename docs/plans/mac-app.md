@@ -142,14 +142,8 @@ screens were looked at in light and dark mode with invented data, and the docume
   - The one-time code, as the server asked for none.
   - The answer to a poll.
   - Whether fetching an unread message marks it as read. Opening one also marks it, so the trial cannot tell.
-- [ ] **M7. First release** (the owner). It needs, in this order:
-  1. M6 done.
-  2. The five secrets for the Mac app in GitHub. [`apple/README.md`](../../apple/README.md#secrets-for-a-release)
-     says how to get them. Until then, a release has only the Android app.
-  3. The documents that say that the Mac app is not released: `README.md`, `apple/README.md` and the
-     fragment in `changelog.d/`.
-  4. A test release `vX.Y.Z-rc.1`, which GitHub marks as a prerelease. It is the first run that signs and
-     notarizes. Download its disk image with a browser, and check that the app opens without a warning.
-  5. The release.
+- [x] **M7. First release** (the owner). Version 0.9.0, on December 30, 2026, after the test release
+  `v0.9.0-rc.1`. Both are signed and notarized, and the downloaded test release opened without a warning.
+  [`apple/README.md`](../../apple/README.md#secrets-for-a-release) describes the secrets.
 
 M1 comes first. M2, M3 and M4 can then run side by side. M5 needs M1.
