@@ -47,7 +47,8 @@ struct HTMLBodyParser {
 
     /// Line breaks to add before the next character.
     private var breaks = 0
-    private var hasPendingSpace = false
+    /// The style where a space was read that is not written yet.
+    private var pendingSpace: Style?
     private var isAtLineStart = true
 
     // MARK: - Text
@@ -58,7 +59,7 @@ struct HTMLBodyParser {
             // A no-break space is not one of these, so it stays.
             let isSpace = character.unicodeScalars.allSatisfy { [" ", "\t", "\n", "\r", "\u{0C}"].contains($0) }
             if isSpace, !style.keepsSpaces {
-                hasPendingSpace = true
+                if pendingSpace == nil { pendingSpace = style }
                 continue
             }
             if breaks > 0 {
@@ -66,9 +67,18 @@ struct HTMLBodyParser {
                 run = ""
                 startLine()
             }
-            if hasPendingSpace {
-                if !isAtLineStart { run.append(" ") }
-                hasPendingSpace = false
+            if let space = pendingSpace {
+                pendingSpace = nil
+                if space == style, !isAtLineStart {
+                    run.append(" ")
+                } else if !isAtLineStart {
+                    // A space next to a link or underlined words belongs to neither.
+                    let current = style
+                    style.link = nil
+                    style.underlined = false
+                    append(" ")
+                    style = current
+                }
             }
             run.append(character)
             isAtLineStart = false
@@ -89,7 +99,7 @@ struct HTMLBodyParser {
 
     /// Ends the line, if something is on it. A paragraph also leaves an empty line, but not in a list.
     private mutating func breakLine(isParagraph: Bool = false) {
-        hasPendingSpace = false
+        pendingSpace = nil
         if isAtLineStart, breaks == 0 { return }
         breaks = max(breaks, isParagraph && !elements.contains { $0.name == "li" } ? 2 : 1)
     }
@@ -97,7 +107,7 @@ struct HTMLBodyParser {
     private mutating func startLine() {
         if !text.characters.isEmpty { text += AttributedString(String(repeating: "\n", count: min(breaks, 2))) }
         breaks = 0
-        hasPendingSpace = false
+        pendingSpace = nil
         isAtLineStart = true
     }
 
@@ -107,7 +117,7 @@ struct HTMLBodyParser {
         if !text.characters.isEmpty { parts.append(.text(text.withDetectedLinks())) }
         text = AttributedString()
         breaks = 0
-        hasPendingSpace = false
+        pendingSpace = nil
         isAtLineStart = true
     }
 
@@ -149,7 +159,7 @@ struct HTMLBodyParser {
         case "br":
             // Two of them in a row leave an empty line.
             breaks += 1
-            hasPendingSpace = false
+            pendingSpace = nil
             return
         case "hr":
             breakLine(isParagraph: true)
@@ -170,7 +180,7 @@ struct HTMLBodyParser {
         if name == "li" { addListMarker() }
         if ["td", "th"].contains(name), !isAtLineStart, breaks == 0 {
             append("\t")
-            hasPendingSpace = false
+            pendingSpace = nil
         }
     }
 

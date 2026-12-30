@@ -19,6 +19,20 @@ import Testing
         return text
     }
 
+    // MARK: - Spaces
+
+    @Test func aSpaceNextToALinkIsNotAPartOfIt() {
+        let sources = [
+            "a <a href=\"https://example.com/\">b</a> <u>c</u>", "a <a href=\"https://example.com/\">b </a><u>c</u>",
+        ]
+        for source in sources {
+            let text = text(source)
+            #expect(String(text.characters) == "a b c")
+            let linked = text.runs.filter { $0.link != nil }.map { String(text[$0.range].characters) }
+            #expect(linked == ["b"])
+        }
+    }
+
     // MARK: - Pictures
 
     @Test func picturesKeepTheirPlaceInTheText() {
