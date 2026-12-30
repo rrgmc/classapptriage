@@ -1,0 +1,182 @@
+package com.rrgmc.classapptriage.share
+
+import android.app.Application
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.text.SpannableStringBuilder
+import android.text.style.BulletSpan
+import android.text.style.ImageSpan
+import android.text.style.URLSpan
+import android.webkit.MimeTypeMap
+import androidx.core.app.ShareCompat
+import androidx.core.content.FileProvider
+import androidx.core.text.HtmlCompat
+import coil3.imageLoader
+import coil3.request.ErrorResult
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.toBitmap
+import com.rrgmc.classapptriage.R
+import com.rrgmc.classapptriage.api.ClassAppClient
+import com.rrgmc.classapptriage.api.ClassAppException
+import com.rrgmc.classapptriage.api.Media
+import com.rrgmc.classapptriage.api.MessageDetail
+import com.rrgmc.classapptriage.ui.messages.OBJECT_CHAR
+import com.rrgmc.classapptriage.ui.messages.UnsupportedContent
+import com.rrgmc.classapptriage.ui.messages.looksLikeHtml
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runInterruptible
+import kotlinx.coroutines.withContext
+import okhttp3.Request
+import java.io.File
+import java.io.IOException
+import java.util.UUID
+import java.util.concurrent.TimeUnit
+
+/** How a message is shared. */
+enum class ShareFormat { TEXT, IMAGE, PDF, ATTACHMENTS }
+
+/** Something ready to hand to another app: a text, or files. */
+class Shareable(private val subject: String, private val text: String? = null, private val files: List<File> = emptyList()) {
+    /** The system share sheet for it. */
+    fun chooser(context: Context): Intent {
+        val builder = ShareCompat.IntentBuilder(context).setSubject(subject).setChooserTitle(R.string.share)
+        if (text != null) return builder.setType("text/plain").setText(text).createChooserIntent()
+        builder.setType(commonMimeType(files.map { mimeType(it.extension) ?: "application/octet-stream" }))
+        files.forEach { builder.addStream(FileProvider.getUriForFile(context, "${context.packageName}.shared", it)) }
+        return builder.createChooserIntent().addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+}
+
+/** Turns messages into [Shareable]s. Files go to the cache, where the FileProvider serves them. */
+class MessageSharer(private val app: Application) {
+    private val root = File(app.cacheDir, "shared")
+    // A video can take longer than the time limit of an API call.
+    private val http by lazy { ClassAppClient.defaultHttpClient.newBuilder().callTimeout(0, TimeUnit.SECONDS).build() }
+
+    suspend fun prepare(m: MessageDetail, unsupported: List<UnsupportedContent>, format: ShareFormat): Shareable =
+        withContext(Dispatchers.IO) {
+            deleteOld()
+            val title = m.subject?.takeIf { it.isNotBlank() } ?: m.summary
+            val baseName = titleFileName(title)
+            val images = if (format == ShareFormat.TEXT) emptyList() else m.medias.filter { it.isShownImage }
+            when (format) {
+                ShareFormat.TEXT -> Shareable(title, text = content(m, title, unsupported, images).plainText())
+                ShareFormat.ATTACHMENTS -> Shareable(title, files = download(m.medias, newDir()))
+                ShareFormat.PDF -> {
+                    val pages = MessagePages(content(m, title, unsupported, images), images.map { bitmap(it) }, PageSpec.PDF)
+                    val file = File(newDir(), shareFileName(baseName, "ClassApp", "pdf", mutableSetOf()))
+                    pages.writePdf(file)
+                    Shareable(title, files = listOf(file))
+                }
+                ShareFormat.IMAGE -> {
+                    val pages = MessagePages(content(m, title, unsupported, images), images.map { bitmap(it) }, PageSpec.IMAGE)
+                    val dir = newDir()
+                    Shareable(title, files = pages.writeImages(PageSpec.IMAGE_SCALE) { i, count ->
+                        val name = if (count > 1) "$baseName ${i + 1}" else baseName
+                        File(dir, shareFileName(name, "ClassApp", "jpg", mutableSetOf()))
+                    })
+                }
+            }
+        }
+
+    /** Deletes every shared file, on logout. */
+    fun clear() {
+        root.deleteRecursively()
+    }
+
+    /** The receiving app may still be reading recent files, so only older ones go. */
+    private fun deleteOld() {
+        val limit = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(1)
+        root.listFiles()?.filter { it.lastModified() < limit }?.forEach { it.deleteRecursively() }
+    }
+
+    private fun newDir() = File(root, UUID.randomUUID().toString()).apply { mkdirs() }
+
+    /** [drawn] are the attachments shown as pictures; the names of the others are listed. */
+    private fun content(m: MessageDetail, title: String, unsupported: List<UnsupportedContent>, drawn: List<Media>): SharedMessage {
+        val res = app.resources
+        val raw = m.rendered?.takeIf { it.isNotBlank() } ?: m.content.orEmpty()
+        val (body, hasObjects) = body(raw)
+        val names = (m.medias - drawn.toSet()).mapNotNull { it.filename?.takeIf(String::isNotBlank) }
+        val missing = unsupported.map { res.getString(it.label) }
+            .ifEmpty { if (hasObjects) listOf(res.getString(R.string.detail_unsupported_title)) else emptyList() }
+        return SharedMessage(
+            title = title,
+            sender = m.entity?.fullname.orEmpty(),
+            date = formatDateTime(m.sentAt ?: m.created, res.configuration.locales[0]),
+            body = body,
+            reports = m.reports.filter { it.results.isNotEmpty() },
+            footer = buildList {
+                if (names.isNotEmpty()) add(res.getString(R.string.share_attachment_names, names.joinToString(", ")))
+                if (missing.isNotEmpty()) add(res.getString(R.string.share_not_included, missing.joinToString(", ")))
+            },
+        )
+    }
+
+    /** The styled body with link addresses and list bullets written out, and whether it had embedded objects. */
+    private fun body(raw: String): Pair<CharSequence, Boolean> {
+        if (!looksLikeHtml(raw)) return raw.trim() to false
+        val s = SpannableStringBuilder(HtmlCompat.fromHtml(raw, HtmlCompat.FROM_HTML_MODE_COMPACT))
+        for (span in s.getSpans(0, s.length, URLSpan::class.java)) {
+            val end = s.getSpanEnd(span)
+            linkAddress(s.substring(s.getSpanStart(span), end), span.url.orEmpty())?.let { s.insert(end, " ($it)") }
+        }
+        for (span in s.getSpans(0, s.length, BulletSpan::class.java)) {
+            s.insert(s.getSpanStart(span), "• ")
+            s.removeSpan(span)
+        }
+        s.getSpans(0, s.length, ImageSpan::class.java).forEach(s::removeSpan)
+        var hasObjects = false
+        for (i in s.indices.reversed()) {
+            if (s[i] == OBJECT_CHAR) {
+                s.delete(i, i + 1)
+                hasObjects = true
+            }
+        }
+        return s.trim() to hasObjects
+    }
+
+    private suspend fun bitmap(media: Media): Bitmap {
+        val request = ImageRequest.Builder(app).data(media.shareUri).allowHardware(false).build()
+        return when (val result = app.imageLoader.execute(request)) {
+            is SuccessResult -> result.image.toBitmap()
+            is ErrorResult -> throw ClassAppException(app.getString(R.string.share_failed), result.throwable)
+        }
+    }
+
+    private suspend fun download(medias: List<Media>, dir: File): List<File> {
+        val taken = mutableSetOf<String>()
+        return medias.filter { !it.shareUri.isNullOrBlank() }.map { media ->
+            runInterruptible {
+                try {
+                    http.newCall(Request.Builder().url(media.shareUri!!).build()).execute().use { response ->
+                        if (!response.isSuccessful) throw ClassAppException(app.getString(R.string.share_failed))
+                        val body = response.body ?: throw IOException("empty response")
+                        val type = body.contentType()?.let { "${it.type}/${it.subtype}" }
+                        val extension = type?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
+                        // The server resizes images, which can change their format but not their name.
+                        val converted = type?.startsWith("image/") == true &&
+                            mimeType(media.filename.orEmpty().substringAfterLast('.', "")) != type
+                        val file = File(dir, shareFileName(media.filename, "ClassApp", extension, taken, converted))
+                        file.outputStream().use { body.byteStream().copyTo(it) }
+                        file
+                    }
+                } catch (e: IOException) {
+                    throw ClassAppException("download failed: ${e.message}", e)
+                }
+            }
+        }
+    }
+}
+
+private fun mimeType(extension: String): String? =
+    MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.lowercase())
+
+private val Media.isShownImage get() = type == "IMAGE" && !shareUri.isNullOrBlank()
+
+/** The same rendition the message screen shows: plain `uri` of an image is low-res (docs/API.md §10.4). */
+private val Media.shareUri: String?
+    get() = if (type == "IMAGE") original?.takeIf { it.isNotBlank() } ?: uri else uri

@@ -1,0 +1,1 @@
+- Android: messages can be shared with other apps as text, images or a PDF, or as their attachments only.
