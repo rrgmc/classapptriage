@@ -7,3 +7,9 @@
 .claude/settings.local.json
 CLAUDE.local.md
 local/
+
+# Xcode and Swift Package Manager, for apple/.
+.build/
+DerivedData/
+xcuserdata/
+apple/Local.xcconfig

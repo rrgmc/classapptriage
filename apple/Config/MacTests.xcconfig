@@ -1,0 +1,9 @@
+// The tests of the Mac app. They run inside it.
+
+PRODUCT_NAME = ClassAppTriageMacTests
+PRODUCT_BUNDLE_IDENTIFIER = com.rrgmc.classapptriage.tests
+GENERATE_INFOPLIST_FILE = YES
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+BUNDLE_LOADER = $(TEST_HOST)
+TEST_HOST = $(BUILT_PRODUCTS_DIR)/ClassApp Triage.app/Contents/MacOS/ClassApp Triage
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks @loader_path/../Frameworks

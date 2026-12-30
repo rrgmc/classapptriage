@@ -1,0 +1,15 @@
+{
+  "originHash" : "ec541c34cab9bbee5cb44a35af9027df4e6528b69498f16d1865e815cb899ccc",
+  "pins" : [
+    {
+      "identity" : "classapp-lib",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/rrgmc/classapp-lib",
+      "state" : {
+        "revision" : "878116345b79d92d95247c0016cf0531f4eaea0a",
+        "version" : "0.2.1"
+      }
+    }
+  ],
+  "version" : 3
+}

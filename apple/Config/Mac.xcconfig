@@ -1,0 +1,22 @@
+// The Mac app.
+
+PRODUCT_NAME = ClassApp Triage
+PRODUCT_MODULE_NAME = ClassAppTriageMac
+
+// A debug build has its own data and Keychain entries.
+PRODUCT_BUNDLE_IDENTIFIER = com.rrgmc.classapptriage$(BUNDLE_ID_SUFFIX)
+BUNDLE_ID_SUFFIX[config=Debug] = .debug
+
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_CFBundleDisplayName = ClassApp Triage
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.education
+INFOPLIST_KEY_NSHumanReadableCopyright = MIT License
+CODE_SIGN_ENTITLEMENTS = Config/Mac.entitlements
+ENABLE_HARDENED_RUNTIME = YES
+COMBINE_HIDPI_IMAGES = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks
+
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+SWIFT_EMIT_LOC_STRINGS = YES
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+STRING_CATALOG_GENERATE_SYMBOLS = YES

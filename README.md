@@ -16,14 +16,20 @@ matters is left.
 | Platform | Status | Source |
 | --- | --- | --- |
 | Android 8.0+ | Available | [`android/`](android) ([README](android/README.md)) |
+| macOS 26+ | In development, not released | [`apple/`](apple) ([README](apple/README.md)) |
 | iOS | Planned | — |
 
 ## Privacy
 
 You log in with your own ClassApp credentials. The apps talk only to ClassApp's
-servers and the hosts that serve message attachments. Only the session token
-is stored, encrypted on the device; the apps never save the password. There is
-no analytics or tracking.
+servers and the hosts that serve message attachments. The apps never save the
+password. There is no analytics or tracking.
+
+- **Android:** only the session token is stored, encrypted on the device.
+- **Mac:** the session token is stored in the Keychain. The app also keeps the
+  loaded messages, pictures and attachments on the Mac, so that you can read them
+  without a connection. They stay in the app's own folder, outside of backups, until
+  you log out.
 
 ## Docs
 

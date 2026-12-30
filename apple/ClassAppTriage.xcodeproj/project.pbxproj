@@ -1,0 +1,336 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C1A55A99000000000000002A /* TriageKit in Frameworks */ = {isa = PBXBuildFile; productRef = C1A55A990000000000000022 /* TriageKit */; };
+		C1A55A99000000000000002B /* InventedClassApp in Frameworks */ = {isa = PBXBuildFile; productRef = C1A55A990000000000000023 /* InventedClassApp */; };
+		C1A55A99000000000000002C /* ClassApp in Frameworks */ = {isa = PBXBuildFile; productRef = C1A55A990000000000000024 /* ClassApp */; };
+		C1A55A99000000000000002D /* ClassAppTriage in Frameworks */ = {isa = PBXBuildFile; productRef = C1A55A990000000000000025 /* ClassAppTriage */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C1A55A990000000000000016 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C1A55A990000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C1A55A990000000000000004;
+			remoteInfo = ClassAppTriageMac;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		C1A55A99000000000000000D /* ClassApp Triage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ClassApp Triage.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1A55A99000000000000000E /* ClassAppTriageMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClassAppTriageMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1A55A990000000000000009 /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
+		C1A55A99000000000000000A /* Mac.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Mac.xcconfig; sourceTree = "<group>"; };
+		C1A55A99000000000000000B /* MacTests.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = MacTests.xcconfig; sourceTree = "<group>"; };
+		C1A55A99000000000000000C /* Mac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Mac.entitlements; sourceTree = "<group>"; };
+		C1A55A99000000000000002E /* TriageKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = TriageKit; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C1A55A990000000000000006 /* Mac */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		C1A55A990000000000000007 /* MacTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = MacTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C1A55A990000000000000010 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				C1A55A99000000000000002A /* TriageKit in Frameworks */,
+				C1A55A99000000000000002B /* InventedClassApp in Frameworks */,
+				C1A55A99000000000000002C /* ClassApp in Frameworks */,
+				C1A55A99000000000000002D /* ClassAppTriage in Frameworks */,
+			);
+		};
+		C1A55A990000000000000013 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C1A55A990000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				C1A55A990000000000000006 /* Mac */,
+				C1A55A990000000000000007 /* MacTests */,
+				C1A55A99000000000000002E /* TriageKit */,
+				C1A55A990000000000000008 /* Config */,
+				C1A55A990000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C1A55A990000000000000008 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				C1A55A990000000000000009 /* Project.xcconfig */,
+				C1A55A99000000000000000A /* Mac.xcconfig */,
+				C1A55A99000000000000000B /* MacTests.xcconfig */,
+				C1A55A99000000000000000C /* Mac.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		C1A55A990000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C1A55A99000000000000000D /* ClassApp Triage.app */,
+				C1A55A99000000000000000E /* ClassAppTriageMacTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C1A55A990000000000000004 /* ClassAppTriageMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1A55A99000000000000001A /* Build configuration list for PBXNativeTarget "ClassAppTriageMac" */;
+			buildPhases = (
+				C1A55A99000000000000000F /* Sources */,
+				C1A55A990000000000000010 /* Frameworks */,
+				C1A55A990000000000000011 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C1A55A990000000000000006 /* Mac */,
+			);
+			name = ClassAppTriageMac;
+			packageProductDependencies = (
+				C1A55A990000000000000022 /* TriageKit */,
+				C1A55A990000000000000023 /* InventedClassApp */,
+				C1A55A990000000000000024 /* ClassApp */,
+				C1A55A990000000000000025 /* ClassAppTriage */,
+			);
+			productName = ClassAppTriageMac;
+			productReference = C1A55A99000000000000000D /* ClassApp Triage.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C1A55A990000000000000005 /* ClassAppTriageMacTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C1A55A99000000000000001D /* Build configuration list for PBXNativeTarget "ClassAppTriageMacTests" */;
+			buildPhases = (
+				C1A55A990000000000000012 /* Sources */,
+				C1A55A990000000000000013 /* Frameworks */,
+				C1A55A990000000000000014 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				C1A55A990000000000000015 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				C1A55A990000000000000007 /* MacTests */,
+			);
+			name = ClassAppTriageMacTests;
+			productName = ClassAppTriageMacTests;
+			productReference = C1A55A99000000000000000E /* ClassAppTriageMacTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C1A55A990000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2730;
+				LastUpgradeCheck = 2730;
+				TargetAttributes = {
+					C1A55A990000000000000005 = {
+						TestTargetID = C1A55A990000000000000004;
+					};
+				};
+			};
+			buildConfigurationList = C1A55A990000000000000017 /* Build configuration list for PBXProject "ClassAppTriage" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				"pt-BR",
+			);
+			mainGroup = C1A55A990000000000000002;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C1A55A990000000000000020 /* XCLocalSwiftPackageReference "TriageKit" */,
+				C1A55A990000000000000021 /* XCRemoteSwiftPackageReference "classapp-lib" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C1A55A990000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C1A55A990000000000000004 /* ClassAppTriageMac */,
+				C1A55A990000000000000005 /* ClassAppTriageMacTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C1A55A990000000000000011 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		C1A55A990000000000000014 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C1A55A99000000000000000F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		C1A55A990000000000000012 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		C1A55A990000000000000015 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C1A55A990000000000000004 /* ClassAppTriageMac */;
+			targetProxy = C1A55A990000000000000016 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		C1A55A990000000000000018 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C1A55A990000000000000009 /* Project.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		C1A55A990000000000000019 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C1A55A990000000000000009 /* Project.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		C1A55A99000000000000001B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C1A55A99000000000000000A /* Mac.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		C1A55A99000000000000001C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C1A55A99000000000000000A /* Mac.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		C1A55A99000000000000001E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C1A55A99000000000000000B /* MacTests.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		C1A55A99000000000000001F /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C1A55A99000000000000000B /* MacTests.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C1A55A990000000000000017 /* Build configuration list for PBXProject "ClassAppTriage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1A55A990000000000000018 /* Debug */,
+				C1A55A990000000000000019 /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+		C1A55A99000000000000001A /* Build configuration list for PBXNativeTarget "ClassAppTriageMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1A55A99000000000000001B /* Debug */,
+				C1A55A99000000000000001C /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+		C1A55A99000000000000001D /* Build configuration list for PBXNativeTarget "ClassAppTriageMacTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1A55A99000000000000001E /* Debug */,
+				C1A55A99000000000000001F /* Release */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C1A55A990000000000000020 /* XCLocalSwiftPackageReference "TriageKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = TriageKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C1A55A990000000000000021 /* XCRemoteSwiftPackageReference "classapp-lib" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/rrgmc/classapp-lib";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.2.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C1A55A990000000000000022 /* TriageKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1A55A990000000000000020 /* XCLocalSwiftPackageReference "TriageKit" */;
+			productName = TriageKit;
+		};
+		C1A55A990000000000000023 /* InventedClassApp */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1A55A990000000000000020 /* XCLocalSwiftPackageReference "TriageKit" */;
+			productName = InventedClassApp;
+		};
+		C1A55A990000000000000024 /* ClassApp */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1A55A990000000000000021 /* XCRemoteSwiftPackageReference "classapp-lib" */;
+			productName = ClassApp;
+		};
+		C1A55A990000000000000025 /* ClassAppTriage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C1A55A990000000000000021 /* XCRemoteSwiftPackageReference "classapp-lib" */;
+			productName = ClassAppTriage;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C1A55A990000000000000001 /* Project object */;
+}
