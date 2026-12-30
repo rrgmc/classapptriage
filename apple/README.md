@@ -163,7 +163,7 @@ Program.
 |---|---|
 | `MACOS_CERTIFICATE_P12` | The *Developer ID Application* certificate with its private key: a `.p12` file as base64 |
 | `MACOS_CERTIFICATE_PASSWORD` | The password of the `.p12` file |
-| `NOTARY_API_KEY` | A key for the App Store Connect API: the text of its `.p8` file |
+| `NOTARY_API_KEY` | A key for the App Store Connect API: the text of its `.p8` file, or the file as base64 |
 | `NOTARY_API_KEY_ID` | The ID of that key |
 | `NOTARY_API_ISSUER` | The issuer ID of the keys |
 
