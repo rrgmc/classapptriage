@@ -16,12 +16,15 @@ final class AppModel {
     let backgroundChecks: BackgroundChecks
 
     let notifications: NotificationsModel
+    let rules: RulesModel
+    let openAtLogin = OpenAtLoginModel()
 
     init(environment: TriageEnvironment? = nil) {
         services = TriageServices(environment ?? Self.defaultEnvironment())
         window = MainWindowModel(services: services)
         backgroundChecks = BackgroundChecks(services: services)
         notifications = NotificationsModel()
+        rules = RulesModel(services: services)
     }
 
     func start() {

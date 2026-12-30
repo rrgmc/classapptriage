@@ -20,7 +20,7 @@ struct ActionsMenuItems: View {
             .keyboardShortcut(switchesToUnread ? shortcut : nil)
             .disabled(!canMarkUnread)
         Button(.Actions.delete) { window?.actions.delete(messages) }
-            .keyboardShortcut(.delete, modifiers: [])
+            .keyboardShortcut(window?.isEditingText == true ? nil : KeyboardShortcut(.delete, modifiers: []))
             .disabled(messages.isEmpty)
         Divider()
     }

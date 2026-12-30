@@ -10,7 +10,7 @@ final class MainWindowModel {
     let services: TriageServices
     let reader: MessageReader
     let preview: FilePreview
-    let search = SearchModel()
+    let search: SearchModel
     let moments: MomentsModel
     let sharing: SharingModel
     let actions: ActionsModel
@@ -20,6 +20,7 @@ final class MainWindowModel {
         didSet {
             guard mailbox != oldValue else { return }
             services.settings.selectedMailbox = mailbox
+            search.end()
             selection = []
             moments.selection = nil
         }
@@ -38,10 +39,13 @@ final class MainWindowModel {
     var isSigningIn = false
     /// Whether the question before logging out is open.
     var isLoggingOut = false
+    /// The rule that is made from messages, while its editor is open.
+    var ruleDraft: RuleDraft?
 
     init(services: TriageServices) {
         self.services = services
         reader = services.makeReader()
+        search = SearchModel(store: services.store)
         preview = FilePreview(files: services.files)
         moments = MomentsModel(files: services.files, preview: preview)
         sharing = SharingModel(services: services)
@@ -58,7 +62,8 @@ final class MainWindowModel {
 
     /// The messages of the list, in its order.
     var messages: [ListedMessage] {
-        mailbox.map { search.results(in: services.library.messages(in: $0)) } ?? []
+        guard let mailbox, let inbox else { return [] }
+        return search.results(in: inbox, kind: mailbox.kind)
     }
 
     /// The selected messages in the order of the list. Commands act on them.
@@ -87,6 +92,7 @@ final class MainWindowModel {
     /// Shows a message in its mailbox.
     func open(_ key: MessageKey) {
         guard let message = services.library.message(key) else { return }
+        search.end()
         mailbox = Mailbox(inboxID: key.inboxID, kind: message.triage.category == .routine ? .routine : .important)
         selection = [key]
     }

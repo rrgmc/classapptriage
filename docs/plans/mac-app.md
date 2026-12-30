@@ -128,7 +128,7 @@ screens were looked at in light and dark mode with invented data, and the docume
 - [x] **M2. Actions and undo.** Mark read and unread, delete, *Mark All Read* and *Delete All* for routine
   messages, selection, context menu and swipe, the queue of changes, the 30-second hold, undo and redo, and
   the state of the sync in the window.
-- [ ] **M3. Rules, search and notifications.** The rules pane with add, edit, delete, reorder by dragging,
+- [x] **M3. Rules, search and notifications.** The rules pane with add, edit, delete, reorder by dragging,
   import, export and reset. A new rule from a message's sender or label. Search in the list. Notifications
   for new important messages, the Dock badge, and opening the app at login as an option.
 - [x] **M4. Moments, polls, sharing and printing.** The moments feed with photos, videos, likes and sharing.
