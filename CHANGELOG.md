@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-30
+
+### Changed
+
+- The apps work as in 0.10.0. The file `update.json` of a release, which tells them about a newer version, now also names the Android package.
+
 ## [0.10.0] - 2026-12-30
 
 ### Added
