@@ -30,6 +30,7 @@ struct MenuBar: Commands {
         CommandMenu(Text(.App.menuMessage)) {
             ActionsMenuItems()
             RulesMessageMenuItems()
+            MomentsMenuItems()
             SharingMenuItems()
             ReaderMenuItems()
         }

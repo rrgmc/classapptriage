@@ -24,6 +24,12 @@
             await app.services.library.reload()
             app.window.followLibrary()
             await prepare(app)
+            await prepareMomentsAndPolls(app)
+            if let data = try? await export(app) {
+                FileHandle.standardOutput.write(data)
+                return finish(nil)
+            }
+            await click(in: window)
             if let title = InventedMode.value(of: "--settings") {
                 guard let settings = await openSettings(pane: title) else { return finish("The settings did not open") }
                 window = settings
