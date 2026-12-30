@@ -140,7 +140,7 @@ These files list the features, with one line for each. Change them only to add a
   command is dimmed. `selectedMessages` are the messages to act on.
 - **Texts** go into the string catalog of the folder, such as `Reader/Reader.xcstrings`, in English and
   Brazilian Portuguese. A key `openInWeb` there is `.Reader.openInWeb` in the code. Set the key to
-  *Manually managed*, or it gets no such name. Add a new catalog to `tables` in `TextTests`.
+  *Manually managed*, or it gets no such name. A folder without a catalog gets one with its first text.
 - **Words of the server** in a text need `Text(plain:)`. `Text` alone reads Markdown in them.
 - **Texts in the middle column** get no `fixedSize`. It makes the window's smallest size very tall, and the
   content then moves under the title bar.

@@ -3,26 +3,30 @@ import Testing
 
 @testable import ClassAppTriageMac
 
-/// Every text exists in both languages, with the same arguments.
+/// Every text of every string catalog exists in both languages.
 struct TextTests {
-    private nonisolated static let tables = ["App", "Account", "Sidebar", "Sync", "Messages", "Reader", "Settings", "Rules"]
+    private struct Missing: Error {}
 
-    private func texts(_ table: String, _ language: String) throws -> [String: String] {
-        let folder = try #require(Bundle.main.url(forResource: language, withExtension: "lproj"))
-        var texts: [String: String] = [:]
-        if let plain = NSDictionary(contentsOf: folder.appending(path: "\(table).strings")) as? [String: String] {
-            texts = plain
+    private func texts(_ language: String) throws -> [String: [String: String]] {
+        guard let folder = Bundle.main.url(forResource: language, withExtension: "lproj") else { throw Missing() }
+        var texts: [String: [String: String]] = [:]
+        for file in try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) {
+            guard let content = NSDictionary(contentsOf: file) as? [String: Any] else { continue }
+            for (key, value) in content {
+                texts[file.deletingPathExtension().lastPathComponent, default: [:]][key] = String(describing: value)
+            }
         }
-        let plurals = NSDictionary(contentsOf: folder.appending(path: "\(table).stringsdict")) as? [String: Any]
-        for (key, value) in plurals ?? [:] { texts[key] = String(describing: value) }
         return texts
     }
 
-    @Test(arguments: tables) func bothLanguagesHaveTheSameTexts(table: String) throws {
-        let english = try texts(table, "en")
-        let portuguese = try texts(table, "pt-BR")
-        #expect(!english.isEmpty)
+    @Test func bothLanguagesHaveTheSameTexts() throws {
+        let english = try texts("en")
+        let portuguese = try texts("pt-BR")
+        #expect(english.count >= 8)
         #expect(Set(english.keys) == Set(portuguese.keys))
-        #expect(!portuguese.values.contains(""))
+        for (table, texts) in english {
+            #expect(Set(texts.keys) == Set((portuguese[table] ?? [:]).keys), "\(table)")
+            #expect(!(portuguese[table] ?? [:]).values.contains(""), "\(table)")
+        }
     }
 }
