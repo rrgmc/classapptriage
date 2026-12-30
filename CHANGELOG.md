@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
+### Added
+
+- Mac: a native app for macOS 26 or later, on Apple silicon and Intel. It sorts the inbox into Important and Routine with the same rules files as the Android app, and shows messages, moments and polls.
+- Mac: messages that were loaded can be read and searched without a connection. Changes made meanwhile are sent when the connection is back.
+- Mac: messages can be marked as read or unread and deleted, also several at once. Undo takes that back, for a deletion within 30 seconds.
+- Mac: new Important messages are notified, and the Dock icon shows how many are unread.
+- Mac: messages can be shared as text, picture, PDF or attachments, and printed.
+
 ## [0.8.2] - 2026-12-30
 
 ### Fixed
