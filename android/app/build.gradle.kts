@@ -75,6 +75,8 @@ base {
 }
 
 dependencies {
+    implementation(libs.classapp)
+    implementation(libs.classapp.triage)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
