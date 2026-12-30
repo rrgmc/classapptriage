@@ -1,0 +1,68 @@
+import ClassApp
+import Foundation
+import InventedClassApp
+
+@testable import TriageKit
+
+/// A folder and user defaults of one test. Both are deleted with it.
+final class Workspace {
+    let folder = FileManager.default.temporaryDirectory.appending(path: "TriageKitTests-\(UUID().uuidString)")
+    let defaults: UserDefaults
+    private let suite = "TriageKitTests-\(UUID().uuidString)"
+
+    init() { defaults = UserDefaults(suiteName: suite)! }
+
+    deinit {
+        try? FileManager.default.removeItem(at: folder)
+        defaults.removePersistentDomain(forName: suite)
+    }
+
+    /// The services of an app that talks to `server`. Calling it again is like starting the app again.
+    @MainActor
+    func services(
+        _ server: InventedServer, tokenStore: any TokenStore, changeSender: (any ChangeSender)? = nil
+    ) -> TriageServices {
+        TriageServices(
+            server.environment(folder: folder, defaults: defaults, tokenStore: tokenStore, changeSender: changeSender))
+    }
+}
+
+extension InventedServer {
+    /// A server that answers at once.
+    static func quick(content: InventedContent = InventedContent()) -> InventedServer {
+        var behavior = Behavior()
+        behavior.delay = .zero
+        return InventedServer(content: content, behavior: behavior)
+    }
+}
+
+extension TriageServices {
+    /// Starts the app and waits for the first sync.
+    func startAndSync() async {
+        await start()
+        await sync.waitUntilDone()
+        await library.reload()
+    }
+
+    func syncNow() async {
+        sync.sync()
+        await sync.waitUntilDone()
+        await library.reload()
+    }
+}
+
+let firstInbox = InventedContent.inboxIDs[0]
+let secondInbox = InventedContent.inboxIDs[1]
+
+func key(_ id: Int, _ inbox: Int = firstInbox) -> MessageKey { MessageKey(inboxID: inbox, messageID: id) }
+
+func message(_ id: Int, sender: Int = 7, sent: Date? = nil) -> Message {
+    Message(id: id, summary: "Message \(id)", sentAt: sent, entity: Entity(id: sender, fullname: "Sender"))
+}
+
+func change(_ id: Int, _ kind: ChangeKind, of message: Int, inbox: Int = firstInbox, isSent: Bool = false)
+    -> PendingChange
+{
+    PendingChange(
+        id: id, message: key(message, inbox), kind: kind, created: .now, sendAfter: .now, isSent: isSent)
+}

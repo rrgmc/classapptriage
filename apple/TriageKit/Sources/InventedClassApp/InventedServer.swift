@@ -1,0 +1,176 @@
+#if DEBUG
+    import ClassApp
+    import Foundation
+    import TriageKit
+    import os
+
+    /// A ClassApp server in memory, with invented messages, polls and moments. It answers the requests of
+    /// the real client, and never connects to anything.
+    ///
+    /// Every login and password is accepted, except for these:
+    /// - The password "wrong" is rejected.
+    /// - A login that starts with "code" also needs a one-time code. Every code but "wrong" is accepted.
+    /// - A login that starts with "other" is another account.
+    public final class InventedServer: Sendable {
+        /// What the server does wrong.
+        public struct Behavior: Equatable, Sendable {
+            /// Nothing can be reached.
+            public var isOffline = false
+            /// Each answer takes this long.
+            public var delay = Duration.milliseconds(150)
+            /// The session is rejected. A new login ends this.
+            public var isSessionExpired = false
+            /// Changes, votes and likes are rejected.
+            public var rejectsChanges = false
+
+            public init() {}
+        }
+
+        struct State {
+            var behavior = Behavior()
+            var content: InventedContent
+            var operations: [String] = []
+            var openedMessages: [Int] = []
+            var connectionListeners: [UUID: AsyncStream<Bool>.Continuation] = [:]
+        }
+
+        let state: OSAllocatedUnfairLock<State>
+        private let host: String
+
+        public init(content: InventedContent = InventedContent(), behavior: Behavior = Behavior()) {
+            state = OSAllocatedUnfairLock(initialState: State(behavior: behavior, content: content))
+            host = "server-\(UUID().uuidString.lowercased()).invented.example"
+            state.withLock { $0.content.filesAddress = "https://\(host)/files/" }
+            InventedProtocol.servers.withLock { [host] in $0[host] = self }
+        }
+
+        public var behavior: Behavior {
+            get { state.withLock { $0.behavior } }
+            set {
+                let listeners = state.withLock { state in
+                    let changed = state.behavior.isOffline != newValue.isOffline
+                    state.behavior = newValue
+                    return changed ? Array(state.connectionListeners.values) : []
+                }
+                for listener in listeners { listener.yield(!newValue.isOffline) }
+            }
+        }
+
+        /// The names of the operations that arrived, in their order.
+        public var operations: [String] { state.withLock { $0.operations } }
+        /// The ids of the messages whose contents were asked for.
+        public var openedMessages: [Int] { state.withLock { $0.openedMessages } }
+
+        /// Changes what is on the server, as if somebody else had done it.
+        public func update(_ change: @Sendable (inout InventedContent) -> Void) {
+            state.withLock { change(&$0.content) }
+        }
+
+        public func content<Value: Sendable>(_ read: @Sendable (InventedContent) -> Value) -> Value {
+            state.withLock { read($0.content) }
+        }
+
+        // MARK: - Connecting the app
+
+        public var clientConfiguration: ClassAppClient.Configuration {
+            var configuration = ClassAppClient.Configuration()
+            configuration.endpoint = URL(string: "https://\(host)/graphql")!
+            return configuration
+        }
+
+        /// A session that only reaches invented servers.
+        public static let session: URLSession = {
+            let configuration = URLSessionConfiguration.ephemeral
+            configuration.protocolClasses = [InventedProtocol.self]
+            return URLSession(configuration: configuration)
+        }()
+
+        /// A session for a person who is already signed in.
+        public static let signedIn = StoredSession(
+            accessToken: "invented-token", userID: InventedContent.userID, login: "ana@example.com")
+
+        /// Everything that the app needs to use this server. Nothing is written outside `folder`, `defaults`
+        /// and `tokenStore`.
+        public func environment(
+            folder: URL, defaults: UserDefaults, tokenStore: any TokenStore, changeSender: (any ChangeSender)? = nil
+        ) -> TriageEnvironment {
+            TriageEnvironment(
+                folder: folder, defaults: defaults, tokenStore: tokenStore, clientConfiguration: clientConfiguration,
+                session: Self.session, fileSession: Self.session, connection: InventedConnection(server: self),
+                changeSender: changeSender)
+        }
+    }
+
+    /// Follows ``InventedServer/Behavior/isOffline``.
+    struct InventedConnection: ConnectionMonitor {
+        let server: InventedServer
+
+        func states() -> AsyncStream<Bool> {
+            let (stream, continuation) = AsyncStream.makeStream(of: Bool.self)
+            let id = UUID()
+            let isOffline = server.state.withLock { state in
+                state.connectionListeners[id] = continuation
+                return state.behavior.isOffline
+            }
+            continuation.yield(!isOffline)
+            continuation.onTermination = { [weak server] _ in
+                server?.state.withLock { _ = $0.connectionListeners.removeValue(forKey: id) }
+            }
+            return stream
+        }
+    }
+
+    /// Hands the requests of a session to the server that their host names.
+    final class InventedProtocol: URLProtocol, @unchecked Sendable {
+        static let servers = OSAllocatedUnfairLock(initialState: [String: InventedServer]())
+
+        private let answer = OSAllocatedUnfairLock<Task<Void, Never>?>(initialState: nil)
+
+        override class func canInit(with request: URLRequest) -> Bool { true }
+        override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+        override func startLoading() {
+            guard let url = request.url, let server = Self.servers.withLock({ $0[url.host() ?? ""] }) else {
+                client?.urlProtocol(self, didFailWithError: URLError(.cannotFindHost))
+                return
+            }
+            let body = request.bodyData
+            let isAuthorized = request.value(forHTTPHeaderField: "Authorization") != nil
+            let task = Task {
+                let behavior = server.behavior
+                if behavior.isOffline {
+                    self.client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+                    return
+                }
+                try? await Task.sleep(for: behavior.delay)
+                if Task.isCancelled { return }
+                let (status, data) =
+                    url.path() == "/graphql"
+                    ? server.answer(body, isAuthorized: isAuthorized)
+                    : await InventedFiles.data(for: url.lastPathComponent).map { (200, $0) } ?? (404, Data())
+                if Task.isCancelled { return }
+                let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
+                self.client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+                self.client?.urlProtocol(self, didLoad: data)
+                self.client?.urlProtocolDidFinishLoading(self)
+            }
+            answer.withLock { $0 = task }
+        }
+
+        override func stopLoading() { answer.withLock { $0?.cancel() } }
+    }
+
+    extension URLRequest {
+        /// The body, which a session hands to a protocol as a stream.
+        fileprivate var bodyData: Data {
+            if let httpBody { return httpBody }
+            guard let stream = httpBodyStream else { return Data() }
+            stream.open()
+            defer { stream.close() }
+            var data = Data()
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            while case let count = stream.read(&buffer, maxLength: buffer.count), count > 0 { data += buffer[..<count] }
+            return data
+        }
+    }
+#endif
