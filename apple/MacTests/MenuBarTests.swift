@@ -1,0 +1,49 @@
+import AppKit
+import Testing
+
+@testable import ClassAppTriageMac
+
+/// The menus of the running app. Several features add to them, so this finds a shortcut that is used twice.
+@MainActor
+struct MenuBarTests {
+    private struct Item {
+        var menu: String
+        var title: String
+        var shortcut: String
+    }
+
+    private func items() async throws -> [Item] {
+        for _ in 0..<100 where (NSApp.mainMenu?.items.count ?? 0) < 6 { try await Task.sleep(for: .milliseconds(50)) }
+        let menus = try #require(NSApp.mainMenu).items.compactMap(\.submenu)
+        var result: [Item] = []
+        func add(_ menu: NSMenu, to name: String) {
+            menu.delegate?.menuNeedsUpdate?(menu)
+            menu.update()
+            for item in menu.items where !item.isSeparatorItem {
+                let shortcut = item.keyEquivalent.isEmpty
+                    ? "" : "\(item.keyEquivalentModifierMask.rawValue) \(item.keyEquivalent)"
+                result.append(Item(menu: name, title: item.title, shortcut: shortcut))
+                if let submenu = item.submenu, item.title != "Services" { add(submenu, to: name) }
+            }
+        }
+        for menu in menus { add(menu, to: menu.title) }
+        return result
+    }
+
+    @Test func everyShortcutIsUsedOnce() async throws {
+        let shortcuts = try await items().filter { !$0.shortcut.isEmpty }
+        #expect(!shortcuts.isEmpty)
+        let repeated = Dictionary(grouping: shortcuts, by: \.shortcut).values.filter { $0.count > 1 }
+        #expect(repeated.isEmpty, "\(repeated.map { $0.map(\.title) })")
+    }
+
+    @Test func theMenusHaveTheCommands() async throws {
+        let items = try await items()
+        let titles = Set(items.map(\.title))
+        let expected: [LocalizedStringResource] = [
+            .Sync.syncNow, .Account.menuLogOut, .Account.menuSignIn, .Sidebar.important, .Sidebar.routine,
+            .Messages.loadOlder, .App.help, .Reader.quickLookAttachment, .Reader.openInWeb,
+        ]
+        for title in expected { #expect(titles.contains(String(localized: title))) }
+    }
+}
