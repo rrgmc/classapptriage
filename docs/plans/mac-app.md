@@ -125,7 +125,7 @@ screens were looked at in light and dark mode with invented data, and the docume
   invented data, sign-in with password and one-time code, the account's inboxes, the three columns, the
   reading pane with pictures, attachments with Quick Look and drag, and reports. The menus, the settings
   window and the queue's interface, in a form that M2, M3 and M4 can extend in separate files.
-- [ ] **M2. Actions and undo.** Mark read and unread, delete, *Mark All Read* and *Delete All* for routine
+- [x] **M2. Actions and undo.** Mark read and unread, delete, *Mark All Read* and *Delete All* for routine
   messages, selection, context menu and swipe, the queue of changes, the 30-second hold, undo and redo, and
   the state of the sync in the window.
 - [ ] **M3. Rules, search and notifications.** The rules pane with add, edit, delete, reorder by dragging,
