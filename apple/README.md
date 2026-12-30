@@ -101,6 +101,85 @@ Write a value after `=`. The system takes a separate word for a file to open.
 
 `InventedMessages.swift` lists the ids of the messages and what they contain.
 
+## Icon
+
+`Mac/AppIcon.icon` is an Icon Composer document with the drawing in layers. macOS adds the shape, the
+margins and the shadows, and makes the dark, clear and tinted looks. `python3 make-icon.py` makes the
+document again from `docs/icon.svg`. Change the script and not the document.
+
+To look at it, open it in Icon Composer (in Xcode, *Open Developer Tool*), or write a picture:
+
+```sh
+"$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool" Mac/AppIcon.icon \
+  --export-image --output-file icon.png --platform macOS --rendition Dark --width 256 --height 256 --scale 1
+```
+
+The other renditions are `Default`, `TintedLight`, `TintedDark`, `ClearLight` and `ClearDark`.
+
+A debug build has the same icon and the name *ClassApp Triage (debug)*, from `Mac/Invented/InfoPlist.xcstrings`.
+A text for the `Info.plist` goes into that file and into `Mac/App/InfoPlist.xcstrings`.
+
+## Packaging
+
+```sh
+bash package.sh 1.2.0
+```
+
+This builds the release app for Apple silicon and Intel, and makes `dist/ClassAppTriage-1.2.0-mac.dmg`. It
+then checks the app in the disk image: version, architectures, signature, hardened runtime, and that the
+entitlements are those of `Config/Mac.entitlements`. The build number comes from the version: 1.2.0 is 10200.
+
+- **Without a certificate** the app is signed ad hoc. That is good for a test on this Mac. macOS blocks the
+  app on other Macs.
+- **With a certificate:** `bash package.sh 1.2.0 "Developer ID Application"`.
+- **To notarize too**, set `NOTARY_KEY` (the path of the `.p8` file), `NOTARY_KEY_ID` and `NOTARY_ISSUER`.
+  Apple then checks the disk image, and its ticket is attached to it, so that the app also opens on a Mac
+  without a connection.
+
+There is only a disk image and no ZIP file. It shows people where the app goes, and it can carry Apple's
+ticket, which a ZIP file cannot.
+
+A `v*` tag does all of this in GitHub and attaches the disk image to the release.
+
+### Secrets for a release
+
+GitHub needs five secrets to sign and notarize the Mac app. With none of them, a release has only the
+Android app. With only some of them, the release fails. You need a paid membership of the Apple Developer
+Program.
+
+| Secret | What it holds |
+|---|---|
+| `MACOS_CERTIFICATE_P12` | The *Developer ID Application* certificate with its private key: a `.p12` file as base64 |
+| `MACOS_CERTIFICATE_PASSWORD` | The password of the `.p12` file |
+| `NOTARY_API_KEY` | A key for the App Store Connect API: the text of its `.p8` file |
+| `NOTARY_API_KEY_ID` | The ID of that key |
+| `NOTARY_API_ISSUER` | The issuer ID of the keys |
+
+A certificate and a key that you already use for another app work here too.
+
+1. **Get the certificate.** In Xcode, open *Settings*, *Apple Accounts*, your team, *Manage Certificates*.
+   Add a *Developer ID Application* certificate if there is none. Only the account holder can do that.
+2. **Export it.** Control-click the certificate there and export it as `certificate.p12`, with a new
+   password.
+3. **Get the key.** In [App Store Connect](https://appstoreconnect.apple.com), open *Users and Access*,
+   *Integrations*, *App Store Connect API*, *Team Keys*. Add a key with the role *Developer*. Download its
+   `.p8` file: Apple offers it only once. The page also shows the key ID and, above the list, the issuer ID.
+4. **Add the secrets**, in the folder of this repository:
+
+   ```sh
+   base64 -i certificate.p12 | gh secret set MACOS_CERTIFICATE_P12
+   gh secret set MACOS_CERTIFICATE_PASSWORD   # asks for the value, as the last two do
+   gh secret set NOTARY_API_KEY < AuthKey_XXXXXXXXXX.p8
+   gh secret set NOTARY_API_KEY_ID
+   gh secret set NOTARY_API_ISSUER
+   ```
+
+5. **Clean up.** Keep the `.p12` and `.p8` files and the password in a password manager, and delete the
+   copies on the disk. Never put them into this folder: the repository is public.
+
+A certificate expires after some years. Repeat the steps 1, 2 and 4 then. Apps that were already released
+keep working.
+
 ## Layout
 
 ```text
