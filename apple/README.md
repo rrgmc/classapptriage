@@ -52,6 +52,8 @@ Without `--invented`, a debug build connects to ClassApp.
 | `--reject` | The server rejects every change |
 | `--keep` | Keeps the data of the last start with `--invented`, such as to test a restart |
 | `--data=name` | Keeps the data in a place with this name. Debug builds that run at the same time need it |
+| `--quiet` | Keeps every window out of sight |
+| `--show-windows` | Shows the windows of `--picture` |
 
 The menu *Invented* switches the same faults while the app runs, and adds new messages. In the sign-in,
 these values have a meaning:
@@ -62,12 +64,15 @@ these values have a meaning:
 | A login that starts with `other` | Is another account |
 | The password `wrong` or the code `wrong` | Is rejected |
 
+Tests and `--picture` always keep their windows out of sight, so that they do not disturb the person who
+works on the Mac: see `QuietWindows`. Add `--quiet` to any other start that nobody has to look at.
+
 Tests change the server directly: see `InventedServer.Behavior`, `InventedServer.update` and `TestApp`.
 
 ### Pictures
 
 With `--picture`, the app takes a picture of its own window, writes it to the standard output as PNG and
-quits. It stays behind the other windows and needs no permission:
+quits. The window stays out of sight, and the picture needs no permission:
 
 ```sh
 "DerivedData/Build/Products/Debug/ClassApp Triage.app/Contents/MacOS/ClassApp Triage" \
