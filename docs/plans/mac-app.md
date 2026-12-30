@@ -131,7 +131,7 @@ screens were looked at in light and dark mode with invented data, and the docume
 - [ ] **M3. Rules, search and notifications.** The rules pane with add, edit, delete, reorder by dragging,
   import, export and reset. A new rule from a message's sender or label. Search in the list. Notifications
   for new important messages, the Dock badge, and opening the app at login as an option.
-- [ ] **M4. Moments, polls, sharing and printing.** The moments feed with photos, videos, likes and sharing.
+- [x] **M4. Moments, polls, sharing and printing.** The moments feed with photos, videos, likes and sharing.
   Polls with a confirmed answer that is final. Sharing a message as text, picture, PDF or attachments, without
   its recipients. Printing.
 - [ ] **M5. Icon, CI and packaging.** The app icon from `docs/icon.svg`, CI on macOS that runs only when

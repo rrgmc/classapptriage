@@ -5,7 +5,8 @@ A native Mac app that sorts a ClassApp inbox into Important and Routine messages
 
 **In development. No version is released yet.** Today you can sign in, read messages, also without a
 connection, open attachments, mark messages as read or unread, and delete them. A deletion waits 30 seconds
-before it is sent, so that Undo works.
+before it is sent, so that Undo works. You can also see and like moments, answer polls, and share, export and
+print messages.
 
 ## Requirements
 
@@ -85,6 +86,14 @@ Write a value after `=`. The system takes a separate word for a file to open.
 | `--mark-unread`, `--delete` | Changes the selected messages |
 | `--then=offline` | A fault that starts after these changes: `offline`, `expired`, `reject` or `faulty` |
 | `--delete-all` | Opens the question before all routine messages are deleted |
+| `--mailbox=moments`, `--moment=3001` | Opens a moment |
+| `--like`, `--play` | Likes the open moment, or plays its video |
+| `--answer=6011` | Answers the poll of the open message with this option, without the question |
+| `--lost=createSurveyResult` | The server does these GraphQL operations, but its answers are lost |
+| `--unreachable=createSurveyResult` | These GraphQL operations never arrive. Several names: separate them with commas |
+| `--print` | Opens the print dialog for the open message |
+| `--click=475,273/524,326` | Clicks these points of the window, counted from its top left |
+| `--export=pdf` | Writes what sharing makes of the open message, instead of a picture of the window: `pdf`, `text` or `picture`, with `--page=2` for a later page |
 | `--too-late` | Shows the notice for an Undo that came too late |
 | `--settings=0` | A picture of the settings, with the pane at this position |
 | `--quick-look` | A picture of Quick Look. The system draws the file itself, so the picture lacks it |
@@ -120,13 +129,10 @@ the types below, so most work stays inside the folder. Types that show nothing t
 | M3 | `Rules/` | `RulesPane` (only shows the rules), `RulesMessageMenuItems` ∅, `RulesContextMenuItems` ∅ |
 | M3 | `Search/` | `SearchModel` ∅, `SearchModifier` ∅, `SearchMenuItems` ∅ |
 | M3 | `Notifications/` | `NotificationsModel` ∅. Its settings pane goes into `Settings/SettingsWindow.swift` |
-| M4 | `Moments/` | `MomentsFeature.isAvailable`, `MomentsList` ∅, `MomentReader` ∅ |
-| M4 | `Polls/` | `PollsFeature.isAvailable`, `PollsSection` ∅ |
-| M4 | `Sharing/` | `SharingMenuItems` ∅, `SharingContextMenuItems` ∅, `SharingToolbarItems` ∅ |
-| M4 | `Printing/` | `PrintMenuItems` ∅ |
-
-Setting `isAvailable` to true shows the moments in the sidebar and the menu, or replaces the notice for
-polls in the reading pane.
+| M4, done | `Moments/` | `MomentsModel`, `MomentsList`, `MomentReader`, `MomentsMenuItems` |
+| M4, done | `Polls/` | `PollsSection` |
+| M4, done | `Sharing/` | `SharingModel`, and the menu, context menu and toolbar items in `SharingFeature.swift` |
+| M4, done | `Printing/` | `PrintMenuItems`, and `MessagePages`, which sharing also uses |
 
 These files list the features, with one line for each. Change them only to add a new place:
 
@@ -171,3 +177,18 @@ To change messages from a window, use `ActionsModel`. It also registers the step
 undo manager. A step for a deletion ends when the server accepted the deletion.
 
 Tests use `InventedClock`, which only moves when they say so.
+
+### Moments, polls and shared messages
+
+- **Likes and answers never go into the queue of changes.** They need a connection. A like goes back when the
+  server refuses it.
+- **An answer to a poll is final.** `MessagePolls` sends it once and never again by itself. When it is unknown
+  whether the answer arrived, no other answer is possible until the polls were loaded again.
+- **The deadline of a poll** is the sender's wall-clock time marked as UTC. `Poll.deadlineText` formats it so.
+- **The first 40 moments** of an inbox and their pictures stay on the device. A moment shows its small picture
+  until the large file is needed.
+- **Only `SharedMessage` turns a message into something for other apps.** It never reads the recipients or the label,
+  because they can name a child or a class. Texts, pictures, PDF files and paper are all made from it.
+- **`MessagePages` lays a message out on pages**, dark on white, for printing, PDF files and pictures.
+- **Shared files** get safe names and lie in a temporary folder, which is emptied at each start and at logout.
+- Printing needs the entitlement `com.apple.security.print`.
