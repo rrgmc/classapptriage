@@ -20,10 +20,10 @@ final class Workspace {
     /// The services of an app that talks to `server`. Calling it again is like starting the app again.
     @MainActor
     func services(
-        _ server: InventedServer, tokenStore: any TokenStore, changeSender: (any ChangeSender)? = nil
+        _ server: InventedServer, tokenStore: any TokenStore, clock: any AppClock = SystemClock()
     ) -> TriageServices {
         TriageServices(
-            server.environment(folder: folder, defaults: defaults, tokenStore: tokenStore, changeSender: changeSender))
+            server.environment(folder: folder, defaults: defaults, tokenStore: tokenStore, clock: clock))
     }
 }
 
@@ -65,4 +65,16 @@ func change(_ id: Int, _ kind: ChangeKind, of message: Int, inbox: Int = firstIn
 {
     PendingChange(
         id: id, message: key(message, inbox), kind: kind, created: .now, sendAfter: .now, isSent: isSent)
+}
+
+struct TookTooLong: Error {}
+
+/// Lets the app work until `condition` is true. It gives up after 10 seconds.
+@MainActor
+func until(_ condition: () async throws -> Bool) async throws {
+    let end = ContinuousClock.now + .seconds(10)
+    while try await !condition() {
+        if ContinuousClock.now > end { throw TookTooLong() }
+        await Task.yield()
+    }
 }

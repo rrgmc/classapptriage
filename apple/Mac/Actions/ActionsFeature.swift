@@ -1,16 +1,8 @@
 import SwiftUI
 import TriageKit
 
-// The place for milestone M2: marking as read and unread, deleting, undo, and sending the changes.
+// The place for milestone M2: marking as read and unread, deleting and undo.
 // The types below are already connected to the rest of the app. Until then they show nothing.
-
-@Observable
-final class ActionsModel {
-    /// Sends the waiting changes at the start of each sync.
-    let sender: (any ChangeSender)? = nil
-
-    func start(_ app: AppModel) {}
-}
 
 /// Replaces Undo and Redo in the Edit menu, or adds to them.
 struct ActionsUndoCommands: Commands {
