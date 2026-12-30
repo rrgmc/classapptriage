@@ -33,7 +33,6 @@ struct MessageList: View {
             ForEach(messages) { message in
                 MessageRow(message: message)
                     .modifier(ActionsRowModifier(window: window, message: message))
-                    .listRowBackground(UnreadBackground(isUnread: message.isRead == false))
                     .tag(message.key)
             }
             if !messages.isEmpty, window.inbox?.hasMore == true {
