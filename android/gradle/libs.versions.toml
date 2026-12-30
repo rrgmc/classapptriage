@@ -14,8 +14,8 @@ coil = "3.1.0"
 credentials = "1.5.0"
 work = "2.10.0"
 classapp = "v0.1.0"
-# The update-check module of personal-ai-shared: a commit until v0.6.0 is released.
-personalAiShared = "a438f19579"
+# The update-check module of personal-ai-shared.
+personalAiShared = "v0.6.0"
 # Android's own org.json, which that module reads with. In JVM tests the SDK only has stubs of it.
 androidJson = "0.0.20131108.vaadin1"
 
