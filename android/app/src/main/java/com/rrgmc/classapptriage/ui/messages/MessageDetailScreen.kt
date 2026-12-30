@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -63,9 +64,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -388,19 +387,20 @@ private fun MessageBody(
         // `rendered` is what the official app shows; `content` can be empty
         // (e.g. when the message is only a report).
         val raw = m.rendered?.takeIf { it.isNotBlank() } ?: m.content.orEmpty()
-        val html = remember(raw) { if (looksLikeHtml(raw)) AnnotatedString.fromHtml(raw) else AnnotatedString(raw) }
-        // Embedded objects (e.g. a charge or poll widget) can't be drawn and
-        // would show as an "OBJ" box: drop them and show or explain them below.
-        val content = remember(html) { html.withoutObjects() }
-        val hasObjects = content.length != html.length
+        // Unknown embedded objects can't be drawn and would show as an "OBJ" box:
+        // they are dropped, and explained below.
+        val body = remember(raw) { parseBody(raw) }
         val reports = m.reports.filter { it.results.isNotEmpty() }
         val hasPolls = polls.loading || polls.polls.isNotEmpty()
-        val notices = unsupported.ifEmpty { if (hasObjects && !hasPolls) listOf(null) else emptyList() }
-        if (content.isNotBlank() || (reports.isEmpty() && m.medias.isEmpty() && notices.isEmpty() && !hasPolls)) {
-            SelectionContainer {
-                if (content.isBlank()) Text(stringResource(R.string.detail_empty), color = muted)
-                else Text(content, style = MaterialTheme.typography.bodyLarge)
+        val notices = unsupported.ifEmpty { if (body.hasUnknownObjects && !hasPolls) listOf(null) else emptyList() }
+        body.blocks.forEach { block ->
+            when (block) {
+                is BodyBlock.Text -> SelectionContainer { Text(block.text, style = MaterialTheme.typography.bodyLarge) }
+                is BodyBlock.Image -> BodyImage(block.image)
             }
+        }
+        if (body.blocks.isEmpty() && reports.isEmpty() && m.medias.isEmpty() && notices.isEmpty() && !hasPolls) {
+            Text(stringResource(R.string.detail_empty), color = muted)
         }
         reports.forEach { ReportCard(it) }
         PollCards(polls, onVote, onReloadPolls)
@@ -420,15 +420,8 @@ private fun MessageBody(
 /** Opens the message in the ClassApp web app (or the official app, if it handles the link). */
 @Composable
 private fun OpenOnWeb(url: String) {
-    val context = LocalContext.current
-    val failed = stringResource(R.string.detail_open_failed)
-    TextButton(onClick = {
-        try {
-            context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
-        }
-    }) {
+    val open = rememberOpener()
+    TextButton(onClick = { open(url) }) {
         Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.detail_open_web))
@@ -490,17 +483,12 @@ private fun UnsupportedCard(kind: UnsupportedContent?) {
     }
 }
 
-internal fun looksLikeHtml(s: String) = Regex("<(p|br|div|span|a|b|i|strong|em|ul|ol|li|h[1-6])\\b", RegexOption.IGNORE_CASE).containsMatchIn(s)
-
-/** Images are shown inline; every attachment opens in an external app on tap. */
+/** Returns a function that opens an address in another app, or says that it can't. */
 @Composable
-private fun MediaItem(media: Media) {
+private fun rememberOpener(): (String?) -> Unit {
     val context = LocalContext.current
     val failed = stringResource(R.string.detail_open_failed)
-    // Plain `uri` of an image is a low-res rendition; show and open the one the web app uses.
-    val imageUri = media.original?.takeIf { it.isNotBlank() } ?: media.uri
-    val open: () -> Unit = {
-        val uri = if (media.type == "IMAGE") imageUri else media.uri
+    return { uri ->
         try {
             if (uri.isNullOrBlank()) throw ActivityNotFoundException()
             context.startActivity(Intent(Intent.ACTION_VIEW, uri.toUri()))
@@ -508,6 +496,46 @@ private fun MediaItem(media: Media) {
             Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
         }
     }
+}
+
+/**
+ * A picture of the body, as wide as the screen allows but, as on the web, not
+ * enlarged beyond one dp per pixel. Tapping opens its link, or the picture.
+ */
+@Composable
+private fun BodyImage(image: InlineImage) {
+    val open = rememberOpener()
+    var pixels by remember(image) { mutableStateOf<Int?>(null) }
+    var failed by remember(image) { mutableStateOf(false) }
+    if (failed) {
+        TextButton(onClick = { failed = false }) {
+            Icon(Icons.Outlined.Image, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.detail_image_failed))
+        }
+        return
+    }
+    val target = image.link ?: image.uri.takeIf(::isWebUri)
+    AsyncImage(
+        model = image.uri,
+        contentDescription = stringResource(R.string.detail_image),
+        contentScale = ContentScale.FillWidth,
+        onSuccess = { pixels = it.result.image.width },
+        onError = { failed = true },
+        modifier = Modifier
+            .then(pixels?.let { Modifier.widthIn(max = it.dp) } ?: Modifier.heightIn(min = 80.dp))
+            .fillMaxWidth()
+            .then(if (target != null) Modifier.clickable { open(target) } else Modifier),
+    )
+}
+
+/** Images are shown inline; every attachment opens in an external app on tap. */
+@Composable
+private fun MediaItem(media: Media) {
+    val opener = rememberOpener()
+    // Plain `uri` of an image is a low-res rendition; show and open the one the web app uses.
+    val imageUri = media.original?.takeIf { it.isNotBlank() } ?: media.uri
+    val open = { opener(if (media.type == "IMAGE") imageUri else media.uri) }
     if (media.type == "IMAGE" && !media.uri.isNullOrBlank()) {
         AsyncImage(
             model = imageUri,

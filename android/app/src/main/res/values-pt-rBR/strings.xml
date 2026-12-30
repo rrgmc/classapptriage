@@ -183,6 +183,8 @@
     <string name="detail_open_failed">Não foi possível abrir este arquivo</string>
     <string name="detail_open_web">Abrir no ClassApp web</string>
     <string name="detail_empty">(sem conteúdo)</string>
+    <string name="detail_image">Imagem da mensagem</string>
+    <string name="detail_image_failed">Não foi possível carregar a imagem. Toque para tentar de novo.</string>
     <string name="detail_unsupported_title">Conteúdo não suportado</string>
     <string name="detail_unsupported_body">Não é suportado neste app. Abra a mensagem no app ClassApp para ver.</string>
 
