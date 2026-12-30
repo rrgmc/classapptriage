@@ -30,6 +30,7 @@ final class AppModel {
     func start() {
         notifications.start(self)
         backgroundChecks.start()
+        Task { await services.updates.run() }
         Task {
             await services.start()
             #if DEBUG
@@ -49,6 +50,7 @@ final class AppModel {
         environment.clientConfiguration.locale = Self.serverLanguage
         environment.clientConfiguration.timeZoneOffset = TimeZone.current.secondsFromGMT() / 60
         environment.clientConfiguration.userAgent = "classapptriage-mac/\(Self.version)"
+        environment.updates = .github(currentVersion: Self.version)
         return environment
     }
 

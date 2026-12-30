@@ -1,5 +1,5 @@
 {
-  "originHash" : "ec541c34cab9bbee5cb44a35af9027df4e6528b69498f16d1865e815cb899ccc",
+  "originHash" : "11826f3ae11216e0c0eed147deca570cc7aac8aa24c51d682b1bff82b2cddeba",
   "pins" : [
     {
       "identity" : "classapp-lib",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "878116345b79d92d95247c0016cf0531f4eaea0a",
         "version" : "0.2.1"
+      }
+    },
+    {
+      "identity" : "personal-ai-shared",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/RangelReale/personal-ai-shared",
+      "state" : {
+        "revision" : "f1759a216bde0ff02326306ebb7e42b49d51a2e1",
+        "version" : "0.5.0"
       }
     }
   ],

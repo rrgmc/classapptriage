@@ -20,6 +20,7 @@ struct MainWindow: View {
         }
         .frame(minWidth: account.state.showsMessages ? 760 : 480, minHeight: 420)
         .modifier(LogOutQuestion(services: window.services, isPresented: $window.isLoggingOut))
+        .modifier(UpdateNotice(window: window))
     }
 }
 
