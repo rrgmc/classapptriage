@@ -7,14 +7,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Apps for the ClassApp (classapp.com.br) school-communication platform that split an inbox into Important and Routine messages. They talk to the undocumented GraphQL endpoint of the ClassApp web app (`https://web.classapp.com.br/graphql`).
 
 - `android/`: native Android app (Kotlin, Compose, minSdk 26). See `android/README.md`.
-- `ios/`: planned, not started yet.
-- The API client, the rule engine and their specs (`docs/API.md`, `docs/TRIAGE.md`) live in [`rrgmc/classapp-lib`](https://github.com/rrgmc/classapp-lib). The Android app uses its libraries `classapp` and `classapp-triage` from JitPack.
+- `apple/`: native Mac app (Swift, SwiftUI, macOS 26+), in development and not released. See `apple/README.md`, above all "Layout", and the plan `docs/plans/mac-app.md`. `apple/TriageKit` is the part without screens, which a later iOS app can share.
+- iOS app: planned, not started yet.
+- The API client, the rule engine and their specs (`docs/API.md`, `docs/TRIAGE.md`) live in [`rrgmc/classapp-lib`](https://github.com/rrgmc/classapp-lib). The Android app uses its libraries `classapp` and `classapp-triage` from JitPack; the Mac app uses its Swift products `ClassApp` and `ClassAppTriage`.
 
 ## Commands
 
 ```sh
 # Needs JDK 17+ and Android SDK platform 35 (ANDROID_HOME or android/local.properties)
 cd android && ./gradlew testDebugUnitTest lintDebug assembleDebug
+
+# Needs macOS 26+ and Xcode 26+. Tests use invented data. Never try the app with a real login: start it with `--invented`.
+cd apple && swift test --package-path TriageKit
+cd apple && xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTriage -derivedDataPath DerivedData
 ```
 
 ## Conventions
@@ -23,6 +28,7 @@ cd android && ./gradlew testDebugUnitTest lintDebug assembleDebug
 - Protocol and rule changes go into `classapp-lib` first, code and specs, then here by raising `classapp` in `android/gradle/libs.versions.toml`. Never copy the client or the rule engine back, so rules files stay interchangeable across platforms.
 - Any API behavior discovered while working (value formats, undocumented fields, error quirks) goes into `docs/API.md` §10 of `classapp-lib`, marked live-verified or schema-only.
 - Android: get the client from `AppContainer.client()`, which keeps one per session. Wrap calls that change something on the server in `runToEnd` (`data/Clients.kt`), since the client cancels the request of a canceled coroutine. User-visible strings live in `res/values/strings.xml` and `res/values-pt-rBR/strings.xml`; keep both updated.
+- Mac: keep each feature in its folder in `apple/Mac`, with its own string catalog in `en` and `pt-BR`; the lists in `apple/Mac/App` get one line per feature. Change messages only through the queue of changes (`ChangeQueue`), never by calling the client from a view. Never fetch the content of an unread message ahead. Write nothing from a message to a log.
 
 ## CI
 

@@ -28,20 +28,25 @@ Technical choices:
   apple/
     TriageKit/                    Swift package for macOS and iOS, without screens
       Sources/TriageKit/          session, storage, sync, queue of changes, rules file
+      Sources/InventedClassApp/   the server with invented data
       Tests/TriageKitTests/
     Mac/                          the Mac app, one folder per feature
       App/ Messages/ Reader/ Moments/ Rules/ Settings/ Notifications/ Account/ ...
     MacTests/
+    Config/                       build settings and entitlements
     ClassAppTriage.xcodeproj      uses folders that Xcode reads by itself, so adding a file does not change it
   ```
 
 - **Swift 6 language mode** with complete concurrency checking. Network and storage work stays off the
   main actor.
 - **Storage** is SQLite, the system's library, in the app's container. It is excluded from backups and
-  deleted on logout. The rules are kept on logout, as on Android.
+  deleted on logout. The rules are kept on logout, as on Android, and so are the settings that are not
+  about the account. A damaged database is replaced by an empty one, which loses the waiting changes. The
+  next sync loads the messages again.
 - **The session token** is only in the Keychain. The password is never saved or logged. Nothing that a
   message holds is written to a log.
-- **App Sandbox and Hardened Runtime** are on, with only the entitlements that the features need.
+- **App Sandbox and Hardened Runtime** are on, with only the entitlements that the features need. Xcode
+  leaves the Hardened Runtime out of debug builds that are signed ad hoc.
 - **The bundle ID** is `com.rrgmc.classapptriage`, and `com.rrgmc.classapptriage.debug` for debug builds,
   which have their own data and Keychain entries.
 - **Signing:** the project signs ad hoc by default, so that anybody and CI can build it. A certificate or
@@ -64,7 +69,8 @@ One main window with three columns:
 
 - **Toolbar:** standard items that the person can customize. Every item is also in the menu bar.
 - **The window's title** is the mailbox, and its subtitle the inbox or the unread count.
-- **State comes back** after a restart: window size and place, columns, and the selected mailbox.
+- **State comes back** after a restart: window size and place, columns, and the selected mailbox. Logout
+  forgets the mailbox and the login.
 - **Closing the window does not quit.** The app keeps checking for messages. A click on the Dock icon opens
   the window again.
 
@@ -94,9 +100,11 @@ One main window with three columns:
 ## Offline
 
 - **Works without a connection:** reading and searching what was loaded, editing rules, and marking
-  messages as read, unread or deleted.
+  messages as read, unread or deleted. A message counts as read when its content is shown.
 - **Changes wait in a queue** that survives a restart. They are sent in order when the connection is back.
   Sending the same change twice does no harm.
+- **What is kept:** the newest messages of each inbox, as many as the settings say, and the older ones that
+  the person asked for.
 - **Two places:** a waiting change wins over what the server says until it is sent. After that the server
   wins. A message that the server no longer lists disappears here too.
 - **Sync** runs when the app starts, when the Mac wakes up or gets a connection, at an interval, and with ⌘R.
@@ -113,7 +121,7 @@ One main window with three columns:
 Each one is done when its tests pass, the app builds without warnings, both languages are complete, the
 screens were looked at in light and dark mode with invented data, and the documents here say what is true.
 
-- [ ] **M1. Sign-in, window and offline reading.** The project, `TriageKit` with session, storage and sync,
+- [x] **M1. Sign-in, window and offline reading.** The project, `TriageKit` with session, storage and sync,
   invented data, sign-in with password and one-time code, the account's inboxes, the three columns, the
   reading pane with pictures, attachments with Quick Look and drag, and reports. The menus, the settings
   window and the queue's interface, in a form that M2, M3 and M4 can extend in separate files.
