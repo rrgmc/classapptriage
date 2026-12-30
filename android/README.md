@@ -48,7 +48,8 @@ Keep the code and the specs in sync.
 - **Moments**: the school's photo and video feed, opened from the messages
   screen's top bar. Photos show inline (swipe when a moment has several);
   videos and full-size photos open in an external app. Moments can be liked
-  and unliked. Browsing the feed does not mark moments read, unlike the web
+  and unliked, and their photos and videos shared as files, without the
+  caption: the one shown or all of them. Browsing the feed does not mark moments read, unlike the web
   app.
 - **Actions**: on the Routine tab, *Mark all read* and *Delete all* (with
   confirmation). Long-press any message to multi-select, then mark read,
@@ -124,6 +125,6 @@ app/src/main/java/com/rrgmc/classapptriage/
   triage/     rule engine (docs/TRIAGE.md)
   data/       TokenStore (encrypted session), RulesStore (rules.json), SettingsStore
   notify/     hourly Important-message check (WorkManager) and notifications
-  share/      messages as text, images, PDF or attachments for other apps
+  share/      messages as text, images, PDF or attachments, and moments as files, for other apps
   ui/         Compose screens: login, entity picker, messages, rules
 ```
