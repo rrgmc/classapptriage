@@ -38,5 +38,9 @@ class UnsupportedTest {
             listOf(UnsupportedContent.SURVEY, UnsupportedContent.CHARGE),
             unsupportedContent(Message(chargesCount = 1, surveysCount = 2)),
         )
+        assertEquals(
+            listOf(UnsupportedContent.CHARGE),
+            unsupportedContent(Message(chargesCount = 1, surveysCount = 2), pollsShown = true),
+        )
     }
 }

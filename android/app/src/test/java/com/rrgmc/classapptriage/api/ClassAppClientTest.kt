@@ -336,6 +336,45 @@ class ClassAppClientTest {
     }
 
     @Test
+    fun pollsAsTheInboxSeesThem() = runTest {
+        enqueue("""{"data":{"node":{"id":5,"message":{"id":42,"surveys":{"nodes":[
+            {"id":1,"name":"Class?","expired":false,"dateLimit":"2026-12-20T23:59:00.000Z","optionNumber":2,"deleted":null,
+             "summary":{"nodes":[{"id":12,"value":"No"},{"id":11,"value":"Yes"},{"id":13,"value":"Maybe"}]},
+             "results":{"nodes":[{"entityId":5,"surveyOptionId":11},{"entityId":6,"surveyOptionId":12}]}},
+            {"id":2,"name":"Old","expired":true,"dateLimit":null,"optionNumber":1,"deleted":false,
+             "summary":{"nodes":[{"id":21,"value":"Yes"}]},"results":{"nodes":[]}},
+            {"id":3,"name":"Gone","expired":0,"optionNumber":1,"deleted":"2026-12-01T10:00:00Z",
+             "summary":{"nodes":[{"id":31,"value":"Yes"}]},"results":{"nodes":[]}}
+            ]}}}}}""")
+        val (open, expired, deleted) = client().polls(messageId = 42, entityId = 5)
+        assertEquals(listOf("Yes", "No", "Maybe"), open.options.map { it.value })
+        assertEquals(listOf(11L), open.chosen)
+        assertEquals(1, open.remaining)
+        assertFalse(open.canChoose(11))
+        assertTrue(open.canChoose(12))
+        assertTrue(expired.expired)
+        assertFalse(expired.canChoose(21))
+        assertTrue(deleted.deleted)
+        assertFalse(deleted.canChoose(31))
+        val body = takeBody().second
+        assertEquals("MessageSurveyResultsEntityQuery", body["operationName"]!!.jsonPrimitive.content)
+        assertEquals(5L, body["variables"]!!.jsonObject["entityId"]!!.jsonPrimitive.long)
+        assertEquals(42L, body["variables"]!!.jsonObject["messageId"]!!.jsonPrimitive.long)
+    }
+
+    @Test
+    fun votePollSendsEntityPollAndOption() = runTest {
+        enqueue("""{"data":{"createSurveyResult":{"clientMutationId":null}}}""")
+        client().votePoll(entityId = 5, pollId = 1, optionId = 11)
+        val body = takeBody().second
+        assertEquals("createSurveyResult", body["operationName"]!!.jsonPrimitive.content)
+        assertEquals(
+            Json.parseToJsonElement("""{"entityId":5,"surveyId":1,"surveyOptionId":11}"""),
+            body["variables"]!!.jsonObject["input"],
+        )
+    }
+
+    @Test
     fun contactParse() {
         assertEquals(Contact(email = "a@b.c"), Contact.parse(" a@b.c "))
         assertEquals(Contact(phone = "+55 11 9999"), Contact.parse("+55 11 9999"))

@@ -75,6 +75,7 @@ import coil3.compose.AsyncImage
 import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.R
 import com.rrgmc.classapptriage.api.ClassAppClient
+import com.rrgmc.classapptriage.api.ClassAppException
 import com.rrgmc.classapptriage.api.Media
 import com.rrgmc.classapptriage.api.MessageDetail
 import com.rrgmc.classapptriage.api.MessageStatus
@@ -101,7 +102,7 @@ data class MessageDetailState(
 /** Progress of a share: [ready] or [error] is set once, until the screen has handled it. */
 data class ShareState(val working: Boolean = false, val ready: Shareable? = null, val error: String? = null)
 
-/** Loads the full message (MessageQuery). Status changes go through the list view model. */
+/** Loads the full message (MessageQuery) and its polls. Status changes go through the list view model. */
 class MessageDetailViewModel(
     private val container: AppContainer,
     private val id: Long,
@@ -110,11 +111,15 @@ class MessageDetailViewModel(
     private val _state = MutableStateFlow(MessageDetailState())
     val state: StateFlow<MessageDetailState> = _state.asStateFlow()
 
+    private val _polls = MutableStateFlow(PollsState())
+    val polls: StateFlow<PollsState> = _polls.asStateFlow()
+
     private val _share = MutableStateFlow(ShareState())
     val share: StateFlow<ShareState> = _share.asStateFlow()
 
     init {
         load()
+        loadPolls()
     }
 
     /** Prepares the message in [format]; the result arrives in [share]. */
@@ -151,6 +156,51 @@ class MessageDetailViewModel(
             }
         }
     }
+
+    /** Loads the polls. On failure the ones already shown are kept, still blocked if a vote is unconfirmed. */
+    fun loadPolls() {
+        val client = container.client()
+        if (client == null || entityId == 0L) {
+            _polls.value = PollsState(loading = false)
+            return
+        }
+        _polls.value = _polls.value.copy(loading = true)
+        viewModelScope.launch {
+            _polls.value = try {
+                PollsState(loading = false, polls = client.polls(id, entityId))
+            } catch (e: UnauthorizedException) {
+                container.sessionExpired()
+                return@launch
+            } catch (e: ClassAppException) {
+                _polls.value.copy(loading = false)
+            }
+        }
+    }
+
+    /** Sends an answer, which can't be undone: the caller has confirmed it with the user. */
+    fun vote(pollId: Long, optionId: Long) {
+        val client = container.client() ?: return
+        val before = _polls.value
+        if (!before.canVote || before.polls.none { it.id == pollId && it.canChoose(optionId) }) return
+        _polls.value = before.copy(voting = true, error = null)
+        viewModelScope.launch {
+            val result = try {
+                client.voteAndReload(before.polls, id, entityId, pollId, optionId)
+            } catch (e: UnauthorizedException) {
+                container.sessionExpired()
+                return@launch
+            }
+            _polls.value = PollsState(
+                loading = false,
+                polls = result.polls,
+                unconfirmed = result.unconfirmed,
+                error = when {
+                    result.unconfirmed -> container.res.getString(R.string.poll_vote_unconfirmed)
+                    else -> result.error?.let { container.res.getString(R.string.poll_vote_failed, it.userMessage(container.res)) }
+                },
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -158,6 +208,7 @@ class MessageDetailViewModel(
 fun MessageDetailScreen(id: Long, listVm: MessagesViewModel, onBack: () -> Unit) {
     val vm = appViewModel(key = "message-$id") { MessageDetailViewModel(it, id, listVm.state.value.entityId) }
     val state by vm.state.collectAsState()
+    val polls by vm.polls.collectAsState()
     val list by listVm.state.collectAsState()
     val listed = remember(list) { listVm.find(id) }
     val detail = state.detail
@@ -177,6 +228,7 @@ fun MessageDetailScreen(id: Long, listVm: MessagesViewModel, onBack: () -> Unit)
         }
     }
     val sender = detail?.entity ?: listed?.message?.entity
+    // For sharing: a shared copy doesn't carry the polls, so it names them as missing.
     val unsupported = unsupportedContent(listed?.message)
 
     val share by vm.share.collectAsState()
@@ -238,7 +290,10 @@ fun MessageDetailScreen(id: Long, listVm: MessagesViewModel, onBack: () -> Unit)
                     read,
                     inboxId = list.entityId,
                     inboxName = list.entityName,
-                    unsupported = unsupported,
+                    unsupported = unsupportedContent(listed?.message, pollsShown = polls.loading || polls.polls.isNotEmpty()),
+                    polls = polls,
+                    onVote = vm::vote,
+                    onReloadPolls = vm::loadPolls,
                 )
             }
         }
@@ -293,6 +348,9 @@ private fun MessageBody(
     inboxId: Long,
     inboxName: String,
     unsupported: List<UnsupportedContent>,
+    polls: PollsState,
+    onVote: (pollId: Long, optionId: Long) -> Unit,
+    onReloadPolls: () -> Unit,
 ) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(
@@ -332,18 +390,20 @@ private fun MessageBody(
         val raw = m.rendered?.takeIf { it.isNotBlank() } ?: m.content.orEmpty()
         val html = remember(raw) { if (looksLikeHtml(raw)) AnnotatedString.fromHtml(raw) else AnnotatedString(raw) }
         // Embedded objects (e.g. a charge or poll widget) can't be drawn and
-        // would show as an "OBJ" box: drop them and explain below instead.
+        // would show as an "OBJ" box: drop them and show or explain them below.
         val content = remember(html) { html.withoutObjects() }
         val hasObjects = content.length != html.length
         val reports = m.reports.filter { it.results.isNotEmpty() }
-        val notices = unsupported.ifEmpty { if (hasObjects) listOf(null) else emptyList() }
-        if (content.isNotBlank() || (reports.isEmpty() && m.medias.isEmpty() && notices.isEmpty())) {
+        val hasPolls = polls.loading || polls.polls.isNotEmpty()
+        val notices = unsupported.ifEmpty { if (hasObjects && !hasPolls) listOf(null) else emptyList() }
+        if (content.isNotBlank() || (reports.isEmpty() && m.medias.isEmpty() && notices.isEmpty() && !hasPolls)) {
             SelectionContainer {
                 if (content.isBlank()) Text(stringResource(R.string.detail_empty), color = muted)
                 else Text(content, style = MaterialTheme.typography.bodyLarge)
             }
         }
         reports.forEach { ReportCard(it) }
+        PollCards(polls, onVote, onReloadPolls)
         notices.forEach { UnsupportedCard(it) }
         if (m.medias.isNotEmpty()) {
             HorizontalDivider()
@@ -421,7 +481,7 @@ private fun UnsupportedCard(kind: UnsupportedContent?) {
                     fontWeight = FontWeight.SemiBold,
                 )
                 Text(
-                    stringResource(R.string.detail_unsupported_body),
+                    stringResource(kind?.body ?: R.string.detail_unsupported_body),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

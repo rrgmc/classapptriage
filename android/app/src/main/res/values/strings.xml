@@ -178,6 +178,24 @@
     <string name="detail_unsupported_title">Unsupported content</string>
     <string name="detail_unsupported_body">Not supported in this app. Open the message in the ClassApp app to see it.</string>
 
+    <!-- Polls -->
+    <string name="poll_load_failed">Couldn\'t load the poll. Open the message in the ClassApp app to see it.</string>
+    <string name="poll_your_answer">Your answer</string>
+    <string name="poll_deadline">Answer by %1$s</string>
+    <string name="poll_expired">Closed</string>
+    <string name="poll_expired_at">Closed on %1$s</string>
+    <string name="poll_deleted">This poll was deleted</string>
+    <string name="poll_confirm_title">Send this answer?</string>
+    <string name="poll_confirm_body">%1$s\n\nOnce sent, it can\'t be changed.</string>
+    <string name="poll_send">Send answer</string>
+    <string name="poll_reload">Reload poll</string>
+    <string name="poll_vote_failed">Your answer was not sent: %1$s</string>
+    <string name="poll_vote_unconfirmed">Couldn\'t confirm your answer. Answering needs a connection. Reload the poll before trying again.</string>
+    <plurals name="poll_remaining">
+        <item quantity="one">You can choose %d more option</item>
+        <item quantity="other">You can choose %d more options</item>
+    </plurals>
+
     <!-- Sharing a message -->
     <string name="share">Share</string>
     <string name="share_text">As text</string>

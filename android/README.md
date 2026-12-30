@@ -38,6 +38,10 @@ Keep the code and the specs in sync.
   links, attachments, images inline). Opening it marks it read; the top bar
   can mark it unread again (it stays unread while the screen is open) or
   delete it.
+- **Polls**: a message's polls show their options, deadline and your answer.
+  Answering needs a connection and asks for confirmation, because ClassApp
+  doesn't let an answer be changed. If the app can't confirm that an answer
+  arrived, it blocks another one until the poll is reloaded.
 - **Sharing**: the message view's *Share* button sends the message to another
   app as text, as images (pages of phone-screen size, since chat apps shrink a
   single tall picture until it can't be read), as a PDF, or as its attachments
