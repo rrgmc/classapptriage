@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.AttachFile
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
@@ -34,6 +35,8 @@ import androidx.compose.material.icons.outlined.Videocam
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -77,9 +80,12 @@ import com.rrgmc.classapptriage.api.MessageDetail
 import com.rrgmc.classapptriage.api.MessageStatus
 import com.rrgmc.classapptriage.api.Report
 import com.rrgmc.classapptriage.api.UnauthorizedException
+import com.rrgmc.classapptriage.share.ShareFormat
+import com.rrgmc.classapptriage.share.Shareable
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.formatElapsed
 import com.rrgmc.classapptriage.ui.userMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -92,6 +98,9 @@ data class MessageDetailState(
     val error: String? = null,
 )
 
+/** Progress of a share: [ready] or [error] is set once, until the screen has handled it. */
+data class ShareState(val working: Boolean = false, val ready: Shareable? = null, val error: String? = null)
+
 /** Loads the full message (MessageQuery). Status changes go through the list view model. */
 class MessageDetailViewModel(
     private val container: AppContainer,
@@ -101,8 +110,31 @@ class MessageDetailViewModel(
     private val _state = MutableStateFlow(MessageDetailState())
     val state: StateFlow<MessageDetailState> = _state.asStateFlow()
 
+    private val _share = MutableStateFlow(ShareState())
+    val share: StateFlow<ShareState> = _share.asStateFlow()
+
     init {
         load()
+    }
+
+    /** Prepares the message in [format]; the result arrives in [share]. */
+    fun share(format: ShareFormat, unsupported: List<UnsupportedContent>) {
+        val detail = _state.value.detail ?: return
+        if (_share.value.working) return
+        _share.value = ShareState(working = true)
+        viewModelScope.launch {
+            _share.value = try {
+                ShareState(ready = container.sharer.prepare(detail, unsupported, format))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ShareState(error = e.userMessage(container.res))
+            }
+        }
+    }
+
+    fun shareHandled() {
+        _share.value = ShareState()
     }
 
     fun load() {
@@ -145,6 +177,15 @@ fun MessageDetailScreen(id: Long, listVm: MessagesViewModel, onBack: () -> Unit)
         }
     }
     val sender = detail?.entity ?: listed?.message?.entity
+    val unsupported = unsupportedContent(listed?.message)
+
+    val share by vm.share.collectAsState()
+    val context = LocalContext.current
+    LaunchedEffect(share) {
+        share.ready?.let { context.startActivity(it.chooser(context)) }
+        share.error?.let { Toast.makeText(context, it, Toast.LENGTH_LONG).show() }
+        if (share.ready != null || share.error != null) vm.shareHandled()
+    }
 
     Scaffold(
         topBar = {
@@ -156,6 +197,11 @@ fun MessageDetailScreen(id: Long, listVm: MessagesViewModel, onBack: () -> Unit)
                     IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                 },
                 actions = {
+                    ShareMenu(
+                        enabled = detail != null && !share.working,
+                        attachments = detail?.medias?.count { !it.uri.isNullOrBlank() } ?: 0,
+                        onShare = { vm.share(it, unsupported) },
+                    )
                     if (read) {
                         IconButton(onClick = { listVm.apply(listOf(id), MessageStatus.UNREAD) }, enabled = !list.working) {
                             Icon(Icons.Filled.MarkEmailUnread, stringResource(R.string.action_mark_unread))
@@ -173,7 +219,7 @@ fun MessageDetailScreen(id: Long, listVm: MessagesViewModel, onBack: () -> Unit)
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            if (list.working) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (list.working || share.working) LinearProgressIndicator(Modifier.fillMaxWidth())
             when {
                 detail == null && state.loading -> Box(Modifier.fillMaxSize()) {
                     CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -192,7 +238,7 @@ fun MessageDetailScreen(id: Long, listVm: MessagesViewModel, onBack: () -> Unit)
                     read,
                     inboxId = list.entityId,
                     inboxName = list.entityName,
-                    unsupported = unsupportedContent(listed?.message),
+                    unsupported = unsupported,
                 )
             }
         }
@@ -211,6 +257,32 @@ fun MessageDetailScreen(id: Long, listVm: MessagesViewModel, onBack: () -> Unit)
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
         )
+    }
+}
+
+/** The share button, with a menu of formats. */
+@Composable
+private fun ShareMenu(enabled: Boolean, attachments: Int, onShare: (ShareFormat) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, enabled = enabled) {
+            Icon(Icons.Filled.Share, stringResource(R.string.share))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            ShareFormat.entries.forEach { format ->
+                val label = when (format) {
+                    ShareFormat.TEXT -> stringResource(R.string.share_text)
+                    ShareFormat.IMAGE -> stringResource(R.string.share_image)
+                    ShareFormat.PDF -> stringResource(R.string.share_pdf)
+                    ShareFormat.ATTACHMENTS ->
+                        if (attachments > 0) stringResource(R.string.share_attachments, attachments) else return@forEach
+                }
+                DropdownMenuItem(text = { Text(label) }, onClick = {
+                    open = false
+                    onShare(format)
+                })
+            }
+        }
     }
 }
 

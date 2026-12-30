@@ -175,6 +175,16 @@
     <string name="detail_unsupported_title">Unsupported content</string>
     <string name="detail_unsupported_body">Not supported in this app. Open the message in the ClassApp app to see it.</string>
 
+    <!-- Sharing a message -->
+    <string name="share">Share</string>
+    <string name="share_text">As text</string>
+    <string name="share_image">As image</string>
+    <string name="share_pdf">As PDF</string>
+    <string name="share_attachments">Attachments only (%1$d)</string>
+    <string name="share_attachment_names">Attachments: %1$s</string>
+    <string name="share_not_included">Not included: %1$s</string>
+    <string name="share_failed">Couldn\'t load the attachments of this message</string>
+
     <!-- Notifications -->
     <string name="notify_channel">Important messages</string>
     <string name="notify_channel_description">New important messages, checked about once an hour</string>
