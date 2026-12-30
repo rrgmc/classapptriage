@@ -1,0 +1,432 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "closed" : {
+      "comment" : "The state of a poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrada"
+          }
+        }
+      }
+    },
+    "closedOn" : {
+      "comment" : "The state of a poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Closed on %(date)@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encerrada em %(date)@"
+          }
+        }
+      }
+    },
+    "confirmMessage" : {
+      "comment" : "The chosen option, and a warning",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(answer)@\n\nOnce sent, it can’t be changed."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%(answer)@\n\nDepois de enviada, ela não pode ser alterada."
+          }
+        }
+      }
+    },
+    "confirmTitle" : {
+      "comment" : "The question before an answer is sent",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send this answer?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar esta resposta?"
+          }
+        }
+      }
+    },
+    "deadline" : {
+      "comment" : "The state of a poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answer by %(date)@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Responda até %(date)@"
+          }
+        }
+      }
+    },
+    "deleted" : {
+      "comment" : "The state of a poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This poll was deleted"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta enquete foi excluída"
+          }
+        }
+      }
+    },
+    "loadFailed" : {
+      "comment" : "In place of a poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t load the poll. Open the message in ClassApp to see it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível carregar a enquete. Abra a mensagem no ClassApp para ver."
+          }
+        }
+      }
+    },
+    "loadOffline" : {
+      "comment" : "In place of a poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This poll was not loaded yet. Connect to the internet to see it."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta enquete ainda não foi carregada. Conecte-se à internet para ver."
+          }
+        }
+      }
+    },
+    "needsConnection" : {
+      "comment" : "Below a stored poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Answering needs a connection."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É preciso ter conexão para responder."
+          }
+        }
+      }
+    },
+    "needsReload" : {
+      "comment" : "Below a stored poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This poll may have changed. Reload it to answer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta enquete pode ter mudado. Recarregue para responder."
+          }
+        }
+      }
+    },
+    "needsSignIn" : {
+      "comment" : "Below a stored poll",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in again to answer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre novamente para responder."
+          }
+        }
+      }
+    },
+    "notSent" : {
+      "comment" : "After an answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer was not sent. ClassApp sent an unexpected answer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua resposta não foi enviada. O ClassApp enviou uma resposta inesperada."
+          }
+        }
+      }
+    },
+    "notSentExpired" : {
+      "comment" : "After an answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer was not sent, because your session expired."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua resposta não foi enviada, pois sua sessão expirou."
+          }
+        }
+      }
+    },
+    "notSentOffline" : {
+      "comment" : "After an answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer was not sent, because ClassApp can’t be reached."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua resposta não foi enviada, pois não foi possível acessar o ClassApp."
+          }
+        }
+      }
+    },
+    "notSentServer" : {
+      "comment" : "After an answer, with the words of the server",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer was not sent: %(message)@"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua resposta não foi enviada: %(message)@"
+          }
+        }
+      }
+    },
+    "reload" : {
+      "comment" : "A button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reload Poll"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recarregar enquete"
+          }
+        }
+      }
+    },
+    "remaining" : {
+      "comment" : "A poll with several answers",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can choose %(count)lld more option"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "You can choose %(count)lld more options"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Você ainda pode escolher %(count)lld opções"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Você ainda pode escolher %(count)lld opção"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Você ainda pode escolher %(count)lld opções"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "send" : {
+      "comment" : "The button that sends the answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Answer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar resposta"
+          }
+        }
+      }
+    },
+    "sendAndAsk" : {
+      "comment" : "A button that asks before it sends",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Send Answer…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviar resposta…"
+          }
+        }
+      }
+    },
+    "sending" : {
+      "comment" : "While an answer is sent",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sending your answer…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enviando sua resposta…"
+          }
+        }
+      }
+    },
+    "unconfirmed" : {
+      "comment" : "After an answer",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t confirm your answer. Answering needs a connection. Reload the poll before trying again."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível confirmar sua resposta. É preciso ter conexão para responder. Recarregue a enquete antes de tentar de novo."
+          }
+        }
+      }
+    },
+    "yourAnswer" : {
+      "comment" : "Below the chosen option",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your answer"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sua resposta"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}
