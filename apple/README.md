@@ -11,7 +11,7 @@ Important messages, see and like moments, answer polls, and share, export and pr
 ## Requirements
 
 - macOS 26 or later.
-- Xcode 26 or later. So far it was only built with Xcode 27.3.
+- Xcode 26 or later. CI builds it with Xcode 26.6.
 
 There is nothing else to install. Xcode loads
 [`classapp-lib`](https://github.com/rrgmc/classapp-lib), the API client and the rules.

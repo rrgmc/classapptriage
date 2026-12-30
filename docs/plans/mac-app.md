@@ -136,8 +136,12 @@ screens were looked at in light and dark mode with invented data, and the docume
   its recipients. Printing.
 - [x] **M5. Icon, CI and packaging.** The app icon from `docs/icon.svg`, CI on macOS that runs only when
   `apple/` changes, a script that builds, signs, notarizes and packages the app, and the release job.
-- [ ] **M6. Try it with a real account** (the owner). Read-only first, then marking, deleting and a poll.
-  Check whether fetching an unread message marks it as read.
+- [x] **M6. Try it with a real account** (the owner). On December 30, 2026, these worked: signing in with a
+  password, the lists and unread counts, reading, changes without a connection, undo, deleting one and
+  several messages, notifications, attachments, sharing and printing. Still open, and no condition for M7:
+  - The one-time code, as the server asked for none.
+  - The answer to a poll.
+  - Whether fetching an unread message marks it as read. Opening one also marks it, so the trial cannot tell.
 - [ ] **M7. First release** (the owner). It needs, in this order:
   1. M6 done.
   2. The five secrets for the Mac app in GitHub. [`apple/README.md`](../../apple/README.md#secrets-for-a-release)
