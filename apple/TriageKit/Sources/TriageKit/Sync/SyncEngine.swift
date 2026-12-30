@@ -77,7 +77,10 @@ actor SyncEngine {
             try await changes.sendDueChanges(with: client)
             let viewer = try await client.viewer()
             report.viewer = viewer
-            for id in try await store.saveInboxes(viewer.entities) { await files.removeFiles(of: .inbox(id)) }
+            for id in try await store.saveInboxes(viewer.entities) {
+                await files.removeFiles(of: .inbox(id))
+                await files.removeFiles(of: .moments(inboxID: id))
+            }
 
             for inbox in viewer.entities {
                 try await keepingOn(after: &report) { report in

@@ -57,6 +57,7 @@ struct RulesMessageMenuItems: View {
 
     var body: some View {
         NewRuleButton(window: window, keys: Set(window?.selectedMessages.map(\.key) ?? []))
+        Divider()
     }
 }
 
@@ -65,7 +66,10 @@ struct RulesContextMenuItems: View {
     let window: MainWindowModel
     let keys: Set<MessageKey>
 
-    var body: some View { NewRuleButton(window: window, keys: keys) }
+    var body: some View {
+        NewRuleButton(window: window, keys: keys)
+        Divider()
+    }
 }
 
 private struct NewRuleButton: View {

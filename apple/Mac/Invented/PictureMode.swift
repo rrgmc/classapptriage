@@ -25,6 +25,12 @@
             await app.services.library.reload()
             app.window.followLibrary()
             await prepare(app)
+            await changeMomentsAndPolls(app)
+            if let data = try? await export(app) {
+                FileHandle.standardOutput.write(data)
+                return finish(nil)
+            }
+            await click(in: window)
             if let title = InventedMode.value(of: "--settings") {
                 guard let settings = await openSettings(pane: title) else { return finish("The settings did not open") }
                 window = settings
@@ -71,6 +77,7 @@
                 }
                 await app.window.reader.waitUntilDone()
             }
+            await loadMomentsAndPolls(app)
             await prepareActions(app)
             if let query = InventedMode.value(of: "--search") {
                 app.window.search.isPresented = true

@@ -74,8 +74,8 @@ struct HTMLBodyParser {
                 } else if !isAtLineStart {
                     // A space next to a link or underlined words belongs to neither.
                     let current = style
-                    style.link = nil
-                    style.underlined = false
+                    if space.link != current.link { style.link = nil }
+                    if space.underlined != current.underlined { style.underlined = false }
                     append(" ")
                     style = current
                 }

@@ -139,6 +139,20 @@ struct SearchTests {
         app.remove()
     }
 
+    @Test func momentsHaveNoSearchAndNoRules() async {
+        await app.start()
+        await search("clara")
+        window.selection = [window.messages[0].key]
+        window.show(.moments)
+        #expect(!window.search.isActive)
+        #expect(window.selectedMessages.isEmpty)
+        await search("clara")
+        #expect(window.messages.isEmpty)
+        window.makeRule(from: [key(1001)])
+        #expect(window.ruleDraft == nil)
+        app.remove()
+    }
+
     /// What ⌘F does, in the real window of the tests.
     @Test func theCommandPutsTheCursorIntoTheSearchField() async throws {
         let model = AppModel.shared.window

@@ -31,14 +31,14 @@ import Testing
         // A later version of the app changes one part and brings another one.
         let messages = SchemaPart(
             name: "messages", migrations: SchemaPart.messages.migrations + ["ALTER TABLE message ADD COLUMN note TEXT"])
-        let moments = SchemaPart(name: "moments", migrations: ["CREATE TABLE moment (id INTEGER PRIMARY KEY)"])
-        let second = store([.account, messages, .changes, moments])
+        let another = SchemaPart(name: "another", migrations: ["CREATE TABLE another (id INTEGER PRIMARY KEY)"])
+        let second = store([.account, messages, .changes, another])
         #expect(try await second.inboxes().first?.messages.map(\.message.id) == [1, 2])
         #expect(try await second.waitingChanges().map(\.message) == [key(2)])
         #expect(try await second.version(of: "messages") == messages.migrations.count)
-        #expect(try await second.version(of: "moments") == 1)
+        #expect(try await second.version(of: "another") == 1)
         #expect(try await second.version(of: "changes") == SchemaPart.changes.migrations.count)
-        try await second.run("INSERT INTO moment VALUES (1)")
+        try await second.run("INSERT INTO another VALUES (1)")
         try await second.run("UPDATE message SET note = 'x'")
     }
 

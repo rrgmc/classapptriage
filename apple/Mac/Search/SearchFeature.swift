@@ -37,7 +37,8 @@ final class SearchModel {
 
     /// The messages that the list shows.
     func results(in inbox: InboxContents, kind: MailboxKind) -> [ListedMessage] {
-        guard isActive else { return inbox.messages(in: kind) }
+        // Moments have a list of their own, without a search.
+        guard isActive, kind != .moments else { return inbox.messages(in: kind) }
         if scope == .mailbox { return inbox.messages(in: kind).filter { found.contains($0.key) } }
         return (inbox.important + inbox.routine).filter { found.contains($0.key) }
             .sorted { ($0.date ?? .distantPast) > ($1.date ?? .distantPast) }

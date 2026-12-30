@@ -170,6 +170,20 @@ struct NotificationTests {
         app.remove()
     }
 
+    @Test func aClickDuringMomentsShowsTheRightMailbox() async throws {
+        try await start()
+        let window = app.model.window
+        window.show(.moments)
+        window.moments.selection = 3001
+        let other = key(2001, inbox: InventedContent.inboxIDs[1])
+        center.onOpen(other)
+        #expect(window.mailbox == Mailbox(inboxID: other.inboxID, kind: .important))
+        #expect(window.selection == [other])
+        #expect(window.reader.key == other)
+        #expect(window.moments.selection == nil)
+        app.remove()
+    }
+
     @Test func aClickThatStartsTheAppOpensTheMessageWhenItIsLoaded() async throws {
         center.currentPermission = .allowed
         model.start(app.model)

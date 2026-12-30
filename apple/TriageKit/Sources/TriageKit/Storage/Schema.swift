@@ -17,6 +17,8 @@ enum Schema {
         .changes,
         .labels,
         .notices,
+        .moments,
+        .polls,
     ]
 
     /// Brings the tables up to date.

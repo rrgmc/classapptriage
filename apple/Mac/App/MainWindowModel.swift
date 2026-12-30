@@ -11,6 +11,8 @@ final class MainWindowModel {
     let reader: MessageReader
     let preview: FilePreview
     let search: SearchModel
+    let moments: MomentsModel
+    let sharing: SharingModel
     let actions: ActionsModel
 
     /// The selected mailbox. It is remembered for the next start.
@@ -20,6 +22,7 @@ final class MainWindowModel {
             services.settings.selectedMailbox = mailbox
             search.end()
             selection = []
+            moments.selection = nil
         }
     }
 
@@ -44,10 +47,13 @@ final class MainWindowModel {
         reader = services.makeReader()
         search = SearchModel(store: services.store)
         preview = FilePreview(files: services.files)
+        moments = MomentsModel(files: services.files, preview: preview)
+        sharing = SharingModel(services: services)
         actions = ActionsModel(services: services)
         actions.window = self
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.reader.retry() }
+            self?.momentsFeed?.refresh()
         }
     }
 

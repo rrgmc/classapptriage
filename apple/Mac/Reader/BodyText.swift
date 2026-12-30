@@ -37,15 +37,18 @@ struct BodyText: NSViewRepresentable {
 
 /// Gives the text of a message the fonts and the indents of the system.
 enum BodyStyle {
-    private static let bodySize = NSFont.preferredFont(forTextStyle: .body).pointSize + 1
+    static let bodySize = NSFont.preferredFont(forTextStyle: .body).pointSize + 1
     private static let indentWidth: CGFloat = 22
 
-    static func attributedString(for text: AttributedString) -> NSAttributedString {
+    /// A `linkColor` is only needed where no text view chooses the color of the links.
+    static func attributedString(
+        for text: AttributedString, size: CGFloat = bodySize, color: NSColor = .labelColor, linkColor: NSColor? = nil
+    ) -> NSAttributedString {
         let result = NSMutableAttributedString()
         for run in text.runs {
             let part = String(text[run.range].characters)
             var attributes: [NSAttributedString.Key: Any] = [
-                .font: font(for: run), .foregroundColor: NSColor.labelColor,
+                .font: font(for: run, bodySize: size), .foregroundColor: color,
                 .paragraphStyle: paragraphStyle(indent: run[BodyAttributes.Indent.self] ?? 0),
             ]
             if run.inlinePresentationIntent?.contains(.strikethrough) == true {
@@ -58,13 +61,14 @@ enum BodyStyle {
                 attributes[.link] = link
                 // The text of a link can say something else than where it leads.
                 attributes[.toolTip] = link.absoluteString
+                if let linkColor { attributes[.foregroundColor] = linkColor }
             }
             result.append(NSAttributedString(string: part, attributes: attributes))
         }
         return result
     }
 
-    private static func font(for run: AttributedString.Runs.Run) -> NSFont {
+    private static func font(for run: AttributedString.Runs.Run, bodySize: CGFloat) -> NSFont {
         let intent = run.inlinePresentationIntent ?? []
         let level = run[BodyAttributes.HeadingLevel.self]
         let size = level.map { bodySize + CGFloat(max(0, 4 - $0) * 2) } ?? bodySize
