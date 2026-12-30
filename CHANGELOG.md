@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-30
+
+### Fixed
+
+- Android: pictures placed inside the text of a message are shown, and are included when it is shared as image or PDF.
+
 ## [0.8.0] - 2026-12-30
 
 ### Changed
