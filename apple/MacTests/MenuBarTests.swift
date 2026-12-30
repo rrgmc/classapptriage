@@ -10,6 +10,7 @@ struct MenuBarTests {
         var menu: String
         var title: String
         var shortcut: String
+        var isOfTheSystem: Bool
     }
 
     private func items() async throws -> [Item] {
@@ -22,7 +23,10 @@ struct MenuBarTests {
             for item in menu.items where !item.isSeparatorItem {
                 let shortcut = item.keyEquivalent.isEmpty
                     ? "" : "\(item.keyEquivalentModifierMask.rawValue) \(item.keyEquivalent)"
-                result.append(Item(menu: name, title: item.title, shortcut: shortcut))
+                result.append(
+                    Item(
+                        menu: name, title: item.title, shortcut: shortcut,
+                        isOfTheSystem: item.keyEquivalentModifierMask.contains(.function)))
                 if let submenu = item.submenu, item.title != "Services" { add(submenu, to: name) }
             }
         }
@@ -31,7 +35,8 @@ struct MenuBarTests {
     }
 
     @Test func everyShortcutIsUsedOnce() async throws {
-        let shortcuts = try await items().filter { !$0.shortcut.isEmpty }
+        // The system adds the items with the Globe key. macOS 26 lists one of them twice.
+        let shortcuts = try await items().filter { !$0.shortcut.isEmpty && !$0.isOfTheSystem }
         #expect(!shortcuts.isEmpty)
         let repeated = Dictionary(grouping: shortcuts, by: \.shortcut).values.filter { $0.count > 1 }
         #expect(repeated.isEmpty, "\(repeated.map { $0.map(\.title) })")
