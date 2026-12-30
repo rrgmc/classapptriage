@@ -71,6 +71,16 @@ struct RulesPaneTests {
         if !window.performKeyEquivalent(with: event) { window.sendEvent(event) }
     }
 
+    /// Presses a key until the list takes it. After a change, the list ignores keys until SwiftUI has updated
+    /// it, which takes longer on a busy Mac. A key that the list takes has its effect at once.
+    private func press(_ character: Int, code: UInt16, until condition: () -> Bool) async throws {
+        for _ in 0..<100 {
+            try press(character, code: code)
+            if condition() { return }
+            try await Task.sleep(for: .milliseconds(50))
+        }
+    }
+
     /// Selects a rule and gives the list the keyboard.
     private func select(row: Int) async throws {
         let table = try await table()
@@ -103,14 +113,10 @@ struct RulesPaneTests {
         window.undoManager?.undo()
         #expect(names == "A|BCD")
 
-        try await Task.sleep(for: .milliseconds(100))
-        try press(0x7F, code: 51)
-        try await waitFor { names == "A|CD" }
+        try await press(0x7F, code: 51) { names != "A|BCD" }
         #expect(names == "A|CD")
         // The next rule is now selected.
-        try await Task.sleep(for: .milliseconds(100))
-        try press(0x0D, code: 36)
-        try await waitFor { app.model.rules.draft != nil }
+        try await press(0x0D, code: 36) { app.model.rules.draft != nil }
         #expect(app.model.rules.draft?.name == "C")
         #expect(app.model.rules.draft?.group == .routine)
         window.undoManager?.undo()
