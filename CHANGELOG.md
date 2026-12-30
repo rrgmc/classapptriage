@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-30
+
+### Added
+
+- Both apps tell you when a newer version is out, with what changed and a link to download it. They ask GitHub once a day, and you can turn that off: on Android in the menu of the messages, on the Mac in the settings under *General*.
+
 ## [0.9.0] - 2026-12-30
 
 ### Added
