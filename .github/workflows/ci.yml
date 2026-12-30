@@ -241,8 +241,18 @@ jobs:
           NOTARY_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
           NOTARY_ISSUER: ${{ secrets.NOTARY_API_ISSUER }}
         run: |
-          (umask 077 && printf '%s\n' "$NOTARY_API_KEY" > "$NOTARY_KEY")
+          umask 077
+          # The key may be stored as the text of the .p8 file or as the file in base64.
+          case "$NOTARY_API_KEY" in
+            *"BEGIN PRIVATE KEY"*) printf '%s\n' "$NOTARY_API_KEY" > "$NOTARY_KEY" ;;
+            *) printf '%s' "$NOTARY_API_KEY" | base64 --decode > "$NOTARY_KEY" || true ;;
+          esac
           unset NOTARY_API_KEY
+          if ! grep -q "BEGIN PRIVATE KEY" "$NOTARY_KEY"; then
+            echo "::error::NOTARY_API_KEY is neither the text of a .p8 file nor that file in base64"
+            exit 1
+          fi
+          umask 022
           bash apple/package.sh "$VERSION" "Developer ID Application"
 
       - name: Remove the keychain and the key
