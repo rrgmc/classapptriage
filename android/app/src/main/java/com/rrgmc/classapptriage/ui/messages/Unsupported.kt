@@ -7,12 +7,12 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Paid
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.rrgmc.classapp.Message
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.Message
 
 /**
  * Interactive items attached to a message that this app doesn't show
- * (docs/API.md §10.2). Reports are shown, so they are not listed here; polls
+ * (classapp-lib docs/API.md §10.2). Reports are shown, so they are not listed here; polls
  * are listed for when they can't be loaded.
  */
 enum class UnsupportedContent(

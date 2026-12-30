@@ -2,11 +2,12 @@ package com.rrgmc.classapptriage.ui.rules
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rrgmc.classapp.Label
+import com.rrgmc.classapp.Message
+import com.rrgmc.classapp.UnauthorizedException
+import com.rrgmc.classapp.triage.Config
+import com.rrgmc.classapp.triage.Rule
 import com.rrgmc.classapptriage.AppContainer
-import com.rrgmc.classapptriage.api.Label
-import com.rrgmc.classapptriage.api.UnauthorizedException
-import com.rrgmc.classapptriage.triage.Config
-import com.rrgmc.classapptriage.triage.Rule
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +15,9 @@ import kotlinx.coroutines.launch
 
 const val GROUP_IMPORTANT = "important"
 const val GROUP_ROUTINE = "routine"
+
+/** Whether a rule for the label [a] matches the label [b], which may differ in case and accents. */
+fun sameLabel(a: String, b: String): Boolean = Rule(labels = listOf(a)).matches(Message(label = Label(title = b)))
 
 /**
  * Identifies a rule to edit ([index] >= 0) or a new rule (-1) in [group],

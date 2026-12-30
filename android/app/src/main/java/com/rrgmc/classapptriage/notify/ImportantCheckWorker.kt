@@ -3,9 +3,9 @@ package com.rrgmc.classapptriage.notify
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.rrgmc.classapp.MessageFolder
+import com.rrgmc.classapp.UnauthorizedException
 import com.rrgmc.classapptriage.ClassAppTriageApp
-import com.rrgmc.classapptriage.api.ClassAppClient
-import com.rrgmc.classapptriage.api.UnauthorizedException
 
 /**
  * Fetches one page of the unread folder of the selected inbox and notifies the
@@ -20,7 +20,7 @@ class ImportantCheckWorker(context: Context, params: WorkerParameters) : Corouti
         val client = container.client() ?: return Result.success()
         val entityId = container.settings.entity.value?.id ?: return Result.success()
         val unread = try {
-            client.messagesPage(entityId, limit = PAGE_SIZE, folder = ClassAppClient.FOLDER_UNREAD).messages
+            client.messagesPage(entityId, limit = PAGE_SIZE, folder = MessageFolder.UNREAD).messages
         } catch (e: UnauthorizedException) {
             container.sessionExpired()
             return Result.success()

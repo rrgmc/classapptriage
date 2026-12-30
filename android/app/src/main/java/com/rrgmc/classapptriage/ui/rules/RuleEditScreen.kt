@@ -38,9 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.rrgmc.classapp.triage.Rule
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.triage.Rule
-import com.rrgmc.classapptriage.triage.normalize
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.splitIds
 import com.rrgmc.classapptriage.ui.splitList
@@ -129,16 +128,16 @@ fun RuleEditScreen(draft: RuleDraft, onDone: () -> Unit) {
                 label = { Text(stringResource(R.string.rule_labels)) }, modifier = Modifier.fillMaxWidth(),
             )
             if (labels.isNotEmpty()) {
-                val chosen = splitList(labelsText).map(::normalize).toSet()
+                val chosen = splitList(labelsText)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     labels.forEach { label ->
-                        val on = normalize(label.title) in chosen
+                        val on = chosen.any { sameLabel(it, label.title) }
                         FilterChip(
                             selected = on,
                             onClick = {
                                 val current = splitList(labelsText)
                                 labelsText = (
-                                    if (on) current.filter { normalize(it) != normalize(label.title) }
+                                    if (on) current.filter { !sameLabel(it, label.title) }
                                     else current + label.title
                                     ).joinToString(", ")
                             },

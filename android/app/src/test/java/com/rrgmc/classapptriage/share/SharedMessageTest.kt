@@ -1,8 +1,7 @@
 package com.rrgmc.classapptriage.share
 
-import com.rrgmc.classapptriage.api.Report
-import com.rrgmc.classapptriage.api.ReportResult
-import kotlinx.serialization.json.JsonPrimitive
+import com.rrgmc.classapp.Report
+import com.rrgmc.classapp.ReportResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -18,7 +17,7 @@ class SharedMessageTest {
             sender = "School",
             date = "Jan 2",
             body = "Bring water.\n\n\n\nBe early.\n",
-            reports = listOf(Report(1, "Day", listOf(ReportResult(name = "Lunch", value = JsonPrimitive("Ate well"))))),
+            reports = listOf(Report(1, "Day", listOf(ReportResult(name = "Lunch", value = listOf("Ate well"))))),
             footer = listOf("Attachments: map.pdf"),
         )
         assertEquals(

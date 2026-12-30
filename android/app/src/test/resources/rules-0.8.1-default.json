@@ -1,0 +1,33 @@
+{
+    "important": [
+        {
+            "name": "marked urgent",
+            "summaryContains": [
+                "urgente",
+                "importante",
+                "atenção"
+            ]
+        }
+    ],
+    "routine": [
+        {
+            "name": "meals",
+            "labels": [
+                "Alimentação"
+            ]
+        },
+        {
+            "name": "menu",
+            "summaryContains": [
+                "cardápio"
+            ]
+        },
+        {
+            "name": "daily routine",
+            "summaryPrefixes": [
+                "Rotina",
+                "Relatório"
+            ]
+        }
+    ]
+}

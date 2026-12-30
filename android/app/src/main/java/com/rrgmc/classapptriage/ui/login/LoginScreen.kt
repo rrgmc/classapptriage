@@ -49,9 +49,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rrgmc.classapp.Contact
 import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.Contact
 import com.rrgmc.classapptriage.data.Session
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.userMessage

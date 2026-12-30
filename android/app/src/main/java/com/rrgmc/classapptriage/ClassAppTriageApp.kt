@@ -2,11 +2,13 @@ package com.rrgmc.classapptriage
 
 import android.app.Application
 import android.content.res.Resources
-import com.rrgmc.classapptriage.api.ClassAppClient
+import com.rrgmc.classapp.ClassAppClient
 import com.rrgmc.classapptriage.data.RulesStore
 import com.rrgmc.classapptriage.data.Session
+import com.rrgmc.classapptriage.data.SessionClient
 import com.rrgmc.classapptriage.data.SettingsStore
 import com.rrgmc.classapptriage.data.TokenStore
+import com.rrgmc.classapptriage.data.newClient
 import com.rrgmc.classapptriage.notify.ImportantNotifier
 import com.rrgmc.classapptriage.notify.NotifyState
 import com.rrgmc.classapptriage.share.MessageSharer
@@ -32,10 +34,13 @@ class AppContainer(private val app: Application) {
      * device.
      */
     val loginClient: ClassAppClient
-        get() = ClassAppClient(locale = apiLocale(), tzOffset = tzOffsetMinutes())
+        get() = newClient(token = null, apiLocale(), tzOffsetMinutes())
 
-    /** A client for the current session, or null when logged out. */
-    fun client(): ClassAppClient? = tokenStore.session.value?.let { loginClient.withToken(it.accessToken) }
+    private val sessionClient = SessionClient()
+
+    /** The client for the current session, or null when logged out. */
+    fun client(): ClassAppClient? =
+        tokenStore.session.value?.let { sessionClient.get(it.accessToken, apiLocale(), tzOffsetMinutes()) }
 
     private val _sessionExpired = MutableStateFlow(false)
 

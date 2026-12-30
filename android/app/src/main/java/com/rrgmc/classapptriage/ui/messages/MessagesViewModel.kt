@@ -2,13 +2,14 @@ package com.rrgmc.classapptriage.ui.messages
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rrgmc.classapp.Message
+import com.rrgmc.classapp.MessageStatus
+import com.rrgmc.classapp.UnauthorizedException
+import com.rrgmc.classapp.triage.Category
+import com.rrgmc.classapp.triage.Result
 import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.Message
-import com.rrgmc.classapptriage.api.MessageStatus
-import com.rrgmc.classapptriage.api.UnauthorizedException
-import com.rrgmc.classapptriage.triage.Category
-import com.rrgmc.classapptriage.triage.Result
+import com.rrgmc.classapptriage.data.runToEnd
 import com.rrgmc.classapptriage.ui.userMessage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -124,7 +125,7 @@ class MessagesViewModel(private val container: AppContainer) : ViewModel() {
             try {
                 val offset = if (reset) 0 else current.nextOffset
                 val unread = if (!reset) raw.value.unreadIds else try {
-                    client.unreadMessageIds(id)
+                    client.unreadMessageIds(id, max = maxOf(MIN_UNREAD, maxMessages.value))
                 } catch (e: UnauthorizedException) {
                     throw e
                 } catch (e: Exception) {
@@ -184,7 +185,7 @@ class MessagesViewModel(private val container: AppContainer) : ViewModel() {
         raw.update { it.copy(working = true, error = null, info = null) }
         viewModelScope.launch {
             try {
-                client.setMessagesStatus(id, list, status)
+                runToEnd { client.setMessagesStatus(id, list, status) }
                 onSuccess()
                 val set = list.toSet()
                 raw.update { r ->
@@ -224,4 +225,13 @@ class MessagesViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun logout() = container.logout()
+
+    private companion object {
+        /**
+         * How many unread ids to look up at least. The newest n messages have at
+         * most n unread ones, so the ids cover the first load; the rest are for
+         * older messages loaded later.
+         */
+        const val MIN_UNREAD = 500
+    }
 }

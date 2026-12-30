@@ -1,9 +1,10 @@
 package com.rrgmc.classapptriage.ui.messages
 
-import com.rrgmc.classapptriage.api.ClassAppClient
-import com.rrgmc.classapptriage.api.ClassAppException
-import com.rrgmc.classapptriage.api.Poll
-import com.rrgmc.classapptriage.api.UnauthorizedException
+import com.rrgmc.classapp.ClassAppClient
+import com.rrgmc.classapp.ClassAppException
+import com.rrgmc.classapp.Poll
+import com.rrgmc.classapp.UnauthorizedException
+import com.rrgmc.classapptriage.data.runToEnd
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
@@ -40,7 +41,7 @@ suspend fun ClassAppClient.voteAndReload(
     pollId: Long,
     optionId: Long,
 ): VoteResult {
-    val error = attempt { votePoll(entityId, pollId, optionId) }.second
+    val error = attempt { runToEnd { votePoll(entityId, pollId, optionId) } }.second
     val fresh = attempt { polls(messageId, entityId) }.first
     if (error == null) return VoteResult((fresh ?: current).withChosen(pollId, optionId))
     if (fresh == null) return VoteResult(current, error, unconfirmed = true)
@@ -63,7 +64,7 @@ private fun List<Poll>.withChosen(pollId: Long, optionId: Long) = map {
 
 /**
  * Formats a poll deadline for [locale]. The server sends the school's
- * wall-clock time as if it were UTC (docs/API.md §5.4.2), so it is shown
+ * wall-clock time as if it were UTC (classapp-lib docs/API.md §5.4.2), so it is shown
  * without converting to the device's time zone. Null when missing or unparseable.
  */
 fun formatDeadline(value: String?, locale: Locale = Locale.getDefault()): String? {

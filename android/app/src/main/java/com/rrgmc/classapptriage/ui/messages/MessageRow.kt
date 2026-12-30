@@ -47,9 +47,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
+import com.rrgmc.classapp.Message
+import com.rrgmc.classapp.MessageStatus
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.Message
-import com.rrgmc.classapptriage.api.MessageStatus
 import com.rrgmc.classapptriage.ui.formatElapsed
 import com.rrgmc.classapptriage.ui.parseColor
 import java.time.Instant

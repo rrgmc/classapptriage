@@ -2,10 +2,11 @@ package com.rrgmc.classapptriage.ui.moments
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rrgmc.classapp.Moment
+import com.rrgmc.classapp.MomentMedia
+import com.rrgmc.classapp.UnauthorizedException
 import com.rrgmc.classapptriage.AppContainer
-import com.rrgmc.classapptriage.api.Moment
-import com.rrgmc.classapptriage.api.MomentMedia
-import com.rrgmc.classapptriage.api.UnauthorizedException
+import com.rrgmc.classapptriage.data.runToEnd
 import com.rrgmc.classapptriage.share.Shareable
 import com.rrgmc.classapptriage.ui.userMessage
 import kotlinx.coroutines.CancellationException
@@ -31,7 +32,7 @@ data class MomentsState(
     val shareable: Shareable? = null,
 )
 
-/** The inbox's moments feed (docs/API.md §5.6), newest first, paged as the list scrolls. */
+/** The inbox's moments feed (classapp-lib docs/API.md §5.6), newest first, paged as the list scrolls. */
 class MomentsViewModel(private val container: AppContainer) : ViewModel() {
     private val _state = MutableStateFlow(
         container.settings.entity.value.let { MomentsState(entityId = it?.id ?: 0, entityName = it?.name.orEmpty()) },
@@ -81,7 +82,7 @@ class MomentsViewModel(private val container: AppContainer) : ViewModel() {
         _state.update { it.copy(liking = it.liking + id, error = null) }
         viewModelScope.launch {
             try {
-                client.setMomentLiked(s.entityId, id, liked)
+                runToEnd { client.setMomentLiked(s.entityId, id, liked) }
             } catch (e: Exception) {
                 setLiked(id, !liked)
                 handle(e)
