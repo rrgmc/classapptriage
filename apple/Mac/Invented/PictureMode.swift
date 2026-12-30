@@ -70,6 +70,7 @@
                 }
                 await app.window.reader.waitUntilDone()
             }
+            await prepareActions(app)
             if InventedMode.has("--renew") { app.window.isSigningIn = true }
         }
 
