@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Apps for the ClassApp (classapp.com.br) school-communication platform that split an inbox into Important and Routine messages. They talk to the undocumented GraphQL endpoint of the ClassApp web app (`https://web.classapp.com.br/graphql`).
 
 - `android/`: native Android app (Kotlin, Compose, minSdk 26). See `android/README.md`.
-- `apple/`: native Mac app (Swift, SwiftUI, macOS 26+), in development and not released. See `apple/README.md`, above all "Layout", and the plan `docs/plans/mac-app.md`. `apple/TriageKit` is the part without screens, which a later iOS app can share.
+- `apple/`: native Mac app (Swift, SwiftUI, macOS 26+). See `apple/README.md`, above all "Layout", and the plan `docs/plans/mac-app.md`. `apple/TriageKit` is the part without screens, which a later iOS app can share.
 - iOS app: planned, not started yet.
 - The API client, the rule engine and their specs (`docs/API.md`, `docs/TRIAGE.md`) live in [`rrgmc/classapp-lib`](https://github.com/rrgmc/classapp-lib). The Android app uses its libraries `classapp` and `classapp-triage` from JitPack; the Mac app uses its Swift products `ClassApp` and `ClassAppTriage`.
 

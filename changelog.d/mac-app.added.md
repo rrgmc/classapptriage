@@ -1,5 +1,5 @@
-- A native Mac app is in development. It is not released yet. It signs in, sorts the inbox into Important
-  and Routine, and shows messages, also without a connection. The list shows the picture of each sender, and
-  unread messages stand out by a dot and bold text. It marks messages as read or unread and deletes them,
-  and Undo takes that back. It searches messages, edits the rules, and notifies new Important messages. It
-  shows moments with photos and videos, takes answers to polls, and shares, exports and prints messages.
+- Mac: a native app for macOS 26 or later, on Apple silicon and Intel. It sorts the inbox into Important and Routine with the same rules files as the Android app, and shows messages, moments and polls.
+- Mac: messages that were loaded can be read and searched without a connection. Changes made meanwhile are sent when the connection is back.
+- Mac: messages can be marked as read or unread and deleted, also several at once. Undo takes that back, for a deletion within 30 seconds.
+- Mac: new Important messages are notified, and the Dock icon shows how many are unread.
+- Mac: messages can be shared as text, picture, PDF or attachments, and printed.

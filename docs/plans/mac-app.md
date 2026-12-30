@@ -9,7 +9,7 @@ decide how each of them works. When the two disagree, the guidelines win.
 
 Decided with the owner on 2026-12-30:
 
-- Each milestone is merged into `master` when it is finished and checked. No version is released.
+- Each milestone is merged into `master` when it is finished and checked. Only M7 releases a version.
 - The app needs macOS 26 or later.
 - A deletion is held for 30 seconds before it is sent, so that Undo works. Deleting all routine
   messages also asks first. The reason: `classapp-lib` cannot restore a deleted message yet.

@@ -3,12 +3,16 @@
 A native Mac app that sorts a ClassApp inbox into Important and Routine messages. The
 [plan](../docs/plans/mac-app.md) lists the decisions and the milestones.
 
-**In development. No version is released yet.** Today you can sign in, read and search messages, also
-without a connection, open attachments, mark messages as read or unread, and delete them. A deletion waits 30
-seconds before it is sent, so that Undo works. You can also edit the rules, get notifications for new
-Important messages, see and like moments, answer polls, and share, export and print messages.
+**To install it,** download the `.dmg` file of the
+[latest release](https://github.com/rrgmc/classapptriage/releases/latest), open it, and drag the app onto
+*Applications*. It runs on Apple silicon and Intel Macs with macOS 26 or later.
 
-## Requirements
+You can read and search messages, also without a connection, open attachments, mark messages as read or
+unread, and delete them. A deletion waits 30 seconds before it is sent, so that Undo works. You can also
+edit the rules, get notifications for new Important messages, see and like moments, answer polls, and share,
+export and print messages.
+
+## Requirements to build it
 
 - macOS 26 or later.
 - Xcode 26 or later. CI builds it with Xcode 26.6.

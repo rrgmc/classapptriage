@@ -16,8 +16,11 @@ matters is left.
 | Platform | Status | Source |
 | --- | --- | --- |
 | Android 8.0+ | Available | [`android/`](android) ([README](android/README.md)) |
-| macOS 26+ | In development, not released | [`apple/`](apple) ([README](apple/README.md)) |
+| macOS 26+ | Available | [`apple/`](apple) ([README](apple/README.md)) |
 | iOS | Planned | — |
+
+The [releases](https://github.com/rrgmc/classapptriage/releases/latest) hold both apps: an `.apk` file for
+Android and a `.dmg` file for the Mac.
 
 ## Privacy
 
