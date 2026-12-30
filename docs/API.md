@@ -469,11 +469,80 @@ Returns `data.node.message` as a `MessageDetail`.
 - Each report is a card of `name` / `value` rows (`Report`, §7). A report sent
   to many recipients can hold one set of results per recipient `entityId`:
   keep those of the inbox entity when present.
-- Polls, forms, events and charges (payments) attached to a message are not
-  part of this query. The list's counts (§10.2) tell which ones a message
-  has; apps that don't support them should say so and point to the official
-  app. An HTML-to-text conversion may turn embedded objects in `rendered`
+- Polls have a query of their own (§5.4.2). Forms, events and charges
+  (payments) attached to a message are not part of this query. The list's
+  counts (§10.2) tell which ones a message has; apps that don't support them
+  should say so and point to the official app. An HTML-to-text conversion may turn embedded objects in `rendered`
   into U+FFFC (drawn as an "OBJ" box); drop those characters.
+
+#### 5.4.2 Polls
+
+The API calls a poll a **survey**. The documents and rules below come from the
+web client; the field and input names pass the live server's validation
+(§10.3), but the values have not been seen live yet.
+
+```graphql
+query MessageSurveyResultsEntityQuery($entityId: ID!, $messageId: ID!) {
+  node(id: $entityId) {
+    ... on Entity {
+      id: dbId
+      message(id: $messageId) {
+        id: dbId
+        surveys(limit: 40) {
+          nodes {
+            id: dbId
+            name
+            expired
+            dateLimit
+            optionNumber
+            deleted
+            summary { nodes { id: dbId value } }
+            results(limit: 1000) { nodes { entityId surveyOptionId } }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+| Field | Notes |
+| --- | --- |
+| `name` | The question. |
+| `summary.nodes` | The options. Each also has a `count` of votes, which the web app shows only to the sender; do not show it to recipients. |
+| `optionNumber` | How many options one entity may choose in total. |
+| `results.nodes` | The answers. Those with the inbox's `entityId` are the ones already given. |
+| `expired`, `deleted` | The poll takes no more answers. Decode loosely: the types are unconfirmed. |
+| `dateLimit` | The deadline, or null. It holds the sender's **wall-clock time marked as UTC**: show it in UTC, without converting to the device's time zone. |
+
+An option can be chosen when the poll is neither `expired` nor `deleted`, the
+option is not chosen yet, and the inbox has given fewer than `optionNumber`
+answers. Each choice is one mutation:
+
+```graphql
+mutation createSurveyResult($input: CreateSurveyResultInput!) {
+  createSurveyResult(input: $input) {
+    clientMutationId
+  }
+}
+```
+
+```json
+{ "input": { "entityId": 111, "surveyId": 222, "surveyOptionId": 333 } }
+```
+
+All three fields are required `ID`s; `entityId` is the inbox entity.
+
+**An answer can't be undone**, so apps must:
+
+- Ask for confirmation before sending it.
+- Read the polls again after sending. If the request failed but the answer is
+  there, treat it as sent.
+- If the reading fails too, say that the answer is unconfirmed and block
+  another one until the polls can be read.
+
+If the polls can't be read, show the rest of the message and point to the
+official app.
 
 ### 5.5 Change message status (read / unread / deleted)
 
@@ -896,7 +965,8 @@ charge, report, form and event markers).
 | `reportsCount` | int (assumed) | schema | Reports attached. |
 | `formsCount` | int (assumed) | schema | Forms attached. |
 | `commitmentsCount` | int (assumed) | schema | Events/commitments attached. |
-| `surveys`, `charges`, `reports`, `forms`, `commitments` | connections (need a sub-selection) | schema | The attached items themselves; shape not explored. |
+| `surveys`, `reports` | connections (need a sub-selection) | schema (`surveys`) | See §5.4.2 and §5.4.1. |
+| `charges`, `forms`, `commitments` | connections (need a sub-selection) | schema | The attached items themselves; shape not explored. |
 | `fwMessageId` | ? | schema | Probably the id of a forwarded original. |
 | `deleted` | ? | schema | Probably the per-user deleted flag. |
 

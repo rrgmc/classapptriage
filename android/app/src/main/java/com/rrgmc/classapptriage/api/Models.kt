@@ -143,6 +143,31 @@ data class ReportResult(
 /** A report (field/value card) attached to a message; see docs/API.md §5.4. */
 data class Report(val id: Long, val name: String, val results: List<ReportResult>)
 
+@Serializable
+data class PollOption(val id: Long = 0, val value: String = "")
+
+/** A poll attached to a message, as one inbox sees it; see docs/API.md §5.4.2. */
+data class Poll(
+    val id: Long,
+    val name: String,
+    val options: List<PollOption>,
+    /** How many options may be chosen in total. */
+    val maxChoices: Int,
+    /** Local wall-clock time carried as UTC: show it without converting. */
+    val deadline: String?,
+    val expired: Boolean,
+    val deleted: Boolean,
+    /** Ids of the options this inbox already chose. An answer is final. */
+    val chosen: List<Long>,
+) {
+    val open: Boolean get() = !expired && !deleted
+
+    /** How many more options can be chosen now. */
+    val remaining: Int get() = if (open) (maxChoices - chosen.size).coerceAtLeast(0) else 0
+
+    fun canChoose(optionId: Long): Boolean = remaining > 0 && optionId !in chosen
+}
+
 /** The full contents of a single message (MessageQuery, docs/API.md 5.4). */
 data class MessageDetail(
     val id: Long,

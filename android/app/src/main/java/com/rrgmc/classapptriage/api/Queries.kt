@@ -137,6 +137,42 @@ query EntityMessageQuery(${'$'}entityId: ID!, ${'$'}id: ID!) {
   }
 }"""
 
+/**
+ * The polls of a message with the answers of the inbox entity (docs/API.md
+ * §5.4.2). A query of its own, so a poll that can't be read never costs the
+ * message its body.
+ */
+internal const val QUERY_MESSAGE_SURVEYS = """
+query MessageSurveyResultsEntityQuery(${'$'}entityId: ID!, ${'$'}messageId: ID!) {
+  node(id: ${'$'}entityId) {
+    ... on Entity {
+      id: dbId
+      message(id: ${'$'}messageId) {
+        id: dbId
+        surveys(limit: 40) {
+          nodes {
+            id: dbId
+            name
+            expired
+            dateLimit
+            optionNumber
+            deleted
+            summary { nodes { id: dbId value } }
+            results(limit: 1000) { nodes { entityId surveyOptionId } }
+          }
+        }
+      }
+    }
+  }
+}"""
+
+internal const val MUTATION_CREATE_SURVEY_RESULT = """
+mutation createSurveyResult(${'$'}input: CreateSurveyResultInput!) {
+  createSurveyResult(input: ${'$'}input) {
+    clientMutationId
+  }
+}"""
+
 internal const val QUERY_ENTITY_LABELS = """
 query EntityLabelsQuery(${'$'}entityId: ID!, ${'$'}limit: Int) {
   node(id: ${'$'}entityId) {

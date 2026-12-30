@@ -6,7 +6,9 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -268,6 +270,60 @@ class ClassAppClient(
         return n.detail(entityId)
     }
 
+    // --- Polls --------------------------------------------------------------
+
+    @Serializable
+    private data class SurveysData(val node: Node? = null) {
+        @Serializable data class Node(val message: Message? = null)
+        @Serializable data class Message(val surveys: Nodes<Survey> = Nodes())
+        @Serializable data class Result(val entityId: Long? = null, val surveyOptionId: Long = 0)
+
+        @Serializable
+        data class Survey(
+            val id: Long = 0,
+            val name: String = "",
+            val expired: JsonElement? = null,
+            val dateLimit: String? = null,
+            val optionNumber: Int = 1,
+            val deleted: JsonElement? = null,
+            val summary: Nodes<PollOption> = Nodes(),
+            val results: Nodes<Result> = Nodes(),
+        ) {
+            fun poll(inboxId: Long) = Poll(
+                id, name,
+                options = summary.nodes.sortedBy { it.id },
+                maxChoices = optionNumber,
+                deadline = dateLimit,
+                expired = expired.isSet(),
+                deleted = deleted.isSet(),
+                chosen = results.nodes.filter { it.entityId == null || it.entityId == inboxId }.map { it.surveyOptionId },
+            )
+        }
+    }
+
+    /** Fetches the polls of message [messageId] as the inbox [entityId] sees them (docs/API.md §5.4.2). */
+    suspend fun polls(messageId: Long, entityId: Long): List<Poll> {
+        val vars = buildJsonObject {
+            put("entityId", entityId)
+            put("messageId", messageId)
+        }
+        val message = execute("MessageSurveyResultsEntityQuery", QUERY_MESSAGE_SURVEYS, vars, SurveysData.serializer()).node?.message
+            ?: throw ClassAppException("message $messageId not found")
+        return message.surveys.nodes.map { it.poll(entityId) }
+    }
+
+    /** Answers poll [pollId] with [optionId] as the inbox [entityId]. The answer can't be undone. */
+    suspend fun votePoll(entityId: Long, pollId: Long, optionId: Long) {
+        val vars = buildJsonObject {
+            put("input", buildJsonObject {
+                put("entityId", entityId)
+                put("surveyId", pollId)
+                put("surveyOptionId", optionId)
+            })
+        }
+        execute("createSurveyResult", MUTATION_CREATE_SURVEY_RESULT, vars, JsonElement.serializer())
+    }
+
     // --- Labels -------------------------------------------------------------
 
     @Serializable
@@ -362,7 +418,7 @@ class ClassAppClient(
             val vars = buildJsonObject {
                 put("input", buildJsonObject {
                     put("entityId", entityId)
-                    put("messagesId", buildJsonArray { chunk.forEach { add(kotlinx.serialization.json.JsonPrimitive(it)) } })
+                    put("messagesId", buildJsonArray { chunk.forEach { add(JsonPrimitive(it)) } })
                     when (status) {
                         MessageStatus.DELETED -> put("status", "DELETED")
                         MessageStatus.READ, MessageStatus.UNREAD -> {
@@ -505,6 +561,10 @@ internal fun List<ReportResult>.forInbox(inboxId: Long): List<ReportResult> {
     if (inboxId == 0L || none { it.entityId == inboxId }) return this
     return filter { it.entityId == null || it.entityId == 0L || it.entityId == inboxId }
 }
+
+/** Whether a flag of unconfirmed type (boolean, number, or a timestamp) is set. */
+private fun JsonElement?.isSet(): Boolean =
+    this is JsonPrimitive && this !is JsonNull && content.lowercase() !in setOf("", "false", "0")
 
 /** Identifies a user for the login flow. Exactly one of email/phone is set. */
 data class Contact(val email: String? = null, val phone: String? = null) {

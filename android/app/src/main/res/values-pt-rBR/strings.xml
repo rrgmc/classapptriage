@@ -183,6 +183,25 @@
     <string name="detail_unsupported_title">Conteúdo não suportado</string>
     <string name="detail_unsupported_body">Não é suportado neste app. Abra a mensagem no app ClassApp para ver.</string>
 
+    <!-- Polls -->
+    <string name="poll_load_failed">Não foi possível carregar a enquete. Abra a mensagem no app ClassApp para ver.</string>
+    <string name="poll_your_answer">Sua resposta</string>
+    <string name="poll_deadline">Responda até %1$s</string>
+    <string name="poll_expired">Encerrada</string>
+    <string name="poll_expired_at">Encerrada em %1$s</string>
+    <string name="poll_deleted">Esta enquete foi excluída</string>
+    <string name="poll_confirm_title">Enviar esta resposta?</string>
+    <string name="poll_confirm_body">%1$s\n\nDepois de enviada, ela não pode ser alterada.</string>
+    <string name="poll_send">Enviar resposta</string>
+    <string name="poll_reload">Recarregar enquete</string>
+    <string name="poll_vote_failed">Sua resposta não foi enviada: %1$s</string>
+    <string name="poll_vote_unconfirmed">Não foi possível confirmar sua resposta. É preciso ter conexão para responder. Recarregue a enquete antes de tentar de novo.</string>
+    <plurals name="poll_remaining">
+        <item quantity="one">Você ainda pode escolher %d opção</item>
+        <item quantity="many">Você ainda pode escolher %d opções</item>
+        <item quantity="other">Você ainda pode escolher %d opções</item>
+    </plurals>
+
     <!-- Notifications -->
     <string name="notify_channel">Mensagens importantes</string>
     <string name="notify_channel_description">Novas mensagens importantes, verificadas cerca de uma vez por hora</string>
