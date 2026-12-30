@@ -23,6 +23,13 @@ struct MainWindowTests {
         app.remove()
     }
 
+    @Test func theListHasThePicturesOfTheSenders() async {
+        let app = TestApp()
+        await app.start()
+        #expect(app.model.window.messages.contains { $0.picture != nil })
+        app.remove()
+    }
+
     @Test func remembersTheMailbox() async {
         let app = TestApp()
         let mailbox = Mailbox(inboxID: InventedContent.inboxIDs[1], kind: .routine)

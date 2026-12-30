@@ -47,9 +47,7 @@ private struct MomentHeader: View {
             HStack(alignment: .center, spacing: 12) {
                 PersonPicture(
                     name: moment.entity?.fullname ?? "",
-                    picture: moment.entity?.picture?.uri.flatMap(URL.init(string:)).map {
-                        RemoteFile(url: $0, name: "picture", owner: .people)
-                    })
+                    picture: moment.entity.flatMap(RemoteFile.init(pictureOf:)))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: moment.entity?.fullname ?? "")
                         .fontWeight(.medium)

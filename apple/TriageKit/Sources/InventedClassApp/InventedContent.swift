@@ -104,11 +104,12 @@
                 ]
             }
 
-            var listJSON: [String: Any] {
+            func listJSON(files address: String) -> [String: Any] {
                 func count(_ type: String) -> Int { files.count { $0.type == type } }
                 return commonJSON.merging([
                     // As on the real server, this says nothing about the person who is signed in.
-                    "status": 2, "unread": 0, "type": "MESSAGE", "entity": sender.json,
+                    "status": 2, "unread": 0, "type": "MESSAGE",
+                    "entity": sender.json(files: address),
                     "imagesCount": count("IMAGE"), "videosCount": count("VIDEO"), "audiosCount": count("AUDIO"),
                     "filesCount": count("FILE"), "surveysCount": polls.count, "reportsCount": reports.count,
                     "formsCount": forms, "commitmentsCount": events, "chargesCount": charges,

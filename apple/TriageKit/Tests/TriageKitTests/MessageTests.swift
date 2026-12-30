@@ -1,4 +1,5 @@
 import ClassApp
+import ClassAppTriage
 import Foundation
 import InventedClassApp
 import Testing
@@ -44,6 +45,20 @@ import Testing
         #expect(initials(of: "Ana") == "A")
         #expect(initials(of: "(x) - ") == "?")
         #expect(initials(of: "") == "?")
+    }
+
+    @Test func theListShowsThePictureOfTheSender() {
+        func listed(_ picture: Picture?, inbox: Int) -> ListedMessage {
+            let sender = Entity(id: 7, fullname: "Prof. Clara Exemplo", picture: picture)
+            return ListedMessage(
+                key: MessageKey(inboxID: inbox, messageID: 1), message: Message(id: 1, entity: sender), isRead: true,
+                triage: TriageResult(category: .important, rule: nil), hasDetail: false)
+        }
+        let picture = Picture(uri: "https://files.example.com/person.png")
+        #expect(listed(picture, inbox: 1).picture?.url.absoluteString == picture.uri)
+        #expect(listed(nil, inbox: 1).picture == nil)
+        // It would be the picture of the inbox itself, beside the name of the receiver.
+        #expect(listed(picture, inbox: 7).picture == nil)
     }
 
     @Test func fileNames() {

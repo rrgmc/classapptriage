@@ -3,8 +3,11 @@ import ClassAppTriage
 import SwiftUI
 import TriageKit
 
-/// A message in the list: who sent it, its summary, its label and age, what it contains, and the rule
-/// that chose its mailbox.
+/// A message in the list: who sent it, with a picture, its summary, its label and age, what it contains, and
+/// the rule that chose its mailbox.
+///
+/// An unread message has a dot, bold text and a tinted background. A read one is gray as a whole, so that the
+/// difference is easy to see in a long list, also without colors.
 struct MessageRow: View {
     let message: ListedMessage
 
@@ -17,8 +20,13 @@ struct MessageRow: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Circle()
                 .fill(.tint)
-                .frame(width: 8, height: 8)
+                .frame(width: 9, height: 9)
                 .opacity(isUnread ? 1 : 0)
+            PersonPicture(name: message.otherParty, picture: message.picture, size: 32)
+                // Its top is a little above the letters of the first line.
+                .alignmentGuide(.firstTextBaseline) { $0[.top] + 13 }
+                .opacity(isUnread ? 1 : 0.65)
+                .padding(.trailing, 2)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
                     if message.isSent {
@@ -27,16 +35,19 @@ struct MessageRow: View {
                             .foregroundStyle(.secondary)
                     }
                     Text(message.otherParty)
-                        .fontWeight(isUnread ? .semibold : .regular)
+                        .fontWeight(isUnread ? .bold : .regular)
+                        .foregroundStyle(isUnread ? .primary : .secondary)
                         .lineLimit(1)
                     Spacer(minLength: 4)
                     if let date = message.date { AgeText(date: date) }
                 }
                 Text(summary)
+                    .fontWeight(isUnread ? .medium : .regular)
                     .foregroundStyle(isUnread ? .primary : .secondary)
                     .lineLimit(2)
                 footer
             }
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
@@ -79,6 +90,19 @@ struct MessageRow: View {
         parts += MessageIcon.icons(for: message.message).map { String(localized: $0.title) }
         if let rule = message.triage.rule { parts.append(String(localized: .Messages.rule(name: rule))) }
         return parts.filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+}
+
+/// The tint behind an unread message, in the shape of the selection.
+struct UnreadBackground: View {
+    let isUnread: Bool
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(.tint)
+            .opacity(isUnread ? 0.1 : 0)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 1)
     }
 }
 
