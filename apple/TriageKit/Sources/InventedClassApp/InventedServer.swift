@@ -29,6 +29,10 @@
             /// Nothing can be reached after this many more requests that change messages. The device still
             /// believes that it has a connection.
             public var changesUntilOffline: Int?
+            /// The GraphQL operations that never arrive, as if the connection were lost just then.
+            public var unreachableOperations: Set<String> = []
+            /// The GraphQL operations that the server does, but whose answer is lost.
+            public var lostAnswers: Set<String> = []
 
             public init() {}
         }
@@ -54,6 +58,7 @@
             var openedMessages: [Int] = []
             var receivedChanges: [ReceivedChange] = []
             var waitingRequests = 0
+            var openedFiles: [String] = []
             var connectionListeners: [UUID: AsyncStream<Bool>.Continuation] = [:]
         }
 
@@ -87,6 +92,8 @@
         public var receivedChanges: [ReceivedChange] { state.withLock { $0.receivedChanges } }
         /// How many requests arrived and have no answer yet.
         public var waitingRequests: Int { state.withLock { $0.waitingRequests } }
+        /// The names of the files that were asked for.
+        public var openedFiles: [String] { state.withLock { $0.openedFiles } }
 
         /// Changes what is on the server, as if somebody else had done it.
         public func update(_ change: @Sendable (inout InventedContent) -> Void) {
@@ -121,10 +128,12 @@
         public func environment(
             folder: URL, defaults: UserDefaults, tokenStore: any TokenStore, clock: any AppClock = SystemClock()
         ) -> TriageEnvironment {
-            TriageEnvironment(
+            var environment = TriageEnvironment(
                 folder: folder, defaults: defaults, tokenStore: tokenStore, clientConfiguration: clientConfiguration,
                 session: Self.session, fileSession: Self.session, connection: InventedConnection(server: self),
                 clock: clock)
+            environment.sharedFilesFolder = folder.appending(path: "Shared")
+            return environment
         }
     }
 
@@ -173,11 +182,21 @@
                 defer { server.state.withLock { $0.waitingRequests -= 1 } }
                 try? await Task.sleep(for: behavior.delay)
                 if Task.isCancelled { return }
+                let operation = url.path() == "/graphql" ? InventedServer.operationName(of: body) : ""
+                if behavior.unreachableOperations.contains(operation) {
+                    self.client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+                    return
+                }
+                if operation.isEmpty { server.state.withLock { $0.openedFiles.append(url.lastPathComponent) } }
                 let (status, data) =
                     url.path() == "/graphql"
                     ? server.answer(body, isAuthorized: isAuthorized)
                     : await InventedFiles.data(for: url.lastPathComponent).map { (200, $0) } ?? (404, Data())
                 if Task.isCancelled { return }
+                if behavior.lostAnswers.contains(operation) {
+                    self.client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
+                    return
+                }
                 let response = HTTPURLResponse(url: url, statusCode: status, httpVersion: nil, headerFields: nil)!
                 self.client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
                 self.client?.urlProtocol(self, didLoad: data)

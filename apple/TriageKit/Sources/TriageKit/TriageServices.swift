@@ -11,6 +11,8 @@ public struct TriageEnvironment {
     public var session: URLSession
     public var fileSession: URLSession
     public var connection: any ConnectionMonitor
+    /// Where the files are that other apps get. They are deleted at each start.
+    public var sharedFilesFolder = URL.temporaryDirectory.appending(path: "Shared")
     /// Says when a held deletion is sent.
     public var clock: any AppClock
 
@@ -43,6 +45,9 @@ public final class TriageServices {
     /// Changes messages, and sends the changes.
     public let changes: ChangeDelivery
     public let sync: SyncController
+    public let moments: MomentsLibrary
+    public let polls: PollsLibrary
+    public let sharedFiles: SharedFiles
 
     public init(_ environment: TriageEnvironment) {
         // Everything in this folder belongs to the account and is deleted on logout.
@@ -59,6 +64,10 @@ public final class TriageServices {
         sync = SyncController(
             engine: SyncEngine(store: store, files: files, changes: changes),
             account: account, settings: settings, connection: environment.connection)
+        let context = OnlineContext(store: store, account: account, sync: sync)
+        moments = MomentsLibrary(context: context, files: files)
+        polls = PollsLibrary(context: context)
+        sharedFiles = SharedFiles(folder: environment.sharedFilesFolder, cache: files)
 
         account.onSignIn = { [weak self] in self?.sync.sync(again: true) }
         account.eraseAccount = { [weak self] in try await self?.eraseAccount() }
@@ -66,6 +75,7 @@ public final class TriageServices {
 
     /// Reads what is stored, and starts the first sync.
     public func start() async {
+        await sharedFiles.removeAll()
         await library.start()
         await changes.start(sync)
         sync.start()
@@ -98,6 +108,9 @@ public final class TriageServices {
         await changes.stop()
         await sync.stop()
         sync.reset()
+        moments.reset()
+        polls.reset()
+        await sharedFiles.removeAll()
         settings.forgetAccount()
         // Each part is tried, whatever happens to the other.
         var problem: (any Error)?
