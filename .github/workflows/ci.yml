@@ -1,0 +1,308 @@
+name: CI
+
+# Custom CI and release (personal-rules `custom: [ci, release]`): /personal-rules:check audits its
+# contract and never replaces it. One workflow for all the apps, so that a tag makes one release with
+# the Android and the Mac app. Pull request runs are titled "PR #<number>: <title>".
+run-name: >-
+  ${{ github.event_name == 'pull_request'
+  && format('PR #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title)
+  || '' }}
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    # A v* tag runs the whole CI, then publishes the release with the signed APK and the Mac app.
+    tags: ["v*"]
+  # labeled/unlabeled: the label ci:full builds everything; adding or removing it re-runs CI.
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  merge_group:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run; every other run (master, tags) finishes.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The newest Xcode of the image macos-26. Its README in actions/runner-images lists them.
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app
+
+jobs:
+  # What changed: documentation-only changes (docs/, *.md, changelog.d/) build nothing, and a change of
+  # one app builds only that app. Any other file, such as this one, counts as shared and builds both.
+  # Not used: `full`, which is true for every push to master.
+  changes:
+    uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v0.15.0
+    with:
+      components: |
+        android: android
+        apple: apple
+
+  android:
+    needs: changes
+    if: >-
+      startsWith(github.ref, 'refs/tags/v')
+      || needs.changes.outputs.shared == 'true'
+      || contains(fromJSON(needs.changes.outputs.components), 'android')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Test, lint and build
+        env:
+          REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # On a release tag the APK carries the tag's version; elsewhere a dev version.
+          version_arg=
+          case "$REF" in refs/tags/v*) version_arg="-PappVersion=${TAG#v}" ;; esac
+          ./gradlew --no-daemon $version_arg testDebugUnitTest lintDebug assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          # Not release-*: those artifacts are attached to the release.
+          name: debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 7
+
+  # The two test commands of the Mac app, each on a runner of its own, so that they run at the same time.
+  mac-test:
+    name: mac-test (${{ matrix.name }})
+    needs: changes
+    if: &mac-changed >-
+      startsWith(github.ref, 'refs/tags/v')
+      || needs.changes.outputs.shared == 'true'
+      || contains(fromJSON(needs.changes.outputs.components), 'apple')
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: TriageKit
+            command: swift test --package-path TriageKit
+          - name: app
+            command: >-
+              xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTriage
+              -derivedDataPath DerivedData -destination 'platform=macOS,arch=arm64'
+    defaults:
+      run:
+        working-directory: apple
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test
+        run: ${{ matrix.command }}
+
+  # The release build of the Mac app for both architectures, signed ad hoc, with the checks of
+  # package.sh. The app of a release comes from mac-release.
+  mac-package:
+    needs: changes
+    if: *mac-changed
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build, check and package
+        run: bash apple/package.sh 0.0.0
+      - uses: actions/upload-artifact@v7
+        with:
+          # Not release-*: those artifacts are attached to the release.
+          name: mac-app-ad-hoc
+          path: apple/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  # Fragments in changelog.d/ on pull requests.
+  changelog:
+    needs: changes
+    if: github.event_name == 'pull_request'
+    uses: RangelReale/personal-ai-rules/.github/workflows/changelog-check.yml@v0.15.0
+
+  # On a v* tag: the tag is vX.Y.Z[-rc.N] and on master.
+  release-check:
+    if: startsWith(github.ref, 'refs/tags/v')
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-check.yml@v0.15.0
+
+  # On a v* tag: the release APK, signed with the repository's signing secrets. It fails when they
+  # are missing or the APK carries a debug key.
+  release-apk:
+    needs: release-check
+    uses: RangelReale/personal-ai-rules/.github/workflows/android-release.yml@v0.15.0
+    with:
+      version: ${{ needs.release-check.outputs.version }}
+      working-directory: android
+      apk: app/build/outputs/apk/release/ClassAppTriage-${{ needs.release-check.outputs.version }}-release.apk
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+  # On a v* tag: whether the secrets for the Mac app are there. With none of them, the release goes on
+  # without the Mac app. With only some of them, it fails. apple/README.md describes them.
+  mac-secrets:
+    needs: release-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      ready: ${{ steps.count.outputs.ready }}
+    steps:
+      - id: count
+        env:
+          # Only whether each one is set, never its value.
+          SECRETS: |
+            MACOS_CERTIFICATE_P12 ${{ secrets.MACOS_CERTIFICATE_P12 != '' }}
+            MACOS_CERTIFICATE_PASSWORD ${{ secrets.MACOS_CERTIFICATE_PASSWORD != '' }}
+            NOTARY_API_KEY ${{ secrets.NOTARY_API_KEY != '' }}
+            NOTARY_API_KEY_ID ${{ secrets.NOTARY_API_KEY_ID != '' }}
+            NOTARY_API_ISSUER ${{ secrets.NOTARY_API_ISSUER != '' }}
+        run: |
+          set=0 missing=
+          while read -r name is_set; do
+            case "$is_set" in
+              true) set=$((set + 1)) ;;
+              false) missing="$missing $name" ;;
+            esac
+          done <<< "$SECRETS"
+          if [ "$set" -eq 5 ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "$set" -eq 0 ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            message="This release has no Mac app: the repository has none of its signing secrets. See apple/README.md."
+            echo "::warning title=No Mac app::$message"
+            echo "$message" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Some secrets for the Mac app are missing:$missing. See apple/README.md."
+            exit 1
+          fi
+
+  # On a v* tag: the Mac app, signed with the Developer ID certificate and notarized by Apple.
+  mac-release:
+    needs: [release-check, mac-secrets]
+    if: needs.mac-secrets.outputs.ready == 'true'
+    runs-on: macos-26
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # A keychain of its own, with a random password, for this job only. The partition list lets
+      # codesign use the key without a dialog.
+      - name: Import the certificate
+        env:
+          CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          umask 077
+          if ! printf '%s' "$CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/certificate.p12"; then
+            echo "::error::MACOS_CERTIFICATE_P12 is not base64"
+            exit 1
+          fi
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 7200 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          if ! security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -f pkcs12 \
+              -P "$CERTIFICATE_PASSWORD" -T /usr/bin/codesign > /dev/null; then
+            echo "::error::MACOS_CERTIFICATE_P12 does not open with MACOS_CERTIFICATE_PASSWORD"
+            exit 1
+          fi
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password" "$keychain" \
+            > /dev/null
+          # The keychains that are already on the search list follow, one word each.
+          # shellcheck disable=SC2046
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          security find-identity -v -p codesigning "$keychain" > "$RUNNER_TEMP/identities"
+          if ! grep -q '"Developer ID Application: ' "$RUNNER_TEMP/identities"; then
+            echo "::error::MACOS_CERTIFICATE_P12 holds no valid Developer ID Application certificate with its key"
+            exit 1
+          fi
+
+      - name: Build, sign, notarize and package
+        env:
+          VERSION: ${{ needs.release-check.outputs.version }}
+          NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
+          NOTARY_KEY: ${{ runner.temp }}/notary.p8
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_API_ISSUER }}
+        run: |
+          (umask 077 && printf '%s\n' "$NOTARY_API_KEY" > "$NOTARY_KEY")
+          unset NOTARY_API_KEY
+          bash apple/package.sh "$VERSION" "Developer ID Application"
+
+      - name: Remove the keychain and the key
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true
+          rm -f "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP/notary.p8"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-mac
+          path: apple/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 7
+
+  # Publishes the release once everything passed on the tag: a prerelease for -rc.N, notes from
+  # CHANGELOG.md's section for the version, and the artifacts release-* attached: the signed APK and
+  # the Mac app. A job that needs a skipped one is skipped too, unless its `if` has a status function.
+  # The Mac app may only be missing when its secrets are.
+  release:
+    needs: [release-check, android, release-apk, mac-test, mac-package, mac-secrets, mac-release]
+    if: >-
+      !cancelled()
+      && needs.release-check.result == 'success'
+      && needs.android.result == 'success'
+      && needs.release-apk.result == 'success'
+      && needs.mac-test.result == 'success'
+      && needs.mac-package.result == 'success'
+      && (needs.mac-release.result == 'success' || needs.mac-secrets.outputs.ready == 'false')
+    permissions:
+      contents: write
+    uses: RangelReale/personal-ai-rules/.github/workflows/release-publish.yml@v0.15.0
+    with:
+      tag: ${{ needs.release-check.outputs.tag }}
+      version: ${{ needs.release-check.outputs.version }}
+      prerelease: ${{ needs.release-check.outputs.prerelease }}
+      title: ${{ needs.release-check.outputs.tag }}
+
+  # The one check to require if master is ever protected. Skipped jobs pass.
+  ci-result:
+    name: CI result
+    needs:
+      - changes
+      - android
+      - mac-test
+      - mac-package
+      - changelog
+      - release-check
+      - release-apk
+      - mac-secrets
+      - mac-release
+      - release
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in success | skipped) ;; *) exit 1 ;; esac
+          done

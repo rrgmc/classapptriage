@@ -32,9 +32,15 @@ cd apple && xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTr
 
 ## CI
 
-`.github/workflows/android.yml` is a custom CI and release (`custom: [ci, release]` in `.github/personal-rules.yml`). It runs test, lint and a debug build on pushes to `master`, pull requests and manual dispatch, skipping documentation-only changes; its `CI result` job sums up every job. Pushing a `v*` tag builds with `-PappVersion=<tag>` and publishes the release (a prerelease for `-rc.N`, notes from `CHANGELOG.md`) with the APK signed with the release key, from the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` (`release-apk` job). Still run the build locally before pushing.
+`.github/workflows/ci.yml` is a custom CI and release (`custom: [ci, release]` in `.github/personal-rules.yml`) for all the apps. It runs on pushes to `master`, pull requests, `v*` tags and manual dispatch. Its `CI result` job sums up every job. Still run the tests locally before pushing.
+
+- A change in `android/` runs only the Android job: test, lint and a debug build. A change in `apple/` runs only the Mac jobs on `macos-26`: the two test commands, and `apple/package.sh` signed ad hoc. Any other change, such as to the workflow, runs both. Documentation-only changes run nothing.
+- `DEVELOPER_DIR` in the workflow names the Xcode version of the runner image.
+- A `v*` tag runs all of it, then publishes ONE release with both apps: a prerelease for `-rc.N`, notes from `CHANGELOG.md`.
+- `release-apk` builds the APK with `-PappVersion=<tag>` and signs it with the release key, from the repository secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
+- `mac-release` builds, signs and notarizes the Mac app with `apple/package.sh`, from the repository secrets `MACOS_CERTIFICATE_P12`, `MACOS_CERTIFICATE_PASSWORD`, `NOTARY_API_KEY`, `NOTARY_API_KEY_ID` and `NOTARY_API_ISSUER` (see `apple/README.md`). With none of them, the release has no Mac app and the run shows a warning. With only some, it fails.
 
 ## Versions and changelog
 
-- The tag is the version: `versionName`/`versionCode` come from `-PappVersion` (`versionCode` = major·10000 + minor·100 + patch); never edit them. Release with `/personal-rules:release`.
+- The tag is the version: `versionName`/`versionCode` come from `-PappVersion` (`versionCode` = major·10000 + minor·100 + patch), and the Mac app's version and build number, by the same formula, from the argument of `apple/package.sh`; never edit them. Release with `/personal-rules:release`.
 - A change users would notice adds a fragment `changelog.d/<branch>.<type>.md` (see `changelog.d/README.md`); never edit `CHANGELOG.md` directly.
