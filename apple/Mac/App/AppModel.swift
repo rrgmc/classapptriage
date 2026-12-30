@@ -17,6 +17,7 @@ final class AppModel {
 
     let actions: ActionsModel
     let notifications: NotificationsModel
+    let rules: RulesModel
 
     init(environment: TriageEnvironment? = nil) {
         var environment = environment ?? Self.defaultEnvironment()
@@ -27,6 +28,7 @@ final class AppModel {
         backgroundChecks = BackgroundChecks(services: services)
         self.actions = actions
         notifications = NotificationsModel()
+        rules = RulesModel(services: services)
     }
 
     func start() {

@@ -35,6 +35,8 @@ final class MainWindowModel {
     var isSigningIn = false
     /// Whether the question before logging out is open.
     var isLoggingOut = false
+    /// The rule that is made from messages, while its editor is open.
+    var ruleDraft: RuleDraft?
 
     init(services: TriageServices) {
         self.services = services

@@ -1,5 +1,6 @@
 #if DEBUG
     import AppKit
+    import ClassAppTriage
     import InventedClassApp
     import QuickLookUI
     import ScreenCaptureKit
@@ -69,6 +70,15 @@
                     app.window.selection = Set(ids.map { MessageKey(inboxID: inbox, messageID: $0) })
                 }
                 await app.window.reader.waitUntilDone()
+            }
+            if let query = InventedMode.value(of: "--search") {
+                app.window.search.isPresented = true
+                app.window.search.query = query
+                if InventedMode.has("--search-mailbox") { app.window.search.scope = .mailbox }
+            }
+            if InventedMode.has("--new-rule") { app.window.makeRule(from: app.window.selection) }
+            if InventedMode.has("--edit-rule") {
+                app.rules.draft = app.rules.editor.rules(in: .routine).last.map { RuleDraft($0.rule, id: $0.id) }
             }
             if InventedMode.has("--renew") { app.window.isSigningIn = true }
         }
