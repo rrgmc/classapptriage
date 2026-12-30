@@ -7,7 +7,7 @@ matters is left.
 
 > **Unofficial.** This project is not affiliated with, endorsed by or
 > supported by ClassApp. It uses the same undocumented GraphQL endpoint as
-> the ClassApp web app (reverse-engineered, see [`docs/API.md`](docs/API.md)),
+> the ClassApp web app (reverse-engineered, see the [API notes](https://github.com/rrgmc/classapp-lib/blob/master/docs/API.md)),
 > which can change or break at any time. Use at your own risk, with your own
 > account.
 
@@ -27,9 +27,14 @@ no analytics or tracking.
 
 ## Docs
 
-- [`docs/API.md`](docs/API.md): the ClassApp web API as used by the apps.
-- [`docs/TRIAGE.md`](docs/TRIAGE.md): rule semantics and the portable JSON
-  rules format (rules files can be moved between platforms).
+The API client and the rule engine are libraries of their own, in
+[`rrgmc/classapp-lib`](https://github.com/rrgmc/classapp-lib), which also documents them:
+
+- [`docs/API.md`](https://github.com/rrgmc/classapp-lib/blob/master/docs/API.md): the ClassApp
+  web API.
+- [`docs/TRIAGE.md`](https://github.com/rrgmc/classapp-lib/blob/master/docs/TRIAGE.md): rule
+  semantics and the portable JSON rules format (rules files can be moved between
+  platforms).
 
 ## License
 
