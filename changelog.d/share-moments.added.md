@@ -1,1 +1,0 @@
-- Android: photos and videos of a moment can be shared with other apps, one or all of them.
