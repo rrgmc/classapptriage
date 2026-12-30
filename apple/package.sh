@@ -40,9 +40,11 @@ fi
 NAME="ClassApp Triage"
 ENTITLEMENTS=Config/Mac.entitlements
 APP="DerivedData/Package/Build/Products/Release/$NAME.app"
-IMAGE="dist/ClassAppTriage-$VERSION-mac.dmg"
+RESULT="dist/ClassAppTriage-$VERSION-mac.dmg"
 
 WORK=$(mktemp -d)
+IMAGE="$WORK/$(basename "$RESULT")" # it goes to dist/ when all checks passed
+rm -f "$RESULT"
 cleanup() {
     if [ -d "$WORK/mounted/$NAME.app" ]; then hdiutil detach "$WORK/mounted" -force -quiet || true; fi
     rm -rf "${WORK:?}"
@@ -65,7 +67,7 @@ SIGN=(codesign --force --sign "$IDENTITY")
 "${SIGN[@]}" --options runtime --entitlements "$ENTITLEMENTS" "$APP"
 
 echo "== Make the disk image"
-mkdir -p dist "$WORK/content" "$WORK/mounted"
+mkdir -p "$WORK/content" "$WORK/mounted"
 ditto "$APP" "$WORK/content/$NAME.app"
 ln -s /Applications "$WORK/content/Applications"
 attempt=1
@@ -123,8 +125,10 @@ if [ "$NOTARIZE" = yes ]; then
     spctl --assess --type open --context context:primary-signature --verbose "$IMAGE"
 fi
 
+mkdir -p dist
+mv "$IMAGE" "$RESULT"
 echo
-echo "Made apple/$IMAGE"
+echo "Made apple/$RESULT"
 if [ "$IDENTITY" = - ]; then
     echo "NOT FOR A RELEASE: it is signed ad hoc and not notarized. Other Macs block the app."
 elif [ "$NOTARIZE" = no ]; then
