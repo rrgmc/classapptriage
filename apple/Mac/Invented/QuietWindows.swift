@@ -1,12 +1,12 @@
 #if DEBUG
     import AppKit
 
-    /// Opens every window outside the screens and behind the desktop picture, so that tests and pictures do
-    /// not disturb the person who works on this Mac. It is on for tests and for `--picture`, and with
-    /// `--quiet`.
+    /// Opens every window outside the screens and never takes the focus, so that tests and pictures do not
+    /// disturb the person who works on this Mac. It is on for tests and for `--picture`, and with `--quiet`.
     ///
-    /// Both are needed: AppKit slides a window back to the screen when it opens a sheet. SwiftUI shows
-    /// windows by itself, so this replaces the methods of `NSWindow` that do it, in debug builds only.
+    /// AppKit moves a window back to the screen when it shows it and when it opens a sheet, and SwiftUI shows
+    /// windows by itself. So this replaces the methods of `NSWindow` that do it, in debug builds only. A low
+    /// window level hides nothing: the system draws even the lowest one in front of the desktop picture.
     enum QuietWindows {
         static let isOn =
             (InventedMode.isTesting || PictureMode.isOn || InventedMode.has("--quiet"))
@@ -14,32 +14,50 @@
 
         static func prepare() {
             guard isOn else { return }
-            for (old, new) in [
-                (#selector(NSWindow.makeKeyAndOrderFront(_:)), #selector(NSWindow.quietMakeKeyAndOrderFront(_:))),
-                (#selector(NSWindow.orderFront(_:)), #selector(NSWindow.quietOrderFront(_:))),
-                (#selector(NSWindow.orderFrontRegardless), #selector(NSWindow.quietOrderFrontRegardless)),
-                (#selector(NSWindow.orderBack(_:)), #selector(NSWindow.quietOrderBack(_:))),
-                (#selector(NSWindow.order(_:relativeTo:)), #selector(NSWindow.quietOrder(_:relativeTo:))),
-                (#selector(NSWindow.constrainFrameRect(_:to:)), #selector(NSWindow.quietConstrainFrameRect(_:to:))),
-                (#selector(NSWindow.saveFrame(usingName:)), #selector(NSWindow.quietSaveFrame(usingName:))),
-            ] {
-                guard let old = class_getInstanceMethod(NSWindow.self, old),
-                    let new = class_getInstanceMethod(NSWindow.self, new)
-                else { continue }
+            // The system activates an app at its start, also one without a Dock icon.
+            NSApp.setActivationPolicy(.prohibited)
+            exchange(
+                NSApplication.self,
+                [
+                    (#selector(NSApplication.activate as (NSApplication) -> () -> Void), #selector(NSApplication.quietActivateAlone)),
+                    (#selector(NSApplication.activate(ignoringOtherApps:)), #selector(NSApplication.quietActivate(ignoringOtherApps:))),
+                ])
+            exchange(
+                NSWindow.self,
+                [
+                    (#selector(NSWindow.makeKeyAndOrderFront(_:)), #selector(NSWindow.quietMakeKeyAndOrderFront(_:))),
+                    (#selector(NSWindow.orderFront(_:)), #selector(NSWindow.quietOrderFront(_:))),
+                    (#selector(NSWindow.orderFrontRegardless), #selector(NSWindow.quietOrderFrontRegardless)),
+                    (#selector(NSWindow.orderBack(_:)), #selector(NSWindow.quietOrderBack(_:))),
+                    (#selector(NSWindow.order(_:relativeTo:)), #selector(NSWindow.quietOrder(_:relativeTo:))),
+                    (#selector(NSWindow.constrainFrameRect(_:to:)), #selector(NSWindow.quietConstrainFrameRect(_:to:))),
+                    (#selector(NSWindow.setFrameOrigin(_:)), #selector(NSWindow.quietSetFrameOrigin(_:))),
+                    (#selector(NSWindow.setFrame(_:display:)), #selector(NSWindow.quietSetFrame(_:display:))),
+                    (#selector(NSWindow.saveFrame(usingName:)), #selector(NSWindow.quietSaveFrame(usingName:))),
+                ])
+        }
+
+        private static func exchange(_ type: AnyClass, _ methods: [(Selector, Selector)]) {
+            for (old, new) in methods {
+                guard let old = class_getInstanceMethod(type, old), let new = class_getInstanceMethod(type, new) else {
+                    assertionFailure("AppKit has no method \(old)")
+                    continue
+                }
                 method_exchangeImplementations(old, new)
             }
         }
 
-        static let level = NSWindow.Level(Int(CGWindowLevelForKey(.desktopWindow)) - 1)
-
-        /// Moves a window to the screen, still behind the desktop picture. The system takes no picture of a
-        /// window that is outside the screens.
+        /// Lets one corner of a window touch the screen, one point wide. The system takes no picture of a window
+        /// that is outside the screens.
         static func prepareForPicture(_ window: NSWindow) async {
-            guard isOn, let screen = NSScreen.main else { return }
-            for window in [window] + window.sheets { window.level = level }
-            window.setFrameOrigin(screen.frame.origin)
+            guard isOn, let screen = NSScreen.screens.first?.frame else { return }
+            cornerWindow = window
+            window.setFrameOrigin(NSPoint(x: screen.maxX - 1, y: screen.minY - window.frame.height + 1))
             try? await Task.sleep(for: .milliseconds(200))
         }
+
+        /// The window that `prepareForPicture` moved.
+        fileprivate static weak var cornerWindow: NSWindow?
 
         /// To the right of the last screen, where a window still has the scale of a screen.
         static var origin: NSPoint {
@@ -47,12 +65,26 @@
         }
     }
 
+    extension NSApplication {
+        @objc fileprivate func quietActivateAlone() {}
+        @objc fileprivate func quietActivate(ignoringOtherApps flag: Bool) {}
+    }
+
     /// Each method calls the original one, which has its name after the exchange.
     extension NSWindow {
+        /// A sheet follows its window.
+        private var staysAway: Bool { sheetParent == nil && QuietWindows.cornerWindow != self }
+
         private func moveAway() {
-            if level != QuietWindows.level { level = QuietWindows.level }
-            // A sheet follows its window.
-            if sheetParent == nil, frame.origin != QuietWindows.origin { setFrameOrigin(QuietWindows.origin) }
+            if staysAway, frame.origin != QuietWindows.origin { setFrameOrigin(QuietWindows.origin) }
+        }
+
+        @objc fileprivate func quietSetFrameOrigin(_ point: NSPoint) {
+            quietSetFrameOrigin(staysAway ? QuietWindows.origin : point)
+        }
+
+        @objc fileprivate func quietSetFrame(_ frame: NSRect, display: Bool) {
+            quietSetFrame(staysAway ? NSRect(origin: QuietWindows.origin, size: frame.size) : frame, display: display)
         }
 
         @objc fileprivate func quietMakeKeyAndOrderFront(_ sender: Any?) {

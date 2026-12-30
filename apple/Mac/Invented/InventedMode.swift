@@ -51,7 +51,7 @@
 
         /// Keeps the tests and the pictures from taking the focus and from showing their windows.
         static func prepareApp() {
-            if isTesting || PictureMode.isOn || QuietWindows.isOn { NSApp.setActivationPolicy(.accessory) }
+            if PictureMode.isOn { NSApp.setActivationPolicy(.accessory) }
             QuietWindows.prepare()
         }
 

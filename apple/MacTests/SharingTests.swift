@@ -147,12 +147,13 @@ struct SharingTests {
         #expect(text.contains("Passeio ao parque") && printed.contains("Passeio ao parque"))
         #expect(document.lacksImages == false)
 
-        // The day and the year of the date can hold these digits.
-        let date = try #require(document.message.date).formatted(date: .abbreviated, time: .shortened)
+        // The day and the year of the date can hold these digits. A PDF loses the special space that some
+        // languages put into the time, so compare without spaces.
+        let date = words(try #require(document.message.date).formatted(date: .abbreviated, time: .shortened))
         let names = [pdf, pictures, attachments].flatMap { [$0.title] + $0.files.map(\.lastPathComponent) }
         for secret in secrets {
-            #expect(!text.replacing(date, with: "").contains(secret))
-            #expect(!printed.replacing(date, with: "").contains(secret))
+            #expect(!words(text).replacing(date, with: "").contains(words(secret)))
+            #expect(!words(printed).replacing(date, with: "").contains(words(secret)))
             #expect(!names.contains { $0.contains(secret) })
         }
         app.remove()
