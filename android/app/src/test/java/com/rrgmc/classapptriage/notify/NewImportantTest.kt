@@ -1,9 +1,9 @@
 package com.rrgmc.classapptriage.notify
 
-import com.rrgmc.classapptriage.api.Entity
-import com.rrgmc.classapptriage.api.Label
-import com.rrgmc.classapptriage.api.Message
-import com.rrgmc.classapptriage.triage.Config
+import com.rrgmc.classapp.Entity
+import com.rrgmc.classapp.Label
+import com.rrgmc.classapp.Message
+import com.rrgmc.classapp.triage.Config
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

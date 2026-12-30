@@ -32,9 +32,9 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.rrgmc.classapp.Poll
+import com.rrgmc.classapp.PollOption
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.Poll
-import com.rrgmc.classapptriage.api.PollOption
 
 /** The message's polls, with the outcome of the last answer below them. */
 @Composable

@@ -16,8 +16,8 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.rrgmc.classapp.Message
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.Message
 import com.rrgmc.classapptriage.ui.MainActivity
 import java.util.concurrent.TimeUnit
 

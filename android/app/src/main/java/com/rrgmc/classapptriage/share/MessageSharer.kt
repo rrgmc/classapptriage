@@ -18,15 +18,15 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
+import com.rrgmc.classapp.ClassAppClient
+import com.rrgmc.classapp.ClassAppException
+import com.rrgmc.classapp.Media
+import com.rrgmc.classapp.MessageDetail
+import com.rrgmc.classapp.Moment
+import com.rrgmc.classapp.MomentMedia
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.ClassAppClient
-import com.rrgmc.classapptriage.api.ClassAppException
-import com.rrgmc.classapptriage.api.Media
-import com.rrgmc.classapptriage.api.MessageDetail
-import com.rrgmc.classapptriage.api.Moment
-import com.rrgmc.classapptriage.api.MomentMedia
-import com.rrgmc.classapptriage.ui.messages.OBJECT_CHAR
 import com.rrgmc.classapptriage.ui.messages.InlineImage
+import com.rrgmc.classapptriage.ui.messages.OBJECT_CHAR
 import com.rrgmc.classapptriage.ui.messages.UnsupportedContent
 import com.rrgmc.classapptriage.ui.messages.inlineImages
 import com.rrgmc.classapptriage.ui.messages.looksLikeHtml
@@ -68,10 +68,10 @@ class MessageSharer(private val app: Application) {
             val images = if (format == ShareFormat.TEXT) emptyList() else m.medias.filter { it.isShownImage }
             val body = body(m.rendered?.takeIf { it.isNotBlank() } ?: m.content.orEmpty())
             val content = content(m, title, body, unsupported, images, bodyImages = format != ShareFormat.TEXT)
-            suspend fun pictures() = (body.images.map { it.uri } + images.map { it.shareUri }).map { bitmap(it) }
+            suspend fun pictures() = (body.images.map { it.uri } + images.map { it.displayUri }).map { bitmap(it) }
             when (format) {
                 ShareFormat.TEXT -> Shareable(title, text = content.plainText())
-                ShareFormat.ATTACHMENTS -> Shareable(title, files = download(m.medias.map { RemoteFile(it.shareUri, it.filename) }, newDir()))
+                ShareFormat.ATTACHMENTS -> Shareable(title, files = download(m.medias.map { RemoteFile(it.displayUri, it.filename) }, newDir()))
                 ShareFormat.PDF -> {
                     val pages = MessagePages(content, pictures(), PageSpec.PDF)
                     val file = File(newDir(), shareFileName(baseName, "ClassApp", "pdf", mutableSetOf()))
@@ -92,7 +92,7 @@ class MessageSharer(private val app: Application) {
     /** The photos and videos [medias] of moment [m], without its caption. */
     suspend fun prepare(m: Moment, medias: List<MomentMedia>): Shareable = withContext(Dispatchers.IO) {
         deleteOld()
-        val files = medias.map { RemoteFile(it.fileUri, it.origName, it.mimetype) }
+        val files = medias.map { RemoteFile(it.displayUri, it.origName, it.mimetype) }
         Shareable(m.entity?.fullname.orEmpty(), files = download(files, newDir()))
     }
 
@@ -204,8 +204,4 @@ class MessageSharer(private val app: Application) {
 private fun mimeType(extension: String): String? =
     MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension.lowercase())
 
-private val Media.isShownImage get() = type == "IMAGE" && !shareUri.isNullOrBlank()
-
-/** The same rendition the message screen shows: plain `uri` of an image is low-res (docs/API.md §10.4). */
-private val Media.shareUri: String?
-    get() = if (type == "IMAGE") original?.takeIf { it.isNotBlank() } ?: uri else uri
+private val Media.isShownImage get() = type == "IMAGE" && !displayUri.isNullOrBlank()

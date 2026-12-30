@@ -1,6 +1,6 @@
 package com.rrgmc.classapptriage.ui.messages
 
-import com.rrgmc.classapptriage.api.Message
+import com.rrgmc.classapp.Message
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

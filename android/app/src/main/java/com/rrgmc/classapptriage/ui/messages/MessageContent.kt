@@ -10,7 +10,7 @@ import androidx.core.text.HtmlCompat
 /** Object replacement character: what an `<img>` or other embedded object turns into in text (shown as "OBJ"). */
 const val OBJECT_CHAR = '\uFFFC'
 
-/** A picture inside a message's HTML (docs/API.md §5.4.1); [link] is set when the picture is a link. */
+/** A picture inside a message's HTML (classapp-lib docs/API.md §5.4.1); [link] is set when the picture is a link. */
 data class InlineImage(val uri: String, val link: String? = null)
 
 /** A part of a message's body, in reading order. */

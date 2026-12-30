@@ -8,7 +8,7 @@ Apps for the ClassApp (classapp.com.br) school-communication platform that split
 
 - `android/`: native Android app (Kotlin, Compose, minSdk 26). See `android/README.md`.
 - `ios/`: planned, not started yet.
-- `docs/API.md`: the protocol spec shared by all apps. `docs/TRIAGE.md`: rule semantics and the portable rules JSON.
+- The API client, the rule engine and their specs (`docs/API.md`, `docs/TRIAGE.md`) live in [`rrgmc/classapp-lib`](https://github.com/rrgmc/classapp-lib). The Android app uses its libraries `classapp` and `classapp-triage` from JitPack.
 
 ## Commands
 
@@ -19,10 +19,10 @@ cd android && ./gradlew testDebugUnitTest lintDebug assembleDebug
 
 ## Conventions
 
-- This repository is **public**. Never commit credentials, tokens, release keystores or their passwords. Never commit personal data either: real names, account/entity/message ids, school names, e-mails, phones. Use placeholders in docs and tests. The web `client_id` in `ClassAppClient.kt` / `docs/API.md` is ClassApp's public web-client id and is intentionally committed. So is `android/debug.keystore` (a shared debug-only key).
-- Apps implement `docs/API.md` and `docs/TRIAGE.md`. When behavior changes, update the spec and every app so they stay in sync, and so rules files stay interchangeable across platforms.
-- Any API behavior discovered while working (value formats, undocumented fields, error quirks) goes into `docs/API.md` §10, marked live-verified or schema-only.
-- Android: `api/Queries.kt` holds the GraphQL documents; `triage/Triage.kt` is the reference triage implementation. User-visible strings live in `res/values/strings.xml` and `res/values-pt-rBR/strings.xml`; keep both updated.
+- This repository is **public**. Never commit credentials, tokens, release keystores or their passwords. Never commit personal data either: real names, account/entity/message ids, school names, e-mails, phones. Use placeholders in docs and tests. `android/debug.keystore` is intentionally committed (a shared debug-only key).
+- Protocol and rule changes go into `classapp-lib` first, code and specs, then here by raising `classapp` in `android/gradle/libs.versions.toml`. Never copy the client or the rule engine back, so rules files stay interchangeable across platforms.
+- Any API behavior discovered while working (value formats, undocumented fields, error quirks) goes into `docs/API.md` §10 of `classapp-lib`, marked live-verified or schema-only.
+- Android: get the client from `AppContainer.client()`, which keeps one per session. Wrap calls that change something on the server in `runToEnd` (`data/Clients.kt`), since the client cancels the request of a canceled coroutine. User-visible strings live in `res/values/strings.xml` and `res/values-pt-rBR/strings.xml`; keep both updated.
 
 ## CI
 

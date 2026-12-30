@@ -5,14 +5,16 @@ that lists a ClassApp inbox, splits it into **Important** and **Routine**
 messages with editable rules, and deletes or marks routine messages as read so
 only the important ones remain.
 
-It implements the specs in [`docs/`](../docs):
+The API client and the rule engine come from the Kotlin libraries of
+[`rrgmc/classapp-lib`](https://github.com/rrgmc/classapp-lib), which Gradle downloads
+from [JitPack](https://jitpack.io):
 
-| Android | Spec | Notes |
-| --- | --- | --- |
-| `api/Queries.kt`, `api/ClassAppClient.kt` | [`docs/API.md`](../docs/API.md) | GraphQL documents, endpoint, query params and error handling (the `errors` envelope is decoded before the HTTP status). |
-| `triage/Triage.kt` | [`docs/TRIAGE.md`](../docs/TRIAGE.md) | Rule semantics and JSON format. |
+| Library | Spec |
+| --- | --- |
+| `classapp` | [`docs/API.md`](https://github.com/rrgmc/classapp-lib/blob/master/docs/API.md): the ClassApp API. |
+| `classapp-triage` | [`docs/TRIAGE.md`](https://github.com/rrgmc/classapp-lib/blob/master/docs/TRIAGE.md): rule semantics and JSON format. |
 
-Keep the code and the specs in sync.
+Their version is `classapp` in `gradle/libs.versions.toml`.
 
 ## Features
 
@@ -61,7 +63,7 @@ Keep the code and the specs in sync.
 - **Rules editor**: add, edit, reorder and delete Important and Routine rules;
   label choices come from the organization's labels. Rules can be exported,
   imported, shared or copied as JSON in the portable format of
-  [`docs/TRIAGE.md`](../docs/TRIAGE.md). *Reset to defaults* restores the built-in rules.
+  [`docs/TRIAGE.md`](https://github.com/rrgmc/classapp-lib/blob/master/docs/TRIAGE.md). *Reset to defaults* restores the built-in rules.
 - **Notifications** for new Important messages, checked about once an hour.
   They are on by default and can be turned off (or back on) with *Notify new
   important messages* in the messages screen's menu, or per channel in the
@@ -82,7 +84,7 @@ Keep the code and the specs in sync.
   The API `locale` follows the app language, so server messages match.
   Strings live in `res/values/strings.xml` and `res/values-pt-rBR/strings.xml`.
 
-Classification follows [`docs/TRIAGE.md`](../docs/TRIAGE.md): a message is Routine only if a routine
+Classification follows [`docs/TRIAGE.md`](https://github.com/rrgmc/classapp-lib/blob/master/docs/TRIAGE.md): a message is Routine only if a routine
 rule matches and no important rule does; anything unmatched stays Important.
 Deleting sets the ClassApp `DELETED` status for your user (as the web app does).
 
@@ -93,7 +95,7 @@ with `ANDROID_HOME` or a `local.properties` containing `sdk.dir=...`.
 
 ```sh
 cd android
-./gradlew testDebugUnitTest   # unit tests (triage rules, client protocol)
+./gradlew testDebugUnitTest   # unit tests
 ./gradlew lintDebug
 ./gradlew assembleDebug       # -> app/build/outputs/apk/debug/ClassAppTriage-<version>-debug.apk
 ./gradlew installDebug        # install on a connected device/emulator
@@ -134,9 +136,7 @@ Or open `android/` in Android Studio.
 
 ```
 app/src/main/java/com/rrgmc/classapptriage/
-  api/        GraphQL client, queries, models
-  triage/     rule engine (docs/TRIAGE.md)
-  data/       TokenStore (encrypted session), RulesStore (rules.json), SettingsStore
+  data/       TokenStore (encrypted session), RulesStore (rules.json), SettingsStore, API client of the session
   notify/     hourly Important-message check (WorkManager) and notifications
   share/      messages as text, images, PDF or attachments, and moments as files, for other apps
   ui/         Compose screens: login, entity picker, messages, rules

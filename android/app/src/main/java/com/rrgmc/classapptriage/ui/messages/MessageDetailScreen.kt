@@ -71,15 +71,15 @@ import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil3.compose.AsyncImage
+import com.rrgmc.classapp.ClassAppClient
+import com.rrgmc.classapp.ClassAppException
+import com.rrgmc.classapp.Media
+import com.rrgmc.classapp.MessageDetail
+import com.rrgmc.classapp.MessageStatus
+import com.rrgmc.classapp.Report
+import com.rrgmc.classapp.UnauthorizedException
 import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.ClassAppClient
-import com.rrgmc.classapptriage.api.ClassAppException
-import com.rrgmc.classapptriage.api.Media
-import com.rrgmc.classapptriage.api.MessageDetail
-import com.rrgmc.classapptriage.api.MessageStatus
-import com.rrgmc.classapptriage.api.Report
-import com.rrgmc.classapptriage.api.UnauthorizedException
 import com.rrgmc.classapptriage.share.ShareFormat
 import com.rrgmc.classapptriage.share.Shareable
 import com.rrgmc.classapptriage.ui.appViewModel
@@ -533,12 +533,10 @@ private fun BodyImage(image: InlineImage) {
 @Composable
 private fun MediaItem(media: Media) {
     val opener = rememberOpener()
-    // Plain `uri` of an image is a low-res rendition; show and open the one the web app uses.
-    val imageUri = media.original?.takeIf { it.isNotBlank() } ?: media.uri
-    val open = { opener(if (media.type == "IMAGE") imageUri else media.uri) }
+    val open = { opener(media.displayUri) }
     if (media.type == "IMAGE" && !media.uri.isNullOrBlank()) {
         AsyncImage(
-            model = imageUri,
+            model = media.displayUri,
             contentDescription = media.filename,
             contentScale = ContentScale.FillWidth,
             modifier = Modifier

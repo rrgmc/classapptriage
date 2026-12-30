@@ -1,9 +1,9 @@
 package com.rrgmc.classapptriage.ui.messages
 
-import com.rrgmc.classapptriage.api.ClassAppClient
-import com.rrgmc.classapptriage.api.Poll
-import com.rrgmc.classapptriage.api.PollOption
-import com.rrgmc.classapptriage.api.UnauthorizedException
+import com.rrgmc.classapp.ClassAppClient
+import com.rrgmc.classapp.Poll
+import com.rrgmc.classapp.PollOption
+import com.rrgmc.classapp.UnauthorizedException
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer

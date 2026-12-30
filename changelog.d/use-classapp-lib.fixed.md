@@ -1,0 +1,1 @@
+- Android: when the app scans more than 500 messages, unread messages beyond the 500 newest unread ones are no longer shown as read.

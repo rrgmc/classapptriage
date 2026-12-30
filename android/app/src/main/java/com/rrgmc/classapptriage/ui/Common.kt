@@ -11,10 +11,10 @@ import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.rrgmc.classapp.ClassAppException
 import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.ClassAppTriageApp
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.ClassAppException
 import java.io.IOException
 
 /** The app-wide [AppContainer]. */
@@ -32,12 +32,15 @@ inline fun <reified VM : ViewModel> appViewModel(
     return viewModel(owner, key = key, factory = viewModelFactory { initializer { create(container) } })
 }
 
+/** Whether the server could not be reached, such as when the device is offline. */
+val Throwable.isNetworkError: Boolean get() = this is ClassAppException && cause is IOException
+
 /**
  * A user-facing description of an error. Server (GraphQL) messages are already
  * localized through the API locale; local failures use string resources.
  */
 fun Throwable.userMessage(res: Resources): String = when {
-    this is ClassAppException && cause is IOException -> res.getString(R.string.error_network)
+    isNetworkError -> res.getString(R.string.error_network)
     this is ClassAppException -> message ?: res.getString(R.string.error_generic)
     this is IllegalArgumentException -> message ?: res.getString(R.string.error_invalid_input)
     else -> message ?: toString()

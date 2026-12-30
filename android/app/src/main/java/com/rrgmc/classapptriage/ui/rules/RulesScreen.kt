@@ -47,8 +47,8 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.rrgmc.classapp.triage.Rule
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.triage.Rule
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.userMessage
 import kotlinx.coroutines.launch

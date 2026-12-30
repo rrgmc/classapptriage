@@ -1,8 +1,8 @@
 package com.rrgmc.classapptriage.notify
 
-import com.rrgmc.classapptriage.api.Message
-import com.rrgmc.classapptriage.triage.Category
-import com.rrgmc.classapptriage.triage.Config
+import com.rrgmc.classapp.Message
+import com.rrgmc.classapp.triage.Category
+import com.rrgmc.classapp.triage.Config
 
 /**
  * The messages in [unread] worth a notification: classified Important by

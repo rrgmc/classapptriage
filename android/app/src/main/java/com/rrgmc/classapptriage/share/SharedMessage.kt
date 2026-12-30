@@ -1,6 +1,6 @@
 package com.rrgmc.classapptriage.share
 
-import com.rrgmc.classapptriage.api.Report
+import com.rrgmc.classapp.Report
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter

@@ -71,10 +71,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import coil3.compose.AsyncImage
+import com.rrgmc.classapp.ClassAppClient
+import com.rrgmc.classapp.Moment
+import com.rrgmc.classapp.MomentMedia
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.ClassAppClient
-import com.rrgmc.classapptriage.api.Moment
-import com.rrgmc.classapptriage.api.MomentMedia
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.formatElapsed
 import com.rrgmc.classapptriage.ui.messages.Avatar
@@ -241,7 +241,7 @@ private fun ShareButton(
     enabled: Boolean,
     onShare: (List<MomentMedia>) -> Unit,
 ) {
-    if (medias.none { !it.fileUri.isNullOrBlank() }) return
+    if (medias.none { !it.displayUri.isNullOrBlank() }) return
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { if (medias.size == 1) onShare(medias) else open = true }, enabled = enabled) {
@@ -250,7 +250,7 @@ private fun ShareButton(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             val shown = medias.getOrNull(pager.currentPage)
-            if (shown != null && !shown.fileUri.isNullOrBlank()) {
+            if (shown != null && !shown.displayUri.isNullOrBlank()) {
                 DropdownMenuItem(
                     text = { Text(stringResource(if (shown.isVideo) R.string.moments_share_video else R.string.moments_share_photo)) },
                     onClick = {
@@ -297,11 +297,11 @@ private fun MomentMedias(medias: List<MomentMedia>, pager: PagerState) {
 @Composable
 private fun MediaPage(media: MomentMedia, modifier: Modifier) {
     val context = LocalContext.current
-    val image = if (media.isVideo) media.thumbnail else media.fileUri
+    val image = if (media.isVideo) media.thumbnail else media.displayUri
     Box(
         modifier
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable { openUri(context, media.fileUri, media.mimetype) },
+            .clickable { openUri(context, media.displayUri, media.mimetype) },
         contentAlignment = Alignment.Center,
     ) {
         if (!image.isNullOrBlank()) {

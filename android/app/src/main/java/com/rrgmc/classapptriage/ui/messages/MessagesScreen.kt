@@ -78,11 +78,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.rrgmc.classapp.Message
+import com.rrgmc.classapp.MessageStatus
+import com.rrgmc.classapp.triage.Category
 import com.rrgmc.classapptriage.R
-import com.rrgmc.classapptriage.api.Message
-import com.rrgmc.classapptriage.api.MessageStatus
 import com.rrgmc.classapptriage.notify.ImportantNotifier
-import com.rrgmc.classapptriage.triage.Category
 import com.rrgmc.classapptriage.ui.appContainer
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.formatElapsed
