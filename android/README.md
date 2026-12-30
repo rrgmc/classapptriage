@@ -101,23 +101,32 @@ cd android
 
 ### Release builds
 
-`./gradlew assembleRelease` produces
-`app/build/outputs/apk/release/ClassAppTriage-<version>-release.apk`, signed
-with the key described by `android/keystore.properties` (git-ignored):
+Pushing a `v*` tag builds the APK signed with the release key and attaches it
+to the GitHub release as `classapptriage-v<version>.apk`. The workflow reads
+four repository secrets, and fails when they are missing:
 
-```properties
-storeFile=classapptriage-release.jks
-storePassword=...
-keyAlias=classapptriage
-keyPassword=...
-```
+| Secret | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | The keystore file, base64-encoded. |
+| `ANDROID_KEYSTORE_PASSWORD` | The keystore password. |
+| `ANDROID_KEY_ALIAS` | The key's alias in the keystore. |
+| `ANDROID_KEY_PASSWORD` | The key's password. |
+
+To build one locally, set `SIGNING_STORE_FILE` (absolute path),
+`SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD`, then
+run `./gradlew assembleRelease -PappVersion=<version>`. The result is
+`app/build/outputs/apk/release/ClassAppTriage-<version>-release.apk`. Without
+these variables it is signed with the debug key.
 
 Keep the keystore and its passwords safe: Android only installs an update
-over an existing install when it is signed with the same key. Without
-`keystore.properties` the release APK is built unsigned. Debug builds use
-the application id suffix `.debug` and the committed `debug.keystore`, so
-"ClassApp Triage (debug)" installs alongside the release app and debug APKs
-built anywhere update each other.
+over an existing install when it is signed with the same key.
+
+Debug builds use the application id suffix `.debug` and the committed
+`debug.keystore`, so "ClassApp Triage (debug)" installs alongside the release
+app and debug APKs built anywhere update each other. Releases up to 0.7.0
+published the debug APK, which the release app does not update: export the
+rules, install the release app, sign in and import the rules, then uninstall
+the debug app.
 
 Or open `android/` in Android Studio.
 

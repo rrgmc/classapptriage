@@ -1,0 +1,1 @@
+- Android: releases now carry the release app, signed with a private key, instead of the debug app. It installs as a separate app: export your rules from the debug app, install the new one, sign in and import the rules, then uninstall the debug app.
