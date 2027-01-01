@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "exit" : {
+      "comment" : "Ends the demo and goes back to the sign-in",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exit Demo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sair da demonstração"
+          }
+        }
+      }
+    },
+    "note" : {
+      "comment" : "Below the messages, while the demo runs",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demo: invented data, not connected to ClassApp"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demonstração: dados inventados, sem conexão com o ClassApp"
+          }
+        }
+      }
+    },
+    "start" : {
+      "comment" : "A small link on the sign-in screen. It opens the app with invented messages",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try the demo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver a demonstração"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

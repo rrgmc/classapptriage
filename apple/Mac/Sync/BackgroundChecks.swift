@@ -9,21 +9,29 @@ import TriageKit
 final class BackgroundChecks {
     private let services: TriageServices
     private var scheduler: NSBackgroundActivityScheduler?
+    private var tasks: [Task<Void, Never>] = []
 
     init(services: TriageServices) { self.services = services }
 
     func start() {
         let settings = services.settings
-        Task { [weak self] in
+        tasks.append(Task { [weak self] in
             for await interval in Observations({ settings.checkInterval }) { self?.schedule(interval) }
-        }
-        Task { [weak self] in
+        })
+        tasks.append(Task { [weak self] in
             for await _ in NSWorkspace.shared.notificationCenter.notifications(named: NSWorkspace.didWakeNotification)
                 .map({ _ in })
             {
                 self?.services.sync.sync()
             }
-        }
+        })
+    }
+
+    func stop() {
+        for task in tasks { task.cancel() }
+        tasks = []
+        scheduler?.invalidate()
+        scheduler = nil
     }
 
     private func schedule(_ interval: CheckInterval) {

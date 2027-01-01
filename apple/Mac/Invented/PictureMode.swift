@@ -13,6 +13,10 @@
         static let isOn = InventedMode.isOn && InventedMode.has("--picture")
 
         static func run(_ app: AppModel) async {
+            if InventedMode.has("--demo") {
+                // The demo starts the same way as from the sign-in, and then this runs for it.
+                if app.exitDemo == nil { return AppHost.shared.startDemo() }
+            }
             if InventedMode.has("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
             guard var window = await window(where: { $0.identifier?.rawValue.contains(AppModel.mainWindowID) == true })
             else { return finish("The main window did not open") }

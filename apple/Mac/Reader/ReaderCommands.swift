@@ -17,18 +17,19 @@ struct ReaderMenuItems: View {
             .disabled(file == nil)
         Divider()
         Button(.Reader.openInWeb) { if let url = window?.reader.key?.webURL { openURL(url) } }
-            .disabled(window?.reader.key == nil)
+            .disabled(window?.reader.key == nil || window?.isDemo == true)
     }
 }
 
 /// The items for messages that were clicked with the right button.
 struct ReaderContextMenuItems: View {
+    let window: MainWindowModel
     let keys: Set<MessageKey>
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         Button(.Reader.openInWeb) { if let key = keys.first { openURL(key.webURL) } }
-            .disabled(keys.count != 1)
+            .disabled(keys.count != 1 || window.isDemo)
     }
 }
 
@@ -63,6 +64,6 @@ private struct OpenInWebButton: View {
             Label(.Reader.openInWeb, systemImage: "safari")
         }
         .help(Text(.Reader.openInWeb))
-        .disabled(window.reader.key == nil)
+        .disabled(window.reader.key == nil || window.isDemo)
     }
 }

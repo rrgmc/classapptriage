@@ -29,6 +29,7 @@ final class NotificationsModel {
     @ObservationIgnored private var app: AppModel?
     /// The steps run one after the other.
     @ObservationIgnored private var work: Task<Void, Never>?
+    @ObservationIgnored private var observers: [Task<Void, Never>] = []
     @ObservationIgnored private var isAsking = false
     /// The message of a clicked notification, until it is loaded.
     @ObservationIgnored private var messageToOpen: MessageKey?
@@ -58,7 +59,7 @@ final class NotificationsModel {
         services.sync.afterSync { [weak self] report in
             self?.enqueue { await $0.checkNewMessages(wasComplete: report.problem == nil) }
         }
-        Task { [weak self] in
+        observers.append(Task { [weak self] in
             let states = Observations {
                 State(
                     account: services.account.state, isLoaded: services.library.isLoaded,
@@ -66,15 +67,25 @@ final class NotificationsModel {
                     showsBadge: services.settings.showsBadge)
             }
             for await _ in states { self?.enqueue { await $0.update() } }
-        }
-        Task { [weak self] in
+        })
+        observers.append(Task { [weak self] in
             // The person may have changed the permission in the System Settings.
             for await _ in NotificationCenter.default.notifications(named: NSApplication.didBecomeActiveNotification)
                 .map({ _ in })
             {
                 await self?.readPermission()
             }
-        }
+        })
+    }
+
+    /// Ends the observation, and takes back what the system shows.
+    func stop() {
+        for observer in observers { observer.cancel() }
+        observers = []
+        work?.cancel()
+        app = nil
+        center.removeAll()
+        center.setBadge(0)
     }
 
     private func enqueue(_ step: @escaping (NotificationsModel) async -> Void) {

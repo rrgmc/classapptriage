@@ -4,6 +4,7 @@ import TriageKit
 
 struct MainWindow: View {
     @Bindable var window: MainWindowModel
+    @Environment(AppModel.self) private var app
     private var account: AccountSession { window.services.account }
 
     var body: some View {
@@ -12,7 +13,10 @@ struct MainWindow: View {
             case .starting:
                 Color.clear
             case let state where state.showsMessages:
-                MailView(window: window, preview: window.preview)
+                VStack(spacing: 0) {
+                    MailView(window: window, preview: window.preview)
+                    if let exitDemo = app.exitDemo { DemoBar(exit: exitDemo) }
+                }
             default:
                 SignInView()
                     .navigationTitle(Text(.App.appName))

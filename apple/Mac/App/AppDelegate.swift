@@ -8,7 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        AppModel.shared.start()
+        AppHost.shared.start()
     }
 
     /// The app keeps checking for messages. A click on the Dock icon opens the window again.

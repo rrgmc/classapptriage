@@ -19,9 +19,15 @@ final class AppModel {
     let rules: RulesModel
     let openAtLogin = OpenAtLoginModel()
 
-    init(environment: TriageEnvironment? = nil) {
+    /// Opens the demo. Nil inside it.
+    @ObservationIgnored var startDemo: (() -> Void)?
+    /// Goes back from the demo to the sign-in. Nil outside it.
+    @ObservationIgnored var exitDemo: (() -> Void)?
+    @ObservationIgnored private var updateChecks: Task<Void, Never>?
+
+    init(environment: TriageEnvironment? = nil, isDemo: Bool = false) {
         services = TriageServices(environment ?? Self.defaultEnvironment())
-        window = MainWindowModel(services: services)
+        window = MainWindowModel(services: services, isDemo: isDemo)
         backgroundChecks = BackgroundChecks(services: services)
         notifications = NotificationsModel()
         rules = RulesModel(services: services)
@@ -30,13 +36,30 @@ final class AppModel {
     func start() {
         notifications.start(self)
         backgroundChecks.start()
-        Task { await services.updates.run() }
+        runUpdateChecks()
         Task {
             await services.start()
             #if DEBUG
                 await InventedMode.appDidStart(self)
             #endif
         }
+    }
+
+    private func runUpdateChecks() { updateChecks = Task { await services.updates.run() } }
+
+    /// Keeps the app quiet while the demo runs. It is signed out then, so it only looks for its updates.
+    func pause() { updateChecks?.cancel() }
+
+    func resume() {
+        notifications.center.activate()
+        runUpdateChecks()
+    }
+
+    /// Ends what runs by itself. The model cannot start again.
+    func stop() {
+        updateChecks?.cancel()
+        backgroundChecks.stop()
+        notifications.stop()
     }
 
     private static func defaultEnvironment() -> TriageEnvironment {

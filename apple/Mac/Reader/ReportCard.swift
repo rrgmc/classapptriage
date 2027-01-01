@@ -69,6 +69,8 @@ enum MissingPart: Hashable {
 struct MissingPartNotice: View {
     let part: MissingPart
     let key: MessageKey
+    /// Whether the message has a page on the web.
+    let opensWeb: Bool
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -89,6 +91,7 @@ struct MissingPartNotice: View {
                 Button(.Reader.open) { openURL(key.webURL) }
                     .help(Text(.Reader.openInWeb))
                     .accessibilityLabel(Text(.Reader.openInWeb))
+                    .disabled(!opensWeb)
             }
             .padding(8)
         }
