@@ -1,0 +1,208 @@
+# Plan: Triage for ClassApp, for the iPhone
+
+A native iPhone app in Swift with the features of the Mac app, arranged the way other iPhone apps are. Nothing
+is built yet. The [Mac app](mac-app.md) is the reference for the behavior, and Apple's
+[Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios)
+decide how each feature works on an iPhone. Apple's pages were read on January 1, 2027. Read them again before
+a submission.
+
+## To decide first
+
+These are the owner's decisions. The first one matters most.
+
+1. **How people get the app.** Milestones I1 to I6 are the same for every way.
+
+   | Way | What it means |
+   |---|---|
+   | Only the owner's devices | Install from Xcode. No review. A free account's copy works for [7 days](https://developer.apple.com/support/compare-memberships/) |
+   | TestFlight | A build works for [90 days](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/). Up to 100 internal testers, who need a role in the developer's team, or up to 10,000 external ones after a [review](https://developer.apple.com/testflight/) |
+   | App Store | Everybody can install it. Apple reviews every version, and can refuse the app for the reasons under [Risks](#risks-in-the-review) |
+
+   **Proposal:** use it on your own iPhone first, and decide about the App Store after that.
+2. **The name.** Apple's rule on names is stricter than the risk so far: see [Risks](#risks-in-the-review).
+   `CLAUDE.md` has two reserve names without "ClassApp".
+3. **The label under the icon.** A Home Screen has little room, and Android already shortens the name there.
+   **Proposal:** *Triage* and *Triagem* under the icon, and the full name everywhere else.
+4. **iPad.** **Proposal:** iPhone only at first. An iPad can run an iPhone app, and the App Store then asks for no
+   iPad pictures.
+
+## Technical choices
+
+- **SwiftUI, iOS 26 or later.** `TriageKit` already names iOS 26. UIKit only where SwiftUI lacks something.
+- **One project.** `ClassAppTriage.xcodeproj` gets the targets for the iPhone app and its tests, in `apple/iOS` and
+  `apple/iOSTests`, with one folder per feature as in `apple/Mac`.
+- **The bundle ID** is that of the Mac app, `com.rrgmc.classapptriage`, with `.debug` for debug builds. Apple wants
+  [the same one](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-platforms/) if both apps
+  are ever to share one App Store page, and it cannot change after the first upload.
+- **Not on Macs.** The App Store offers iPhone apps on Macs with Apple silicon
+  [unless the developer turns that off](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/manage-availability-of-iphone-and-ipad-apps-on-macs-with-apple-silicon).
+  Turn it off: the Mac app from GitHub has the same bundle ID.
+- **No update check.** `TriageEnvironment.updates` stays nil. TestFlight and the App Store update the app.
+- **No server of our own, so no push messages.** A server that looks for messages would need everybody's access
+  token. The app promises that the author receives nothing.
+- **No widgets, Watch app or Share extension** in the first version.
+
+## What can be shared
+
+### `TriageKit`: all of it
+
+The package holds everything without screens: session, Keychain, storage, sync, queue of changes, rules, search,
+polls, moments, files and shared messages. It uses no AppKit and has one `#if os(macOS)`, for the Mac's login
+Keychain. `InventedClassApp`, the demo's server, is in the same package. `classapp-lib` and `personal-ai-shared` also
+name iOS. **Nobody has compiled `TriageKit` for iOS yet.** I1 does.
+
+These parts need a change or a check:
+
+| Part | What the iPhone needs |
+|---|---|
+| `SyncEngine` | A short sync for the background, which loads the lists but not the contents of messages |
+| `AppSettings` | *Check in the background*, on or off. iOS does not let the app choose an interval |
+| `KeychainTokenStore` | Nothing. The entry is readable [after the first unlock and stays on this device](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly), which background work needs |
+| `MailStore`, `FileCache` | Nothing. iOS [encrypts new files until the first unlock](https://developer.apple.com/documentation/uikit/encrypting-your-app-s-files) by default. The stricter levels would stop a background check while the phone is locked |
+| The start of the app | Check whether the Keychain entry outlives the app when it is deleted. If so, a first start without a database deletes it |
+
+### `apple/Mac`: part of it, through a new folder
+
+Code that both apps need moves to `apple/Shared`, a folder that belongs to both targets. Its types then need no
+`public`, and its string catalogs keep working. Move a file only when an iPhone screen needs it, in a commit that
+changes nothing in the Mac app.
+
+| Mac code | For the iPhone |
+|---|---|
+| `ActionsModel`, `SearchModel`, `MomentsModel`, `RulesModel`, `DemoSession`, `AppHost`, `DemoLogin` | Shared, after they are separated from `MainWindowModel`, `AppModel` and the preview |
+| `NotificationsModel`, `SystemNotificationCenter` | Shared, apart from the few lines that open windows |
+| `FilePicture`, `PictureDecoder`, the poll and report views, the rule editor | Shared, where they look right on a phone |
+| `MessagePages` | Shared. Fonts, colors and drawing get a small layer for each system |
+| `BodyText` | A version for iOS with `UITextView`. The styles are shared |
+| `BackgroundChecks` | New for iOS |
+| Window, menus, toolbar, Quick Look, sharing, printing, *Open at Login*, `QuietWindows` | New for iOS, or not needed |
+
+## The screens
+
+A [tab bar](https://developer.apple.com/design/human-interface-guidelines/tab-bars) leads to the parts of the app. It
+stays visible, and never holds an action.
+
+| Tab | Content |
+|---|---|
+| Important | The list, with the unread count as a badge |
+| Routine | The list. *Mark All Read* and *Delete All* are in the menu of the toolbar |
+| Moments | The feed of photos and videos |
+| Search | The stored messages of the inbox |
+
+| Screen | What it does |
+|---|---|
+| Sign-in | Email or phone, password, one-time code. Passwords fill in from the password manager. The note that the app is unofficial, and the small link *Try the demo* |
+| List | Sender, summary, label, age, icons, and the rule that matched. Pull to sync. Swipe to mark as read or delete. *Select* for several messages. Touch and hold for the same commands. A line at the top says when something is wrong with the sync |
+| Inbox | The title of the lists is a menu with the inboxes, when the account has several |
+| Message | Opens from the list. Body with links and pictures, attachments, reports and polls. Toolbar: mark as unread, delete, share, and a menu with *New Rule*, *Print* and *Open in ClassApp Web* |
+| Files | Quick Look for attachments and pictures, full screen for photos and videos |
+| Settings | A sheet from the toolbar: rules, notifications, messages to load, account and logout, About with the privacy policy and the licenses |
+| Rules | List and editor, reorder, import, export and reset |
+| Session expired | A sheet that asks for the password again and keeps the data |
+| Demo | A bar above the tab bar says that the messages are invented, and has *Exit Demo* |
+
+- **Undo:** after a deletion, a bar offers *Undo* for the 30 seconds in which nothing was sent yet. iPhones have no
+  Edit menu.
+- **Every size:** layouts follow the size of the window and never the model, and turn with the phone. On a wide
+  window, such as the inner display of an iPhone Duo, the list and the message are side by side.
+- **Accessibility:** VoiceOver, the largest text sizes, reduced motion, increased contrast, light and dark mode.
+
+## Offline and background
+
+What works without a connection, and what happens to changes made in two places, is as in the
+[Mac plan](mac-app.md#offline). iOS changes the rest:
+
+- **iOS stops the app soon after the person leaves it.** The app therefore syncs when it opens or comes back, when the
+  connection returns, and when the person pulls the list.
+- **Background checks are not regular.** iOS
+  [decides when to run one](https://developer.apple.com/documentation/backgroundtasks/choosing-background-strategies-for-your-app)
+  and gives it up to 30 seconds. The app can only name
+  [the earliest time](https://developer.apple.com/documentation/backgroundtasks/bgtaskrequest/earliestbegindate).
+  A notification can therefore come hours late. The settings say so, and say when the person turned Background App
+  Refresh off.
+- **A background check** sends the changes that are due, loads the lists, posts the notifications and then ends. It
+  needs the mode `fetch`, the identifier of the task in `Info.plist`, and a handler for
+  [the end of its time](https://developer.apple.com/documentation/swiftui/scene/backgroundtask%28_:action:%29).
+- **A deletion held for 30 seconds** can still wait when the person leaves. The app asks iOS for a little more time.
+  If that is not enough, the deletion stays in the queue and goes out with the next check or start.
+
+## Milestones
+
+Each one is done when its tests pass, the app builds without warnings, both languages are complete, the screens were
+looked at in light and dark mode with invented data, the Mac app's tests still pass, and the documents say what is
+true. Each one is merged into `master`.
+
+- [ ] **I1. Project and sign-in.** The targets, `apple/Shared`, debug builds with `--invented`, the sign-in with its
+  one-time code, the tabs, the lists and the demo.
+  *Done when* `TriageKit` passes its tests in an iPhone simulator, CI builds and tests the iPhone app, a change in
+  `apple/Mac` alone does not start that job, and the demo opens from the sign-in without any connection.
+- [ ] **I2. Reading.** The message with its text, pictures, attachments and reports, and reading without a connection.
+  *Done when* every invented message opens with the largest text size and in a narrow and a wide window, and stored
+  messages open in `--offline`.
+- [ ] **I3. Actions and search.** Read, unread, delete, selection, swipes, *Undo*, the two commands for all routine
+  messages, the state of the sync, and search.
+  *Done when* a deletion that was held while the app was closed is sent once, *Undo* works until it is sent, and the
+  rejected and offline cases show what happened.
+- [ ] **I4. Background checks and notifications.** The short sync, the task, the notifications, the badge, and opening
+  a message from a notification.
+  *Done when* a check started from the debugger notifies each new Important message once, ends early when iOS stops it
+  without losing anything, and works on a locked iPhone.
+- [ ] **I5. Rules, moments, polls and sharing.** The remaining screens, and printing.
+  *Done when* rules files open in both directions between the iPhone, the Mac and Android, and a shared message names
+  no recipient.
+- [ ] **I6. On a real iPhone** (the owner). About, licenses, icon, the privacy manifest, the privacy policy for the
+  iPhone, and a trial with a real account.
+  *Done when* the owner has used it for a week, and wrote down how late notifications came, whether the code and the
+  password manager work, and what stays after the app was deleted. I1 to I5 only use invented data.
+- [ ] **I7. Distribution** (the owner), only for TestFlight or the App Store.
+  *Done when* the steps under [What the App Store needs](#what-the-app-store-needs) are finished, and Apple has
+  answered about the demo mode before the first submission.
+
+I1 comes first, then I2. I3 and I5 can then run side by side. I4 needs I3, because both change the sync.
+
+## What the App Store needs
+
+Nothing here exists yet, apart from the demo, the icon and the texts for the Mac.
+
+| What | Facts |
+|---|---|
+| Membership | A paid one. The Mac app's notarization already uses one |
+| The owner creates | The App ID, an *Apple Distribution* certificate, an App Store profile, and the app's record. Xcode can make the first three. None of them goes into the repository |
+| Upload | By hand from Xcode at first, which needs no new secrets in GitHub. A job can follow |
+| Xcode | [Xcode 26 and the iOS 26 SDK](https://developer.apple.com/news/upcoming-requirements/) or later |
+| Version | The tag and the same build number as the Mac app. A second upload of a version needs a higher build number, which the formula does not give |
+| Privacy manifest | `PrivacyInfo.xcprivacy` is [needed on iOS](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files). The code uses `UserDefaults`, with the reason [`CA92.1`](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons). A search found no other API that needs a reason, also in the two libraries. No tracking |
+| Privacy answers | Apple asks what [the developer and partners whose code is in the app](https://developer.apple.com/app-store/app-privacy-details/) can access. Neither gets anything, which points to *Data Not Collected*. Apple's page does not mention an app that only talks to somebody else's service, so the owner confirms it |
+| Privacy policy | [A link in the app and in the listing](https://developer.apple.com/app-store/review/guidelines/#5.1.1). The policy must name the iPhone, in both languages |
+| Demo | [Guideline 2.1(a)](https://developer.apple.com/app-store/review/guidelines/#2.1) accepts a demo mode only with Apple's prior approval. [`apple/app-store`](../../apple/app-store/README.md) has the draft of the request, for the Mac |
+| Texts | As for the Mac, with an iPhone's words. No other mobile platform may be named, [also not in the app](https://developer.apple.com/app-store/review/guidelines/#2.3.10) |
+| Pictures | At least one, and up to ten in each language. [1206 x 2622 pixels](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) fits an iPhone 18 Pro. From April 2027, an app built with the iOS 27.1 SDK also needs pictures for the iPhone Duo |
+| Age, category | Apple works the rating out from a form. Category as in the Mac app: Education |
+| For the owner to answer | Encryption: the app uses the system's HTTPS and Keychain, and SHA-256 for file names, and no encryption of its own. Content rights: see below |
+
+These rules ask for nothing more. Another way to sign in is
+[not required](https://developer.apple.com/app-store/review/guidelines/#4.8) from an app for one service where people
+use their account of that service. Deleting an account inside the app is only for
+[apps that create accounts](https://developer.apple.com/app-store/review/guidelines/#5.1.1).
+
+### Risks in the review
+
+- **The name.** [Guideline 4.1(c)](https://developer.apple.com/app-store/review/guidelines/#4.1): an app may not use
+  another developer's product name in its name or icon without that developer's approval. There is no approval, so
+  *Triage for ClassApp* goes against the wording. A reserve name avoids this.
+- **The service.** [Guideline 5.2.2](https://developer.apple.com/app-store/review/guidelines/#5.2.2): an app that uses
+  another company's service must be specifically permitted by its terms, and show that when Apple asks. ClassApp's
+  [terms](https://classapp.com.br/terms?type=noentity) neither permit nor forbid apps of others. Another name does not
+  change this. If Apple asks, the owner answers.
+- **The demo.** Apple can find the reason for it too weak, and then wants an account.
+
+Each of these can end a submission after all the work on it. That is why the App Store is the last milestone, and why
+the app has to be worth building for the owner's own iPhone.
+
+## Not checked
+
+- Whether `TriageKit` compiles for iOS, and how long a check takes with a real account.
+- How often iOS runs the background checks of this app.
+- Whether a ClassApp password fills in by itself. Apple's automatic way needs a file on the website of ClassApp, so
+  people may have to pick the password themselves.
+- Whether the SDK for the iPhone Duo is needed earlier, and how the app looks on one.

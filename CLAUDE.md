@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `android/`: native Android app (Kotlin, Compose, minSdk 26). See `android/README.md`.
 - `apple/`: native Mac app (Swift, SwiftUI, macOS 26+). See `apple/README.md`, above all "Layout", and the plan `docs/plans/mac-app.md`. `apple/TriageKit` is the part without screens, which a later iOS app can share.
-- iOS app: planned, not started yet.
+- iOS app: planned, not started yet. Its plan is `docs/plans/ios-app.md`.
 - The API client, the rule engine and their specs (`docs/API.md`, `docs/TRIAGE.md`) live in [`rrgmc/classapp-lib`](https://github.com/rrgmc/classapp-lib). The Android app uses its libraries `classapp` and `classapp-triage` from JitPack; the Mac app uses its Swift products `ClassApp` and `ClassAppTriage`.
 
 ## Commands
