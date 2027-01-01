@@ -2,6 +2,7 @@ import Foundation
 
 extension LocalizedStringResource.App {
     /// The name of the app, from the texts of the Info.plist, so that the name is in one catalog only.
+    /// It is the long one: the name under the icon of an iPhone is shorter.
     static var appName: LocalizedStringResource { LocalizedStringResource("CFBundleName", table: "InfoPlist") }
 }
 

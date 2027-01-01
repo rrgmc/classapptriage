@@ -12,7 +12,9 @@
             Toggle(isOn: isSlow) { Text(verbatim: "Slow Answers") }
             Toggle(isOn: binding(\.isSessionExpired)) { Text(verbatim: "Expired Session") }
             Toggle(isOn: binding(\.rejectsChanges)) { Text(verbatim: "Reject Changes") }
-            Divider()
+            #if os(macOS)
+                Divider()
+            #endif
             Button { server.update { $0.addNewMessage(summary: "Mensagem nova: importante") } } label: {
                 Text(verbatim: "Add New Important Message")
             }

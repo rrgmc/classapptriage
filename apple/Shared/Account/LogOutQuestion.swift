@@ -9,7 +9,7 @@ struct LogOutQuestion: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .confirmationDialog(Text(.Account.logOutTitle), isPresented: $isPresented) {
+            .confirmationDialog(Text(.Account.logOutTitle), isPresented: $isPresented, titleVisibility: .visible) {
                 Button(.Account.logOut, role: .destructive, action: logOut)
                 Button(.Account.cancel, role: .cancel) {}
             } message: {

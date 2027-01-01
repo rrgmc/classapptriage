@@ -114,15 +114,51 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The messages saved on this Mac are deleted. Your rules are kept."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The messages saved on this iPad are deleted. Your rules are kept."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The messages saved on this iPhone are deleted. Your rules are kept."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The messages saved on this Mac are deleted. Your rules are kept."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "As mensagens salvas neste Mac são excluídas. Suas regras são mantidas."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As mensagens salvas neste iPad são excluídas. Suas regras são mantidas."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As mensagens salvas neste iPhone são excluídas. Suas regras são mantidas."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As mensagens salvas neste Mac são excluídas. Suas regras são mantidas."
+                }
+              }
+            }
           }
         }
       }
@@ -133,17 +169,59 @@
       "localizations" : {
         "en" : {
           "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "The messages saved on this Mac are deleted. %(count)lld change that was not sent yet is lost. Your rules are kept."
+            "device" : {
+              "ipad" : {
+                "variations" : {
+                  "plural" : {
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages saved on this iPad are deleted. %(count)lld change that was not sent yet is lost. Your rules are kept."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages saved on this iPad are deleted. %(count)lld changes that were not sent yet are lost. Your rules are kept."
+                      }
+                    }
+                  }
                 }
               },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "The messages saved on this Mac are deleted. %(count)lld changes that were not sent yet are lost. Your rules are kept."
+              "iphone" : {
+                "variations" : {
+                  "plural" : {
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages saved on this iPhone are deleted. %(count)lld change that was not sent yet is lost. Your rules are kept."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages saved on this iPhone are deleted. %(count)lld changes that were not sent yet are lost. Your rules are kept."
+                      }
+                    }
+                  }
+                }
+              },
+              "mac" : {
+                "variations" : {
+                  "plural" : {
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages saved on this Mac are deleted. %(count)lld change that was not sent yet is lost. Your rules are kept."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages saved on this Mac are deleted. %(count)lld changes that were not sent yet are lost. Your rules are kept."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -151,23 +229,77 @@
         },
         "pt-BR" : {
           "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "As mensagens salvas neste Mac são excluídas. %(count)lld alterações que ainda não foram enviadas serão perdidas. Suas regras são mantidas."
+            "device" : {
+              "ipad" : {
+                "variations" : {
+                  "plural" : {
+                    "many" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste iPad são excluídas. %(count)lld alterações que ainda não foram enviadas serão perdidas. Suas regras são mantidas."
+                      }
+                    },
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste iPad são excluídas. %(count)lld alteração que ainda não foi enviada será perdida. Suas regras são mantidas."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste iPad são excluídas. %(count)lld alterações que ainda não foram enviadas serão perdidas. Suas regras são mantidas."
+                      }
+                    }
+                  }
                 }
               },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "As mensagens salvas neste Mac são excluídas. %(count)lld alteração que ainda não foi enviada será perdida. Suas regras são mantidas."
+              "iphone" : {
+                "variations" : {
+                  "plural" : {
+                    "many" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste iPhone são excluídas. %(count)lld alterações que ainda não foram enviadas serão perdidas. Suas regras são mantidas."
+                      }
+                    },
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste iPhone são excluídas. %(count)lld alteração que ainda não foi enviada será perdida. Suas regras são mantidas."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste iPhone são excluídas. %(count)lld alterações que ainda não foram enviadas serão perdidas. Suas regras são mantidas."
+                      }
+                    }
+                  }
                 }
               },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "As mensagens salvas neste Mac são excluídas. %(count)lld alterações que ainda não foram enviadas serão perdidas. Suas regras são mantidas."
+              "mac" : {
+                "variations" : {
+                  "plural" : {
+                    "many" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste Mac são excluídas. %(count)lld alterações que ainda não foram enviadas serão perdidas. Suas regras são mantidas."
+                      }
+                    },
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste Mac são excluídas. %(count)lld alteração que ainda não foi enviada será perdida. Suas regras são mantidas."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens salvas neste Mac são excluídas. %(count)lld alterações que ainda não foram enviadas serão perdidas. Suas regras são mantidas."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -288,15 +420,51 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Logging out deletes the messages saved on this Mac. Your rules are kept."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Logging out deletes the messages saved on this iPad. Your rules are kept."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Logging out deletes the messages saved on this iPhone. Your rules are kept."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Logging out deletes the messages saved on this Mac. Your rules are kept."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ao sair, as mensagens salvas neste Mac são excluídas. Suas regras são mantidas."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ao sair, as mensagens salvas neste iPad são excluídas. Suas regras são mantidas."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ao sair, as mensagens salvas neste iPhone são excluídas. Suas regras são mantidas."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ao sair, as mensagens salvas neste Mac são excluídas. Suas regras são mantidas."
+                }
+              }
+            }
           }
         }
       }
@@ -432,15 +600,51 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The data on this Mac can’t be changed. Check the free space on the disk."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The data on this iPad can’t be changed. Check the free storage space."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The data on this iPhone can’t be changed. Check the free storage space."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The data on this Mac can’t be changed. Check the free space on the disk."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível alterar os dados deste Mac. Verifique o espaço livre no disco."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível alterar os dados deste iPad. Verifique o espaço de armazenamento livre."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível alterar os dados deste iPhone. Verifique o espaço de armazenamento livre."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível alterar os dados deste Mac. Verifique o espaço livre no disco."
+                }
+              }
+            }
           }
         }
       }
@@ -450,15 +654,51 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in again to load new messages. The messages on this Mac and your changes are kept."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sign in again to load new messages. The messages on this iPad and your changes are kept."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sign in again to load new messages. The messages on this iPhone and your changes are kept."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sign in again to load new messages. The messages on this Mac and your changes are kept."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Entre novamente para carregar mensagens novas. As mensagens deste Mac e suas alterações são mantidas."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Entre novamente para carregar mensagens novas. As mensagens deste iPad e suas alterações são mantidas."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Entre novamente para carregar mensagens novas. As mensagens deste iPhone e suas alterações são mantidas."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Entre novamente para carregar mensagens novas. As mensagens deste Mac e suas alterações são mantidas."
+                }
+              }
+            }
           }
         }
       }
@@ -505,17 +745,59 @@
       "localizations" : {
         "en" : {
           "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "The messages of the other account are deleted from this Mac. %(count)lld change that was not sent yet is lost."
+            "device" : {
+              "ipad" : {
+                "variations" : {
+                  "plural" : {
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages of the other account are deleted from this iPad. %(count)lld change that was not sent yet is lost."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages of the other account are deleted from this iPad. %(count)lld changes that were not sent yet are lost."
+                      }
+                    }
+                  }
                 }
               },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "The messages of the other account are deleted from this Mac. %(count)lld changes that were not sent yet are lost."
+              "iphone" : {
+                "variations" : {
+                  "plural" : {
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages of the other account are deleted from this iPhone. %(count)lld change that was not sent yet is lost."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages of the other account are deleted from this iPhone. %(count)lld changes that were not sent yet are lost."
+                      }
+                    }
+                  }
+                }
+              },
+              "mac" : {
+                "variations" : {
+                  "plural" : {
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages of the other account are deleted from this Mac. %(count)lld change that was not sent yet is lost."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "The messages of the other account are deleted from this Mac. %(count)lld changes that were not sent yet are lost."
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -523,23 +805,77 @@
         },
         "pt-BR" : {
           "variations" : {
-            "plural" : {
-              "many" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "As mensagens da outra conta são excluídas deste Mac. %(count)lld alterações que ainda não foram enviadas serão perdidas."
+            "device" : {
+              "ipad" : {
+                "variations" : {
+                  "plural" : {
+                    "many" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste iPad. %(count)lld alterações que ainda não foram enviadas serão perdidas."
+                      }
+                    },
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste iPad. %(count)lld alteração que ainda não foi enviada será perdida."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste iPad. %(count)lld alterações que ainda não foram enviadas serão perdidas."
+                      }
+                    }
+                  }
                 }
               },
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "As mensagens da outra conta são excluídas deste Mac. %(count)lld alteração que ainda não foi enviada será perdida."
+              "iphone" : {
+                "variations" : {
+                  "plural" : {
+                    "many" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste iPhone. %(count)lld alterações que ainda não foram enviadas serão perdidas."
+                      }
+                    },
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste iPhone. %(count)lld alteração que ainda não foi enviada será perdida."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste iPhone. %(count)lld alterações que ainda não foram enviadas serão perdidas."
+                      }
+                    }
+                  }
                 }
               },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "As mensagens da outra conta são excluídas deste Mac. %(count)lld alterações que ainda não foram enviadas serão perdidas."
+              "mac" : {
+                "variations" : {
+                  "plural" : {
+                    "many" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste Mac. %(count)lld alterações que ainda não foram enviadas serão perdidas."
+                      }
+                    },
+                    "one" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste Mac. %(count)lld alteração que ainda não foi enviada será perdida."
+                      }
+                    },
+                    "other" : {
+                      "stringUnit" : {
+                        "state" : "translated",
+                        "value" : "As mensagens da outra conta são excluídas deste Mac. %(count)lld alterações que ainda não foram enviadas serão perdidas."
+                      }
+                    }
+                  }
                 }
               }
             }
