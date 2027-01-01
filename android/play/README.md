@@ -82,14 +82,14 @@ Instructions:
 > website. "Exit demo" returns to the sign-in. I cannot give you an account: only schools create them, and mine
 > contains private messages and photos of children.
 
-Before sending, the developer checks the last sentence, which nobody else has confirmed: only schools create accounts,
-and the account holds private messages and photos of children.
+The developer confirmed the last sentence on January 1, 2027.
 
 Play Console may limit the length of the instructions. Check the field before pasting.
 
 ## Forms
 
-"Confirm" marks an answer that is a judgment, or a fact that only the developer knows.
+The developer decided the answers about sharing and the category on January 1, 2027. "Confirm" marks a judgment that
+is still open.
 
 | Form | Answer | Reason |
 |---|---|---|
@@ -99,15 +99,15 @@ Play Console may limit the length of the instructions. Check the field before pa
 | Access for reviewers | Part of the app is restricted | See *Access for reviewers* |
 | Content rating | Yes to online content, no to everything else | See *Content rating* |
 | Target audience | 18 and over | See *Age* |
-| Data safety | Data is collected, none is shared (confirm) | See *Data safety* |
+| Data safety | Data is collected, none is shared | See *Data safety* |
 | [Health](https://support.google.com/googleplay/android-developer/answer/14738291) | No health features | The app shows what a school sends, and has no function for health |
 | [Financial features](https://support.google.com/googleplay/android-developer/answer/13849271) | No financial features | A message can have a charge. The app only says so, and leaves the payment to ClassApp's website |
 | Government app | No (confirm) | The developer is a person, and the app is not made for an authority |
 | News | No | The app publishes no news |
 | Special permissions | None to declare | The release manifest has no permission for SMS, calls, location, contacts, files or a type of foreground service |
 | AI label for pictures, if asked | Yes for the icon and the banner, no for the screenshots | The screenshots show the real app |
-| Category | Communication (confirm) | The app shows and sorts messages. Education and Parenting would also fit |
-| [Contact email](https://support.google.com/googleplay/android-developer/answer/9859152) | The developer chooses it | Required, and everyone sees it on the store page |
+| Category | Communication | The app shows and sorts messages. Education and Parenting would also fit |
+| [Contact email](https://support.google.com/googleplay/android-developer/answer/9859152) | The one in the privacy policy | Required, and everyone sees it on the store page |
 
 Google's pages do not show the forms for government and news apps, so their wording was not checked.
 
@@ -120,16 +120,16 @@ Google's pages do not show the forms for government and news apps, so their word
 - **Shared** is data that goes to another organization. Data that a person sends by a specific action, and expects to
   be sent, is an exception. A person signs in to ClassApp to use it, so the answer is no.
 
-**Confirm the answer about sharing.** Google does not describe an app for the service of somebody else. The hourly
-check for new messages also sends the account's number without a tap. The cautious choice is to declare the same types
-as shared too, for the same purposes. The store page then says that the app shares data.
+**The answer about sharing is a judgment** of the developer. Google does not describe an app for the service of somebody
+else. The hourly check for new messages also sends the account's number without a tap. If Google objects, declare the
+same types as shared too, for the same purposes. The store page then says that the app shares data.
 
 | Question | Answer | Reason |
 |---|---|---|
 | Does the app collect or share the listed types of data? | Yes | It sends the types below to ClassApp |
 | Is all of it encrypted in transit? | Yes | Requests go to `https://web.classapp.com.br`. Android blocks connections without encryption, and the app turns `http` pictures into `https` |
 | Ways to create an account | The app creates no accounts | It has a sign-in, no sign-up and no link to one |
-| Accounts from outside the app | Yes, of the type *Other*, with the text below (confirm) | See the facts to confirm under *Access for reviewers* |
+| Accounts from outside the app | Yes, of the type *Other*, with the text below | Only schools create accounts |
 | Can people ask for their data to be deleted? | No | The developer has no data to delete. Logging out deletes the session and the pictures on the phone. ClassApp and the school decide about theirs |
 
 The text about accounts from outside the app:

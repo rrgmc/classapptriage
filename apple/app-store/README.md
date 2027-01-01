@@ -42,8 +42,8 @@ prior approval, and when the demo shows all features. Apple does not say how to 
 Check before sending:
 
 - The reason below is a fact about the service, and not a law or a contract. Apple can find it too weak.
-- Three statements come from the developer, and nobody else has checked them: only schools create accounts, the
-  developer has only a personal account, and that account holds private messages and photos of children.
+- The developer confirmed two statements on January 1, 2027: only schools create accounts, and the account holds private
+  messages and photos of children. That it is the only account is not confirmed yet.
 - The text does not say whether ClassApp permits the app. If Apple asks, the developer answers.
 
 > Subject: Request to use a built-in demo mode in place of a demo account
