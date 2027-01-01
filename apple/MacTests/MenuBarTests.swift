@@ -52,6 +52,7 @@ struct MenuBarTests {
             .Messages.loadOlder, .App.about(name: name), .App.help(name: name), .Reader.quickLookAttachment, .Reader.openInWeb, .Rules.newFromMessage,
             .Search.find, .Sidebar.moments, .Moments.like, .Moments.playVideo, .Sharing.share, .Sharing.asText,
             .Sharing.copyText, .Printing.exportPDF, .Printing.print,
+            .About.privacyPolicy, .About.licenses,
         ]
         for title in expected { #expect(titles.contains(String(localized: title))) }
     }

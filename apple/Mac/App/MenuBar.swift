@@ -40,6 +40,8 @@ struct MenuBar: Commands {
             Link(destination: URL(string: "https://github.com/rrgmc/classapptriage#readme")!) {
                 Text(.App.help(name: String(localized: .App.appName)))
             }
+            Divider()
+            AboutHelpMenuItems()
         }
         #if DEBUG
             InventedCommands()
