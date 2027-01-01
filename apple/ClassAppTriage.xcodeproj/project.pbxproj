@@ -24,7 +24,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		C1A55A99000000000000000D /* ClassApp Triage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "ClassApp Triage.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C1A55A99000000000000000D /* Triage for ClassApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Triage for ClassApp.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C1A55A99000000000000000E /* ClassAppTriageMacTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ClassAppTriageMacTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		C1A55A990000000000000009 /* Project.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Project.xcconfig; sourceTree = "<group>"; };
 		C1A55A99000000000000000A /* Mac.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Mac.xcconfig; sourceTree = "<group>"; };
@@ -89,7 +89,7 @@
 		C1A55A990000000000000003 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				C1A55A99000000000000000D /* ClassApp Triage.app */,
+				C1A55A99000000000000000D /* Triage for ClassApp.app */,
 				C1A55A99000000000000000E /* ClassAppTriageMacTests.xctest */,
 			);
 			name = Products;
@@ -121,7 +121,7 @@
 				C1A55A990000000000000025 /* ClassAppTriage */,
 			);
 			productName = ClassAppTriageMac;
-			productReference = C1A55A99000000000000000D /* ClassApp Triage.app */;
+			productReference = C1A55A99000000000000000D /* Triage for ClassApp.app */;
 			productType = "com.apple.product-type.application";
 		};
 		C1A55A990000000000000005 /* ClassAppTriageMacTests */ = {

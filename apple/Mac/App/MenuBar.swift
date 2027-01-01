@@ -5,6 +5,9 @@ struct MenuBar: Commands {
     let app: AppModel
 
     var body: some Commands {
+        // The menu of the app.
+        CommandGroup(replacing: .appInfo) { AboutMenuItem() }
+
         // The File menu.
         CommandGroup(replacing: .newItem) {
             SyncMenuItems(app: app)
@@ -34,7 +37,9 @@ struct MenuBar: Commands {
             ReaderMenuItems()
         }
         CommandGroup(replacing: .help) {
-            Link(destination: URL(string: "https://github.com/rrgmc/classapptriage#readme")!) { Text(.App.help) }
+            Link(destination: URL(string: "https://github.com/rrgmc/classapptriage#readme")!) {
+                Text(.App.help(name: String(localized: .App.appName)))
+            }
         }
         #if DEBUG
             InventedCommands()

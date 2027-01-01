@@ -37,7 +37,8 @@ if [ -n "${NOTARY_KEY-}${NOTARY_KEY_ID-}${NOTARY_ISSUER-}" ]; then
     NOTARIZE=yes
 fi
 
-NAME="ClassApp Triage"
+NAME=$(sed -n 's/^APP_NAME = //p' Config/Project.xcconfig)
+[ -n "$NAME" ] || fail "Config/Project.xcconfig has no APP_NAME"
 ENTITLEMENTS=Config/Mac.entitlements
 APP="DerivedData/Package/Build/Products/Release/$NAME.app"
 RESULT="dist/ClassAppTriage-$VERSION-mac.dmg"

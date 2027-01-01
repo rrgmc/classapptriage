@@ -5,5 +5,5 @@ PRODUCT_BUNDLE_IDENTIFIER = com.rrgmc.classapptriage.tests
 GENERATE_INFOPLIST_FILE = YES
 SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
 BUNDLE_LOADER = $(TEST_HOST)
-TEST_HOST = $(BUILT_PRODUCTS_DIR)/ClassApp Triage.app/Contents/MacOS/ClassApp Triage
+TEST_HOST = $(BUILT_PRODUCTS_DIR)/$(APP_NAME).app/Contents/MacOS/$(APP_NAME)
 LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/../Frameworks @loader_path/../Frameworks

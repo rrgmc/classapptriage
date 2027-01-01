@@ -35,6 +35,14 @@
                 guard let settings = await openSettings(pane: title) else { return finish("The settings did not open") }
                 window = settings
             }
+            if InventedMode.has("--about") {
+                let before = Set(NSApp.windows.map(\.windowNumber))
+                AboutMenuItem.open()
+                guard let about = await self.window(where: { !before.contains($0.windowNumber) }) else {
+                    return finish("The About window did not open")
+                }
+                window = about
+            }
             if InventedMode.has("--quick-look") {
                 guard let file = app.window.preview.target else { return finish("The message has no attachment") }
                 app.window.preview.toggle(file)

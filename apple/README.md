@@ -1,4 +1,4 @@
-# ClassApp Triage for the Mac
+# Triage for ClassApp, for the Mac
 
 A native Mac app that sorts a ClassApp inbox into Important and Routine messages. The
 [plan](../docs/plans/mac-app.md) lists the decisions and the milestones.
@@ -90,7 +90,7 @@ With `--picture`, the app takes a picture of its own window, writes it to the st
 quits. The window stays out of sight, and the picture needs no permission:
 
 ```sh
-"DerivedData/Build/Products/Debug/ClassApp Triage.app/Contents/MacOS/ClassApp Triage" \
+"DerivedData/Build/Products/Debug/Triage for ClassApp.app/Contents/MacOS/Triage for ClassApp" \
   -AppleLanguages "(pt-BR)" --invented --picture --dark --size=1100x700 --message=1002 > picture.png
 ```
 
@@ -119,6 +119,7 @@ Write a value after `=`. The system takes a separate word for a file to open.
 | `--search=clara`, `--search-mailbox` | Searches the inbox, or only the mailbox |
 | `--new-rule` | Opens the editor with a rule from the selected message |
 | `--settings=1 --edit-rule` | Opens the last rule in the settings |
+| `--about` | A picture of the About window |
 | `--quick-look` | A picture of Quick Look. The system draws the file itself, so the picture lacks it |
 | `--wait=5` | Seconds to wait before the picture |
 
@@ -139,7 +140,7 @@ To look at it, open it in Icon Composer (in Xcode, *Open Developer Tool*), or wr
 
 The other renditions are `Default`, `TintedLight`, `TintedDark`, `ClearLight` and `ClearDark`.
 
-A debug build has the same icon and the name *ClassApp Triage (debug)*, from `Mac/Invented/InfoPlist.xcstrings`.
+A debug build has the same icon and the name *Triage for ClassApp (debug)*, from `Mac/Invented/InfoPlist.xcstrings`.
 A text for the `Info.plist` goes into that file and into `Mac/App/InfoPlist.xcstrings`.
 
 ## Packaging

@@ -1,5 +1,9 @@
 // The build settings that every target shares.
 
+// The name of the app that people see, also of its file. Mac/App/InfoPlist.xcstrings has it in every
+// language. CLAUDE.md lists the other places.
+APP_NAME = Triage for ClassApp
+
 SDKROOT = macosx
 MACOSX_DEPLOYMENT_TARGET = 26.0
 SWIFT_VERSION = 6.0
