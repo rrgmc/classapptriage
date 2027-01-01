@@ -21,6 +21,7 @@ import com.rrgmc.classapptriage.demo.DemoServer
 import com.rrgmc.classapptriage.notify.ImportantNotifier
 import com.rrgmc.classapptriage.notify.NotifyState
 import com.rrgmc.classapptriage.share.MessageSharer
+import com.rrgmc.classapptriage.updates.InstallSource
 import com.rrgmc.classapptriage.updates.ManifestSource
 import com.rrgmc.classapptriage.updates.PreferencesUpdateStore
 import com.rrgmc.classapptriage.updates.Updates
@@ -49,7 +50,7 @@ class AppContainer(
     val settings = if (demo == null) SettingsStore(app) else SettingsStore(app, Demo.SETTINGS)
     val notifyState = if (demo == null) NotifyState(app) else NotifyState(app, Demo.NOTIFY)
     val sharer = if (demo == null) MessageSharer(app) else MessageSharer(app, demo.server.httpClient)
-    val updates = if (demo == null) {
+    val updates = if (demo == null && !InstallSource.isGooglePlay(app)) {
         Updates(
             scope = MainScope(),
             store = PreferencesUpdateStore(app),
