@@ -1,0 +1,34 @@
+This app is unofficial. It is not affiliated with ClassApp. You need your own ClassApp account, or you can try the demo without one.
+
+Schools send many messages. Most are routine: menus, daily reports, photos. A few need an answer today. This app sorts your inbox into Important and Routine, so that you see those first.
+
+IMPORTANT AND ROUTINE
+• Each message shows which rule sorted it.
+• Mark all routine messages as read, or delete them, in one step.
+• Select several messages to mark or delete them together.
+
+YOUR OWN RULES
+• Sort by sender, by label or by words in the title.
+• Create a rule from a message you are looking at.
+• Export your rules to a file, and import them on another device.
+
+READ AND ANSWER
+• Open messages with their pictures, attachments and reports.
+• Answer polls.
+• See the school's photos and videos, and like them.
+• Share a message as text, pictures or a PDF.
+
+NOTIFICATIONS
+• The app checks for new important messages about once an hour and notifies you only about those.
+• You can turn this off.
+
+PRIVACY
+• The app goes directly to ClassApp. The author receives nothing.
+• No ads and no analytics.
+• Your password is not saved by the app. The access token is encrypted on your phone.
+
+The app is free and open source: https://github.com/rrgmc/classapptriage
+
+It uses a service that the author does not control, so it can stop working when that service changes.
+
+The school, people and messages in the pictures are invented.
