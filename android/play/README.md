@@ -1,7 +1,8 @@
 # Google Play
 
-Texts, pictures and answers for Play Console. Nothing here has been sent. Only the answer about access is
-written: data safety, content rating, ads and age are missing.
+Texts, pictures and answers for Play Console. Nothing here has been sent. The answers follow Google's pages as
+they were on January 1, 2027, and the code of that day. Check them again when the app sends or stores something
+else. A question about permission, rights or trademarks has no answer here: the developer answers it.
 
 ## Bundle and key
 
@@ -13,7 +14,7 @@ unless you [give it yours](https://support.google.com/googleplay/android-develop
 
 | Choice | Result |
 |---|---|
-| Your key, the one of the APK | The copies from GitHub and from Google Play can update each other |
+| Your key, the one of the APK (choose this) | The copies from GitHub and from Google Play can update each other |
 | Google's key | A person must uninstall one copy before installing the other, and signs in again |
 
 A copy that Google Play installed never looks for updates on GitHub: see `updates/InstallSource.kt`.
@@ -79,6 +80,125 @@ Instructions:
 > account. "Exit demo" returns to the sign-in. I cannot give you an account: only schools create them, and mine
 > contains private messages and photos of children.
 
-Before sending, the developer checks the reason in the last sentence: nobody else has confirmed it.
+Before sending, the developer checks the last sentence, which nobody else has confirmed: only schools create accounts,
+and the account holds private messages and photos of children.
 
 Play Console may limit the length of the instructions. Check the field before pasting.
+
+## Forms
+
+"Confirm" marks an answer that is a judgment, or a fact that only the developer knows.
+
+| Form | Answer | Reason |
+|---|---|---|
+| Privacy policy | The addresses under *Listing* | The sign-in screen and *About* link it too |
+| Ads | No | The app has no advertising code |
+| Advertising ID, if asked | Not used | The release manifest has no `AD_ID` permission |
+| Access for reviewers | Part of the app is restricted | See *Access for reviewers* |
+| Content rating | No to every question | See *Content rating* |
+| Target audience | 18 and over | See *Age* |
+| Data safety | Data is collected, none is shared (confirm) | See *Data safety* |
+| [Health](https://support.google.com/googleplay/android-developer/answer/14738291) | No health features | The app shows what a school sends, and has no function for health |
+| [Financial features](https://support.google.com/googleplay/android-developer/answer/13849271) | No financial features | A message can have a charge. The app only says so, and leaves the payment to ClassApp's website |
+| Government app | No (confirm) | The developer is a person, and the app is not made for an authority |
+| News | No | The app publishes no news |
+| Special permissions | None to declare | The release manifest has no permission for SMS, calls, location, contacts, files or a type of foreground service |
+| AI label for pictures, if asked | Yes for the icon and the banner, no for the screenshots | The screenshots show the real app |
+| Category | Communication (confirm) | The app shows and sorts messages. Education and Parenting would also fit |
+| [Contact email](https://support.google.com/googleplay/android-developer/answer/9859152) | The developer chooses it | Required, and everyone sees it on the store page |
+
+Google's pages do not show the forms for government and news apps, so their wording was not checked.
+
+## Data safety
+
+[Google's definitions](https://support.google.com/googleplay/android-developer/answer/10787469) decide the answers:
+
+- **Collected** is data that the app sends off the phone, whoever receives it. The app sends data to ClassApp, so
+  "no data collected" would be wrong, although the developer receives nothing.
+- **Shared** is data that goes to another organization. Data that a person sends by a specific action, and expects to
+  be sent, is an exception. A person signs in to ClassApp to use it, so the answer is no.
+
+**Confirm the answer about sharing.** Google does not describe an app for the service of somebody else. The hourly
+check for new messages also sends the account's number without a tap. The cautious choice is to declare the same types
+as shared too, for the same purposes. The store page then says that the app shares data.
+
+| Question | Answer | Reason |
+|---|---|---|
+| Does the app collect or share the listed types of data? | Yes | It sends the types below to ClassApp |
+| Is all of it encrypted in transit? | Yes | Requests go to `https://web.classapp.com.br`. Android blocks connections without encryption, and the app turns `http` pictures into `https` |
+| Ways to create an account | None | The app has a sign-in, no sign-up and no link to one |
+| Accounts from outside the app, if asked | Yes. They come from a school | See the facts to confirm under *Access for reviewers* |
+| Can people ask for their data to be deleted? | No | The developer has no data to delete. Logging out deletes the session and the pictures on the phone. ClassApp and the school decide about theirs |
+
+Declare these types as collected. None of them is processed only for a moment, because ClassApp keeps them.
+
+| Type | What it is | Required | Purposes |
+|---|---|---|---|
+| Personal info: Email address | The login, when it is an email | Yes | App functionality, Account management |
+| Personal info: Phone number | The login, when it is a phone number | Yes | App functionality, Account management |
+| Personal info: User IDs | The number of the account or the child's inbox, in most requests | Yes | App functionality, Account management |
+| App activity: Other actions | Read, unread and deleted messages, poll answers and likes | Yes | App functionality |
+
+Do not declare these:
+
+| Type | Reason |
+|---|---|
+| Password, one-time code, access token | The form has no type for them. They go to ClassApp only, and the privacy policy describes them |
+| Messages, photos, videos, files | The app receives them and never uploads one. *Share* hands them to an app that the person chooses |
+| Name, contacts, calendar | The app sends none of them |
+| Location | The app has no permission for it. It sends the time zone, which Google does not list |
+| Crash logs, diagnostics, device IDs | The app has no library that reports them |
+| Rules | They stay on the phone. They leave it only when a person exports or shares them |
+| Data to GitHub | A copy from Google Play does not look for updates there |
+
+**Not settled:** Android's Credential Manager offers to save the password through Google's libraries
+`play-services-auth` and `googleid`. [Google's list](https://developers.google.com/android/guides/play-data-disclosure)
+says that its base libraries collect nothing, but does not name these two. The app gives them the login and the
+password only for the password manager, and the person must accept.
+
+[Account deletion](https://support.google.com/googleplay/android-developer/answer/13327111) is required of apps in which
+people create accounts, or that send them to a sign-up. This app does neither.
+
+## Content rating
+
+The questionnaire computes the ratings, and ClassInd gives the one for Brazil. It asks for an email address for the
+rating authorities. A wrong answer can get the app removed
+([rules](https://support.google.com/googleplay/android-developer/answer/9859655)).
+
+Category: the one for all other apps, not games or social networks. The names are in Play Console only.
+
+| Subject | Answer | Reason |
+|---|---|---|
+| Violence, sex, strong language, drugs, gambling | No | The app has no such content of its own. It shows what a school sends |
+| [Exchange of content between people](https://support.google.com/googleplay/android-developer/answer/6161115) | No | Google asks whether people freely exchange content they made. Here they read, answer polls and like, and cannot write anything |
+| [Social network or forum](https://support.google.com/googleplay/android-developer/answer/6159973) | No | It is not the purpose of the app |
+| [Shows a person's location to others](https://support.google.com/googleplay/android-developer/answer/6161128) | No | The app has no location |
+| [Digital purchases](https://support.google.com/googleplay/android-developer/answer/6161125) | No | The app sells nothing |
+
+Google's pages name neither likes nor polls. If the form asks whether people can interact in any way, answer yes: a
+like is visible to others.
+
+## Age
+
+Choose **18 and over** only, because the app is for parents and guardians.
+[Google's page](https://support.google.com/googleplay/android-developer/answer/9867159) describes the groups:
+
+| Choice | What it means |
+|---|---|
+| 18 and over | An app for adults. It is not a content rating, so the app can still be rated for everyone. Younger people can still install it |
+| 18 and over, with *Restrict Minor Access* | People that Google takes for minors cannot find or install it |
+| Also 16-17 or 13-15 | The app must suit them too. Some countries count them as children, and then the rules for children can apply |
+| Also under 13 | The [Families policy](https://support.google.com/googleplay/android-developer/answer/9893335) applies: limits on data and libraries, and laws on children's privacy |
+
+Leave *Restrict Minor Access* off.
+[Google requires it](https://support.google.com/googleplay/android-developer/answer/16302250) for gambling, dating, and
+anonymous or random chat, and this app has none of these. It would also keep out a parent whom Google takes for a minor.
+
+**Risk:** Google can reject an app for adults whose store page looks made for children. The pictures show drawn
+landscapes and no children or cartoon figures.
+
+## Before production
+
+A personal developer account created after November 13, 2023 needs a
+[closed test](https://support.google.com/googleplay/android-developer/answer/14151465) with at least 12 people for 14 days
+in a row. The developer checks the date of the account.
