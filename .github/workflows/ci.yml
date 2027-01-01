@@ -39,6 +39,8 @@ jobs:
   changes:
     uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v1.16.0
     with:
+      # Texts and pictures for the stores.
+      ignore: android/play apple/app-store
       components: |
         android: android
         apple: apple
