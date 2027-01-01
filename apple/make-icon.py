@@ -73,8 +73,8 @@ def main():
                     {
                         "name": "bubble",
                         "image-name": "bubble.svg",
-                        # The blue of the drawing is too dark on a dark background.
-                        "fill-specializations": light_and_dark("#015EDB", "#2F80F5"),
+                        # The color of the drawing is too dark on a dark background.
+                        "fill-specializations": light_and_dark("#14406B", "#3A7CB8"),
                     },
                 ],
                 "shadow": {"kind": "neutral", "opacity": 0.4},
