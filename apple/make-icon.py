@@ -19,11 +19,11 @@ SOURCE = HERE.parent / "docs" / "icon.svg"
 TARGET = HERE / "Mac" / "AppIcon.icon"
 
 CANVAS = 1024  # the size that Icon Composer expects for a layer
-WIDTH = 0.76  # of the canvas, for the drawing
+WIDTH = 0.72  # of the canvas, for the drawing
 # The box around the drawing, in the units of its paths: left, top, right, bottom.
-BOX = (2.2, 3.1, 154.2, 131.4)
+BOX = (11, 19, 60.6, 57.6)
 # The paths of docs/icon.svg, in their order.
-NAMES = ("bubble", "arc", "funnel")
+NAMES = ("envelope", "badge", "funnel")
 
 
 def color(value):
@@ -31,14 +31,10 @@ def color(value):
     return {"solid": f"srgb:{red:.5f},{green:.5f},{blue:.5f},1.00000"}
 
 
-def light_and_dark(light, dark):
-    return [{"value": color(light)}, {"appearance": "dark", "value": color(dark)}]
-
-
 def main():
     svg = SOURCE.read_text(encoding="utf-8")
     paths = re.findall(r"<path [^>]*/>", svg)
-    gradient = re.search(r"<linearGradient.*?</linearGradient>", svg, re.DOTALL)
+    gradient = re.search(r'<linearGradient id="rainbow".*?</linearGradient>', svg, re.DOTALL)
     if len(paths) != len(NAMES) or not gradient:
         raise SystemExit(f"{SOURCE} has other parts than {', '.join(NAMES)}: adapt this script")
 
@@ -59,24 +55,22 @@ def main():
         )
 
     document = {
-        "fill-specializations": light_and_dark("#FFFFFF", "#1C1C1E"),
+        "fill-specializations": [
+            {"value": {"linear-gradient": [color(part)["solid"] for part in ("#1D5A92", "#103457")]}},
+            {"appearance": "dark", "value": color("#1C1C1E")},
+        ],
         # The first group and the first layer are on top.
         "groups": [
             {
-                "layers": [{"name": "funnel", "image-name": "funnel.svg"}],
-                "shadow": {"kind": "neutral", "opacity": 0.3},
+                "layers": [
+                    {"name": "funnel", "image-name": "funnel.svg"},
+                    {"name": "badge", "image-name": "badge.svg"},
+                ],
+                "shadow": {"kind": "neutral", "opacity": 0.4},
                 "translucency": {"enabled": False, "value": 0.5},
             },
             {
-                "layers": [
-                    {"name": "arc", "image-name": "arc.svg"},
-                    {
-                        "name": "bubble",
-                        "image-name": "bubble.svg",
-                        # The color of the drawing is too dark on a dark background.
-                        "fill-specializations": light_and_dark("#14406B", "#3A7CB8"),
-                    },
-                ],
+                "layers": [{"name": "envelope", "image-name": "envelope.svg"}],
                 "shadow": {"kind": "neutral", "opacity": 0.4},
                 "translucency": {"enabled": False, "value": 0.5},
             },

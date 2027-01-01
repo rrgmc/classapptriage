@@ -1,4 +1,4 @@
-<!-- Status bar icon: the funnel alone, so it does not read as the ClassApp bubble at small sizes. -->
+<!-- Status bar icon: the funnel alone, which stays clear at small sizes. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

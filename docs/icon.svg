@@ -1,22 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- The app icon: a plain copy of the Android adaptive launcher icon
-     (android/app/src/main/res/drawable/ic_launcher_foreground.xml on the
-     ic_launcher_background color), cropped to the 72x72 visible area of the
-     108x108 icon. Update it whenever the launcher icon changes, then make icon.png again:
+<!-- The app icon: an envelope with a funnel on a round badge. It is a plain copy of the Android adaptive
+     launcher icon (ic_launcher_foreground.xml on ic_launcher_background.xml, in
+     android/app/src/main/res/drawable), cropped to the 72x72 visible area of the 108x108 icon. Update it
+     whenever the launcher icon changes, then make the others again:
      rsvg-convert -w 512 -h 512 docs/icon.svg -o docs/icon.png
-     and the Mac app's icon: python3 apple/make-icon.py -->
+     python3 apple/make-icon.py
+     bash android/play/make-graphics.sh -->
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72">
   <defs>
-    <linearGradient id="arc" gradientUnits="userSpaceOnUse" x1="2.25" y1="0" x2="140.5" y2="0">
+    <linearGradient id="back" gradientUnits="userSpaceOnUse" x1="0" y1="18" x2="0" y2="90">
+      <stop offset="0" stop-color="#1D5A92"/>
+      <stop offset="1" stop-color="#103457"/>
+    </linearGradient>
+    <linearGradient id="rainbow" gradientUnits="userSpaceOnUse" x1="39.4" y1="0" x2="60.6" y2="0">
       <stop offset="0" stop-color="#19C3D9"/>
-      <stop offset="0.49" stop-color="#8A63E8"/>
+      <stop offset="0.5" stop-color="#8A63E8"/>
       <stop offset="1" stop-color="#E05BB5"/>
     </linearGradient>
   </defs>
-  <rect x="18" y="18" width="72" height="72" rx="16" fill="#FFFFFF"/>
-  <g transform="translate(21.9 26.4) scale(0.41)">
-    <path fill="#14406B" d="M154.2,62.5c0-32.8-34-59.4-76-59.4s-76,26.6-76,59.4s34,59.4,76,59.4c6.6,0,13.2-0.7,19.6-2.1l23.1,11.6v-19.8C141.1,100.9,154.2,82.9,154.2,62.5z"/>
-    <path fill="url(#arc)" d="M7,67.3C7,34.5,41,7.9,83,7.9c23,0,43.6,8,57.5,20.6C126.8,13.2,104,3.2,78.2,3.2c-42,0-76,26.6-76,59.4c0,14.8,7,28.3,18.5,38.8C12.1,91.7,7,80,7,67.3z"/>
-    <path fill="#FFFFFF" d="M46,36 H110 Q114,36 111.5,39.5 L86,70 V92 Q86,94.5 83.8,95.6 L73.2,100.6 Q70,102 70,98.5 V70 L44.5,39.5 Q42,36 46,36 Z"/>
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="url(#back)"/>
+  <g transform="translate(17 14.5)">
+    <path fill="#FFFFFF" fill-rule="evenodd" d="M16,19 H50 A5,5 0 0 1 55,24 V35 A13,13 0 0 0 37.351,50 H16 A5,5 0 0 1 11,45 V24 A5,5 0 0 1 16,19 Z M15.443,22.208 L33,35.019 L50.557,22.208 A1.6,1.6 0 0 1 52.443,24.792 L33.943,38.292 A1.6,1.6 0 0 1 32.057,38.292 L13.557,24.792 A1.6,1.6 0 0 1 15.443,22.208 Z"/>
+    <path fill="url(#rainbow)" d="M60.6,47 A10.6,10.6 0 1 1 39.4,47 A10.6,10.6 0 1 1 60.6,47 Z"/>
+    <path fill="#FFFFFF" d="M44.200,41.180 L55.800,41.180 Q56.960,41.180 56.264,42.108 L51.740,47.560 L51.740,51.156 Q51.740,51.736 51.218,52.026 L49.188,53.070 Q48.260,53.476 48.260,52.490 L48.260,47.560 L43.736,42.108 Q43.040,41.180 44.200,41.180 Z"/>
   </g>
 </svg>

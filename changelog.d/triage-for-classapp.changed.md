@@ -1,4 +1,4 @@
 - The apps have a new name: *Triage for ClassApp*, and *Triagem para ClassApp* in Portuguese. Your settings, rules and session stay as they are.
 - Mac: the app's file is now named *Triage for ClassApp*, so the update does not replace the old *ClassApp Triage* in the *Applications* folder. Quit the old app, move it to the Trash, and then open the new one. Both use the same messages, settings and session, so nothing is lost, but do not run them at the same time. If you use *Open at Login*, turn it off and on again in the new app.
-- The icon has new colors.
+- The icon is new: an envelope with a funnel.
 - Android: the app is made for Android 16.
