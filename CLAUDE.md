@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-Apps for the ClassApp (classapp.com.br) school-communication platform that split an inbox into Important and Routine messages. They talk to the undocumented GraphQL endpoint of the ClassApp web app (`https://web.classapp.com.br/graphql`).
+**Triage for ClassApp** (*Triagem para ClassApp* in Portuguese): apps for the ClassApp (classapp.com.br) school-communication platform that split an inbox into Important and Routine messages. They talk to the undocumented GraphQL endpoint of the ClassApp web app (`https://web.classapp.com.br/graphql`).
 
 - `android/`: native Android app (Kotlin, Compose, minSdk 26). See `android/README.md`.
 - `apple/`: native Mac app (Swift, SwiftUI, macOS 26+). See `apple/README.md`, above all "Layout", and the plan `docs/plans/mac-app.md`. `apple/TriageKit` is the part without screens, which a later iOS app can share.
@@ -29,6 +29,20 @@ cd apple && xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTr
 - Any API behavior discovered while working (value formats, undocumented fields, error quirks) goes into `docs/API.md` §10 of `classapp-lib`, marked live-verified or schema-only.
 - Android: get the client from `AppContainer.client()`, which keeps one per session. Wrap calls that change something on the server in `runToEnd` (`data/Clients.kt`), since the client cancels the request of a canceled coroutine. User-visible strings live in `res/values/strings.xml` and `res/values-pt-rBR/strings.xml`; keep both updated.
 - Mac: keep each feature in its folder in `apple/Mac`, with its own string catalog in `en` and `pt-BR`; the lists in `apple/Mac/App` get one line per feature. Change messages only through the queue of changes (`ChangeQueue`), never by calling the client from a view. Never fetch the content of an unread message ahead. Write nothing from a message to a log.
+
+## The app's name
+
+The visible name may have to change again, because a store can refuse it. Keep it in these places only, and take it from them elsewhere (`app_name` on Android, `.App.appName` and `$(APP_NAME)` on the Mac):
+
+- Android: `app_name` in `res/values*/strings.xml`, in `src/main` and in `src/debug`.
+- Mac: `APP_NAME` in `apple/Config/Project.xcconfig`, which also names the app's file; `CFBundleDisplayName` and `CFBundleName` in `apple/Mac/App/InfoPlist.xcstrings` and, for debug builds, `apple/Mac/Invented/InfoPlist.xcstrings`; and the name of the `.app` file in `project.pbxproj` and `ClassAppTriage.xcscheme`.
+- Documents: the titles of the three `README.md` files and of `docs/plans/mac-app.md`, the picture's text in `README.md`, the debug names in `android/README.md` and `apple/README.md`, the path under "Pictures" in `apple/README.md`, and "Overview" above.
+
+Never rename what installed copies depend on: the package name and bundle ID `com.rrgmc.classapptriage`, code names, this repository, and the release files `classapptriage-v*.apk` and `ClassAppTriage-*-mac.dmg`.
+
+Reserve names without "ClassApp": *School Message Triage* / *Triagem de Recados*, and *Inbox Sieve* / *Peneira de Recados*.
+
+The app is unofficial, and both apps say so in the sign-in and in About. Never write that ClassApp approved, knows about or supports it. The icon uses colors of its own, not those of ClassApp.
 
 ## CI
 

@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.DoneAll
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MarkEmailRead
 import androidx.compose.material.icons.filled.MarkEmailUnread
 import androidx.compose.material.icons.filled.MoreVert
@@ -83,6 +84,7 @@ import com.rrgmc.classapp.MessageStatus
 import com.rrgmc.classapp.triage.Category
 import com.rrgmc.classapptriage.R
 import com.rrgmc.classapptriage.notify.ImportantNotifier
+import com.rrgmc.classapptriage.ui.about.AboutDialog
 import com.rrgmc.classapptriage.ui.appContainer
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.formatElapsed
@@ -119,6 +121,7 @@ fun MessagesScreen(
     var pending by remember { mutableStateOf<PendingAction?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var editMax by remember { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
     val container = appContainer()
@@ -148,6 +151,8 @@ fun MessagesScreen(
         snackbar.showSnackbar(text)
         vm.dismissMessages()
     }
+
+    if (showAbout) AboutDialog(onClose = { showAbout = false })
 
     val visible = state.category(tab)
     val selected = state.important.plus(state.routine).filter { it.message.id in state.selection }
@@ -255,6 +260,11 @@ fun MessagesScreen(
                                     },
                                 )
                                 UpdateMenuItems(container.updates, onClose = { menuOpen = false })
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.action_about)) },
+                                    leadingIcon = { Icon(Icons.Filled.Info, null) },
+                                    onClick = { menuOpen = false; showAbout = true },
+                                )
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.log_out)) },
                                     leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, null) },

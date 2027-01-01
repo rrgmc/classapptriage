@@ -23,12 +23,18 @@ struct SignInView: View {
             VStack(spacing: 6) {
                 Text(isRenewing ? .Account.renewTitle : .App.appName)
                     .font(isRenewing ? .headline : .largeTitle.weight(.semibold))
+                    .multilineTextAlignment(.center)
                 Text(plain: explanation)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if case .needsCode = account.state { codeForm } else { passwordForm }
+            Text(.App.unofficial)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(width: 340)
         .padding(isRenewing ? 24 : 40)

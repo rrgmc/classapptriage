@@ -1,6 +1,8 @@
-# ClassApp Triage
+# Triage for ClassApp
 
-<img src="docs/icon.png" alt="ClassApp Triage icon" width="128" height="128">
+<img src="docs/icon.png" alt="Triage for ClassApp icon" width="128" height="128">
+
+*Triagem para ClassApp* in Portuguese. Until version 0.10 it was named *ClassApp Triage*.
 
 Apps that sort a [ClassApp](https://www.classapp.com.br) school-communication
 inbox into **Important** and **Routine** messages using editable rules. They

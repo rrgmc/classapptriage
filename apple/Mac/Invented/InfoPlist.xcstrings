@@ -8,13 +8,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ClassApp Triage (debug)"
+            "value" : "Triage for ClassApp (debug)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ClassApp Triagem (debug)"
+            "value" : "Triagem para ClassApp (debug)"
           }
         }
       }
@@ -26,13 +26,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ClassApp Triage (debug)"
+            "value" : "Triage for ClassApp (debug)"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ClassApp Triagem (debug)"
+            "value" : "Triagem para ClassApp (debug)"
           }
         }
       }

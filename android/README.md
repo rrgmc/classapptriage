@@ -1,4 +1,4 @@
-# ClassApp Triage (Android)
+# Triage for ClassApp (Android)
 
 Native Android app (Kotlin, Jetpack Compose, Material 3, Android 8.0+ / minSdk 26)
 that lists a ClassApp inbox, splits it into **Important** and **Routine**
@@ -85,6 +85,8 @@ Their version is `classapp` in `gradle/libs.versions.toml`.
   offers the download, and *Check for updates* there turns the check off. A build
   without a release version, such as a debug build, never checks. To try it, build
   with `-PappVersion=0.1.0`.
+- **About**: the messages screen's menu shows the version, and that the app is unofficial.
+  The sign-in screen says so too.
 - **Languages**: English and Brazilian Portuguese, following the device
   language (on Android 13+ it can also be chosen per app in system settings).
   The API `locale` follows the app language, so server messages match.
@@ -130,7 +132,7 @@ Keep the keystore and its passwords safe: Android only installs an update
 over an existing install when it is signed with the same key.
 
 Debug builds use the application id suffix `.debug` and the committed
-`debug.keystore`, so "ClassApp Triage (debug)" installs alongside the release
+`debug.keystore`, so "Triage for ClassApp (debug)" installs alongside the release
 app and debug APKs built anywhere update each other. Releases up to 0.7.0
 published the debug APK, which the release app does not update: export the
 rules, install the release app, sign in and import the rules, then uninstall

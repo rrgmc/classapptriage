@@ -45,10 +45,11 @@ struct MenuBarTests {
     @Test func theMenusHaveTheCommands() async throws {
         let items = try await items()
         let titles = Set(items.map(\.title))
+        let name = String(localized: .App.appName)
         let expected: [LocalizedStringResource] = [
             .Sync.syncNow, .Account.menuLogOut, .Account.menuSignIn, .Sidebar.important, .Sidebar.routine,
             .Actions.markRead, .Actions.markUnread, .Actions.delete, .Actions.markAllRead, .Actions.deleteAll,
-            .Messages.loadOlder, .App.help, .Reader.quickLookAttachment, .Reader.openInWeb, .Rules.newFromMessage,
+            .Messages.loadOlder, .App.about(name: name), .App.help(name: name), .Reader.quickLookAttachment, .Reader.openInWeb, .Rules.newFromMessage,
             .Search.find, .Sidebar.moments, .Moments.like, .Moments.playVideo, .Sharing.share, .Sharing.asText,
             .Sharing.copyText, .Printing.exportPDF, .Printing.print,
         ]

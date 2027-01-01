@@ -1,4 +1,4 @@
-# Plan: ClassApp Triage for the Mac
+# Plan: Triage for ClassApp, for the Mac
 
 A native Mac app in Swift that does what the Android app does and works the way other Mac apps do.
 The Android app (`android/`) is the reference for the features and their names. Apple's

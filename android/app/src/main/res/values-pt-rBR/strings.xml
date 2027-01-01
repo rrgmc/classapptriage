@@ -1,5 +1,7 @@
 <resources>
-    <string name="app_name">ClassApp Triagem</string>
+    <string name="app_name">Triagem para ClassApp</string>
+    <!-- On the sign-in screen and in About. -->
+    <string name="unofficial">Este app não é oficial. Ele não tem vínculo com o ClassApp.</string>
 
     <!-- Common -->
     <string name="cancel">Cancelar</string>
@@ -230,6 +232,12 @@
         <item quantity="many">%d curtidas</item>
         <item quantity="other">%d curtidas</item>
     </plurals>
+
+    <!-- About the app -->
+    <string name="action_about">Sobre</string>
+    <string name="about_version">Versão %1$s</string>
+    <string name="about_project">Página do projeto</string>
+    <string name="close">Fechar</string>
 
     <!-- Updates of the app -->
     <string name="update_title">A versão %1$s está disponível</string>

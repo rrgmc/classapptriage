@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C1A55A990000000000000004"
-               BuildableName = "ClassApp Triage.app"
+               BuildableName = "Triage for ClassApp.app"
                BlueprintName = "ClassAppTriageMac"
                ReferencedContainer = "container:ClassAppTriage.xcodeproj">
             </BuildableReference>
@@ -61,7 +61,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C1A55A990000000000000004"
-               BuildableName = "ClassApp Triage.app"
+               BuildableName = "Triage for ClassApp.app"
                BlueprintName = "ClassAppTriageMac"
                ReferencedContainer = "container:ClassAppTriage.xcodeproj">
             </BuildableReference>
@@ -84,7 +84,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "C1A55A990000000000000004"
-               BuildableName = "ClassApp Triage.app"
+               BuildableName = "Triage for ClassApp.app"
                BlueprintName = "ClassAppTriageMac"
                ReferencedContainer = "container:ClassAppTriage.xcodeproj">
             </BuildableReference>

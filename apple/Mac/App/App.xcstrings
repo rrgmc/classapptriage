@@ -1,38 +1,38 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "appName" : {
-      "comment" : "The name of the app",
+    "about" : {
+      "comment" : "The first item of the app's menu. The argument is the name of the app",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ClassApp Triage"
+            "value" : "About %(name)@"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ClassApp Triagem"
+            "value" : "Sobre %(name)@"
           }
         }
       }
     },
     "help" : {
-      "comment" : "The item of the Help menu, which opens the page of the project",
+      "comment" : "The item of the Help menu, which opens the page of the project. The argument is the name of the app",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ClassApp Triage Help"
+            "value" : "%(name)@ Help"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajuda do ClassApp Triagem"
+            "value" : "Ajuda de %(name)@"
           }
         }
       }
@@ -69,6 +69,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensagem"
+          }
+        }
+      }
+    },
+    "unofficial" : {
+      "comment" : "In the sign-in and in the About window",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This app is unofficial. It is not affiliated with ClassApp."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este app não é oficial. Ele não tem vínculo com o ClassApp."
           }
         }
       }
