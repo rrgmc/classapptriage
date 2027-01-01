@@ -91,10 +91,12 @@ Their version is `classapp` in `gradle/libs.versions.toml`.
   release. When that is newer, a notice shows what changed, once for each version,
   and *Download* opens the APK in the browser. The messages screen's menu also
   offers the download, and *Check for updates* there turns the check off. A build
-  without a release version, such as a debug build, never checks. To try it, build
-  with `-PappVersion=0.1.0`.
+  without a release version, such as a debug build, never checks, and neither does a
+  copy that Google Play installed. To try it, build with `-PappVersion=0.1.0`.
 - **About**: the messages screen's menu shows the version, and that the app is unofficial.
-  The sign-in screen says so too.
+  The sign-in screen says so too. *About* also opens the [privacy policy](https://rrgmc.github.io/classapptriage/privacy.html)
+  and the licenses of the libraries. Debug builds lack most of them: the plugin that collects them writes the
+  list into release builds only.
 - **Languages**: English and Brazilian Portuguese, following the device
   language (on Android 13+ it can also be chosen per app in system settings).
   The API `locale` follows the app language, so server messages match.
@@ -120,7 +122,9 @@ cd android
 ### Release builds
 
 Pushing a `v*` tag builds the APK signed with the release key and attaches it
-to the GitHub release as `classapptriage-v<version>.apk`. The workflow reads
+to the GitHub release as `classapptriage-v<version>.apk`, with a bundle for Google
+Play, `classapptriage-v<version>.aab` (see [`play/`](play/README.md)). The release
+fails when the two are not signed with the same key. The workflow reads
 four repository secrets, and fails when they are missing:
 
 | Secret | Value |

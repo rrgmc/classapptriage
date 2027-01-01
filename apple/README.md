@@ -121,7 +121,9 @@ Write a value after `=`. The system takes a separate word for a file to open.
 | `--demo` | Opens the demo. Use it with `--signed-out` |
 | `--new-rule` | Opens the editor with a rule from the selected message |
 | `--settings=1 --edit-rule` | Opens the last rule in the settings |
-| `--about` | A picture of the About window |
+| `--about`, `--licenses` | A picture of the About window, or of the licenses |
+| `--active` | Draws the window as if it had the focus |
+| `--demo-rules` | Starts with the rules of the demo, which also know the English messages |
 | `--quick-look` | A picture of Quick Look. The system draws the file itself, so the picture lacks it |
 | `--wait=5` | Seconds to wait before the picture |
 
