@@ -1,8 +1,8 @@
 # Google Play
 
-Texts, pictures and answers for Play Console. Nothing here has been sent. The answers follow Google's pages as
-they were on January 1, 2027, and the code of that day. Check them again when the app sends or stores something
-else. A question about permission, rights or trademarks has no answer here: the developer answers it.
+Texts, pictures and answers for Play Console. The answers follow Google's pages, the forms in Play Console and the
+code as they were on January 1, 2027. Check them again when the app sends or stores something else. A question about
+permission, rights or trademarks has no answer here: the developer answers it.
 
 ## Bundle and key
 
@@ -59,10 +59,11 @@ python3 android/play/screenshots.py emulator-5554 android/app/build/outputs/apk/
 
 Google's pages on [sign-in details](https://support.google.com/googleplay/android-developer/answer/15748846)
 and on [preparing for review](https://support.google.com/googleplay/android-developer/answer/9859455) ask for
-sign-in details in English that always work and can be used again. They do not mention a demo mode.
+sign-in details in English that always work and can be used again. They do not mention a demo mode, but the form in
+Play Console names demo accounts and a "guest mode" as valid.
 
-**Risk:** Google may reject the app because `demo` is not an account of the real service. The fixed login
-gives the form details that work, but the instructions say openly what it is.
+**Risk:** Google may still reject the app because `demo` is not an account of the real service. The form has a box to
+confirm that the details give full access. The instructions therefore say what the demo is and what it lacks.
 
 In *App content*, *App access*, choose that parts of the app are restricted, and add:
 
@@ -77,7 +78,8 @@ Instructions:
 > The app is unofficial and is not affiliated with ClassApp. The login "demo" with the password "demo" opens a
 > demo inside the app with invented messages. It is not a ClassApp account. "Try the demo" on the sign-in
 > screen does the same. The demo makes no network connection. It uses the same screens as the app with an
-> account. "Exit demo" returns to the sign-in. I cannot give you an account: only schools create them, and mine
+> account. It lacks only the real sign-in with its one-time code, and the links that open a message on ClassApp's
+> website. "Exit demo" returns to the sign-in. I cannot give you an account: only schools create them, and mine
 > contains private messages and photos of children.
 
 Before sending, the developer checks the last sentence, which nobody else has confirmed: only schools create accounts,
@@ -95,7 +97,7 @@ Play Console may limit the length of the instructions. Check the field before pa
 | Ads | No | The app has no advertising code |
 | Advertising ID, if asked | Not used | The release manifest has no `AD_ID` permission |
 | Access for reviewers | Part of the app is restricted | See *Access for reviewers* |
-| Content rating | No to every question | See *Content rating* |
+| Content rating | Yes to online content, no to everything else | See *Content rating* |
 | Target audience | 18 and over | See *Age* |
 | Data safety | Data is collected, none is shared (confirm) | See *Data safety* |
 | [Health](https://support.google.com/googleplay/android-developer/answer/14738291) | No health features | The app shows what a school sends, and has no function for health |
@@ -126,9 +128,13 @@ as shared too, for the same purposes. The store page then says that the app shar
 |---|---|---|
 | Does the app collect or share the listed types of data? | Yes | It sends the types below to ClassApp |
 | Is all of it encrypted in transit? | Yes | Requests go to `https://web.classapp.com.br`. Android blocks connections without encryption, and the app turns `http` pictures into `https` |
-| Ways to create an account | None | The app has a sign-in, no sign-up and no link to one |
-| Accounts from outside the app, if asked | Yes. They come from a school | See the facts to confirm under *Access for reviewers* |
+| Ways to create an account | The app creates no accounts | It has a sign-in, no sign-up and no link to one |
+| Accounts from outside the app | Yes, of the type *Other*, with the text below (confirm) | See the facts to confirm under *Access for reviewers* |
 | Can people ask for their data to be deleted? | No | The developer has no data to delete. Logging out deletes the session and the pictures on the phone. ClassApp and the school decide about theirs |
+
+The text about accounts from outside the app:
+
+> The user's school sets up their ClassApp account. This app can't create accounts.
 
 Declare these types as collected. None of them is processed only for a moment, because ClassApp keeps them.
 
@@ -169,6 +175,7 @@ Category: the one for all other apps, not games or social networks. The names ar
 
 | Subject | Answer | Reason |
 |---|---|---|
+| Online content | Yes | The app shows messages, pictures and files that it loads from ClassApp, and that are not part of the download |
 | Violence, sex, strong language, drugs, gambling | No | The app has no such content of its own. It shows what a school sends |
 | [Exchange of content between people](https://support.google.com/googleplay/android-developer/answer/6161115) | No | Google asks whether people freely exchange content they made. Here they read, answer polls and like, and cannot write anything |
 | [Social network or forum](https://support.google.com/googleplay/android-developer/answer/6159973) | No | It is not the purpose of the app |
