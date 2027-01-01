@@ -22,7 +22,7 @@ android {
     defaultConfig {
         applicationId = "com.rrgmc.classapptriage"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersion
     }
@@ -48,7 +48,7 @@ android {
 
     buildTypes {
         debug {
-            // Installs next to the release app ("ClassApp Triage (debug)").
+            // Installs next to the release app. Its name ends in "(debug)": src/debug/res.
             applicationIdSuffix = ".debug"
         }
         release {
