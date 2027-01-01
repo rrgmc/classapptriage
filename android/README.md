@@ -30,6 +30,14 @@ Their version is `classapp` in `gradle/libs.versions.toml`.
   shown only when no token is stored (first run, after *Log out*, or after the
   server rejects the stored token with HTTP 401 — then it says the session
   expired, prefills the last email/phone and keeps the selected inbox).
+- **Demo**: *Try the demo* on the sign-in screen opens the app with invented
+  messages, and so does the login `demo` with the password `demo`. A server
+  inside the app answers every request, and a request to any other address fails,
+  so the demo never connects to ClassApp. It has its own settings and rules, which
+  *Exit demo* deletes. A new message arrives after 30 seconds, to show a
+  notification. The messages come from
+  `apple/TriageKit/Sources/InventedClassApp/Resources/demo`, which the Mac app
+  uses too.
 - **Inbox picker** from the logged-in user's entities (remembered; switchable
   from the menu).
 - **Message list** with Important / Routine tabs, showing sender, label, age (hours or days)

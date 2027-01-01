@@ -49,7 +49,8 @@ xcodebuild build -project ClassAppTriage.xcodeproj -scheme ClassAppTriage -deriv
 
 The scheme starts the debug build with `--invented`. The app then uses a server in memory, with invented
 messages, polls and moments. It never connects to ClassApp, and never reads the Keychain or the data of
-the real app. Tests always run this way. Release builds do not contain the server.
+the real app. Tests always run this way. Release builds contain the server for the demo, but not the
+arguments, the menu and the faults below.
 
 Without `--invented`, a debug build connects to ClassApp.
 
@@ -117,13 +118,23 @@ Write a value after `=`. The system takes a separate word for a file to open.
 | `--too-late` | Shows the notice for an Undo that came too late |
 | `--settings=0` | A picture of the settings, with the pane at this position |
 | `--search=clara`, `--search-mailbox` | Searches the inbox, or only the mailbox |
+| `--demo` | Opens the demo. Use it with `--signed-out` |
 | `--new-rule` | Opens the editor with a rule from the selected message |
 | `--settings=1 --edit-rule` | Opens the last rule in the settings |
 | `--about` | A picture of the About window |
 | `--quick-look` | A picture of Quick Look. The system draws the file itself, so the picture lacks it |
 | `--wait=5` | Seconds to wait before the picture |
 
-`InventedMessages.swift` lists the ids of the messages and what they contain.
+`TriageKit/Sources/InventedClassApp/Resources/demo/content.json` has the messages, with their ids, and the
+files are next to it. The Android app reads the same folder.
+
+## Demo
+
+*Try the demo* on the sign-in opens the app with the same invented messages, in every build. The login
+`demo` with the password `demo` does the same. `AppHost` chooses whether the windows show the real app or
+the demo, and `DemoSession` is the demo. It has its own folder, settings and rules, which *Exit Demo*
+deletes. It opens no connection, never reads the Keychain, and looks for no updates. Links in messages
+still open the browser.
 
 ## Icon
 
@@ -210,7 +221,7 @@ keep working.
 apple/
   TriageKit/                 Swift package for macOS and iOS, without screens
     Sources/TriageKit/       session, storage, sync, queue of changes, rules file
-    Sources/InventedClassApp/  the server with invented data, only in debug builds
+    Sources/InventedClassApp/  the server with invented data, for the demo and the tests
     Tests/TriageKitTests/
   Mac/                       the Mac app, one folder per feature
   MacTests/
