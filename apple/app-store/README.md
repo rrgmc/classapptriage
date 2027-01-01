@@ -1,7 +1,36 @@
 # Mac App Store
 
-Texts for App Store Connect. Nothing here has been sent. The privacy, age, category, encryption and rights
-answers are not written yet.
+Texts and pictures for App Store Connect. Nothing here has been sent. The privacy, age, category, encryption
+and rights answers are not written yet.
+
+## Listing
+
+`listing/<language>` has the texts. Apple's limits are 30 characters for
+[`name.txt` and `subtitle.txt`](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information),
+and 170 for `promotional-text.txt`, 4,000 for `description.txt` and 100 bytes for `keywords.txt`
+([version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information)).
+`wc -c` counts bytes:
+
+```sh
+for f in apple/app-store/listing/*/*.txt; do printf '%s ' "$f"; python3 -c 'import sys; print(len(open(sys.argv[1], encoding="utf-8").read().strip()))' "$f"; done
+```
+
+The subtitle and the keywords must not name ClassApp, and no text may name another mobile platform (guidelines
+[2.3.7 and 2.3.10](https://developer.apple.com/app-store/review/guidelines/#2.3)).
+
+| Field | Value |
+|---|---|
+| Privacy policy, English | <https://rrgmc.github.io/classapptriage/privacy.html> |
+| Privacy policy, Portuguese | <https://rrgmc.github.io/classapptriage/privacy-pt-BR.html> |
+| Support URL | <https://github.com/rrgmc/classapptriage/issues>. Apple wants a page that leads to contact information: the developer decides whether this is enough |
+| Copyright | The developer fills it in |
+| Screenshots | `screenshots/<language>`, 2880x1800, in the order of their numbers |
+
+Every school, person and message in the pictures is invented. To take them again, with a debug build:
+
+```sh
+bash apple/app-store/screenshots.sh "apple/DerivedData/Build/Products/Debug/Triage for ClassApp.app"
+```
 
 ## Request to accept the demo mode
 

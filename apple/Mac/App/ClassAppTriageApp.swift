@@ -19,6 +19,12 @@ struct ClassAppTriageApp: App {
         .defaultSize(width: 1100, height: 700)
         .commands { MenuBar(app: app) }
 
+        Window(Text(.About.licenses), id: LicensesWindow.id) { LicensesWindow() }
+            .windowResizability(.contentMinSize)
+            .commandsRemoved()
+            .defaultLaunchBehavior(.suppressed)
+            .restorationBehavior(.disabled)
+
         Settings {
             SettingsWindow()
                 .environment(app)

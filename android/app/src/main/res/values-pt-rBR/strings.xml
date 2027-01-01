@@ -242,6 +242,10 @@
     <string name="action_about">Sobre</string>
     <string name="about_version">Versão %1$s</string>
     <string name="about_project">Página do projeto</string>
+    <string name="privacy_policy">Política de privacidade</string>
+    <string name="privacy_policy_address">https://rrgmc.github.io/classapptriage/privacy-pt-BR.html</string>
+    <string name="licenses">Licenças</string>
+    <string name="licenses_explanation">Este app contém estas bibliotecas. Toque em uma para ler a licença.</string>
     <string name="close">Fechar</string>
 
     <!-- Updates of the app -->

@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.content.res.Resources
 import androidx.core.net.toUri
+import coil3.imageLoader
 import com.rrgmc.classapp.ClassAppClient
 import com.rrgmc.classapptriage.data.MemorySessionStore
 import com.rrgmc.classapptriage.data.RulesStore
@@ -20,13 +21,18 @@ import com.rrgmc.classapptriage.demo.DemoServer
 import com.rrgmc.classapptriage.notify.ImportantNotifier
 import com.rrgmc.classapptriage.notify.NotifyState
 import com.rrgmc.classapptriage.share.MessageSharer
+import com.rrgmc.classapptriage.updates.InstallSource
 import com.rrgmc.classapptriage.updates.ManifestSource
 import com.rrgmc.classapptriage.updates.PreferencesUpdateStore
 import com.rrgmc.classapptriage.updates.Updates
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.util.TimeZone
 
 /**
@@ -44,7 +50,7 @@ class AppContainer(
     val settings = if (demo == null) SettingsStore(app) else SettingsStore(app, Demo.SETTINGS)
     val notifyState = if (demo == null) NotifyState(app) else NotifyState(app, Demo.NOTIFY)
     val sharer = if (demo == null) MessageSharer(app) else MessageSharer(app, demo.server.httpClient)
-    val updates = if (demo == null) {
+    val updates = if (demo == null && !InstallSource.isGooglePlay(app)) {
         Updates(
             scope = MainScope(),
             store = PreferencesUpdateStore(app),
@@ -80,6 +86,8 @@ class AppContainer(
         val intent = Intent(Intent.ACTION_VIEW)
         return if (mimetype.isNullOrBlank()) intent.setData(uri.toUri()) else intent.setDataAndType(uri.toUri(), mimetype)
     }
+
+    private val cleanup = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _sessionExpired = MutableStateFlow(false)
 
@@ -125,6 +133,14 @@ class AppContainer(
         ImportantNotifier.cancel(app)
         notifyState.clear()
         sharer.clear()
+        clearPictures()
+    }
+
+    /** Deletes the pictures that were shown, which can be those of children. */
+    private fun clearPictures() {
+        val loader = app.imageLoader
+        loader.memoryCache?.clear()
+        cleanup.launch { loader.diskCache?.clear() }
     }
 
     /**

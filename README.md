@@ -28,12 +28,16 @@ Android and a `.dmg` file for the Mac.
 
 ## Privacy
 
+The [privacy policy](https://rrgmc.github.io/classapptriage/privacy.html)
+([português](https://rrgmc.github.io/classapptriage/privacy-pt-BR.html)) has the details.
+
 You log in with your own ClassApp credentials. The apps talk only to ClassApp's
 servers, the hosts that serve message attachments and, to check for updates, GitHub.
 That check runs once a day, sends only the app's name and version, and can be turned
-off in each app. The apps never save the password. There is no analytics or tracking.
+off in each app. A copy from Google Play does not do it. The apps never save the password. There is no analytics or tracking.
 
-- **Android:** only the session token is stored, encrypted on the device.
+- **Android:** the session token is stored, encrypted on the device. Messages are not
+  stored. Pictures that were shown stay in a cache until you log out.
 - **Mac:** the session token is stored in the Keychain. The app also keeps the
   loaded messages, pictures and attachments on the Mac, so that you can read them
   without a connection. They stay in the app's own folder, outside of backups, until

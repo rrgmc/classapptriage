@@ -15,12 +15,14 @@ struct AboutMenuItem: View {
     static func open() {
         let style = NSMutableParagraphStyle()
         style.alignment = .center
-        let credits = NSAttributedString(
-            string: String(localized: .App.unofficial),
-            attributes: [
-                .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
-                .foregroundColor: NSColor.labelColor, .paragraphStyle: style,
-            ])
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: NSFont.systemFont(ofSize: NSFont.smallSystemFontSize),
+            .foregroundColor: NSColor.labelColor, .paragraphStyle: style,
+        ]
+        let credits = NSMutableAttributedString(string: String(localized: .App.unofficial) + "\n", attributes: attributes)
+        credits.append(NSAttributedString(
+            string: String(localized: .About.privacyPolicy),
+            attributes: attributes.merging([.link: PrivacyPolicy.url]) { $1 }))
         NSApp.orderFrontStandardAboutPanel(options: [.credits: credits])
     }
 }

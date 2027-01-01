@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -102,6 +101,7 @@ fun MessagesScreen(
     onSwitchInbox: () -> Unit,
     onRules: () -> Unit,
     onMoments: () -> Unit,
+    onLicenses: () -> Unit,
     onCreateRule: (RuleDraft) -> Unit,
     onOpen: (Long) -> Unit,
 ) {
@@ -152,7 +152,12 @@ fun MessagesScreen(
         vm.dismissMessages()
     }
 
-    if (showAbout) AboutDialog(onClose = { showAbout = false })
+    if (showAbout) {
+        AboutDialog(
+            onLicenses = { showAbout = false; onLicenses() },
+            onClose = { showAbout = false },
+        )
+    }
 
     val visible = state.category(tab)
     val selected = state.important.plus(state.routine).filter { it.message.id in state.selection }
@@ -417,7 +422,9 @@ private fun LoadMore(loading: Boolean, onClick: () -> Unit) {
 /** "Important (81)" with a badge showing the unread count when known and nonzero. */
 @Composable
 private fun TabTitle(@StringRes id: Int, total: Int, unread: Int?) {
-    BadgedBox(badge = { if (unread != null && unread > 0) Badge { Text(unread.toString()) } }) {
+    // Not a BadgedBox, which draws the badge over the total.
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(id, total))
+        if (unread != null && unread > 0) Badge { Text(unread.toString()) }
     }
 }

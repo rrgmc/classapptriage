@@ -1,0 +1,2 @@
+- Android: logging out now also deletes the pictures that the app had shown.
+- Android: the number of unread messages no longer covers the total in the tabs *Important* and *Routine*.

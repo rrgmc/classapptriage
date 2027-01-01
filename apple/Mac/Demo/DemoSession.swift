@@ -26,9 +26,14 @@ final class DemoSession {
             folder: Self.folders.appending(path: UUID().uuidString), defaults: UserDefaults(suiteName: Self.suite)!,
             tokenStore: MemoryTokenStore(InventedServer.signedIn))
         environment.clientConfiguration.locale = AppModel.serverLanguage
+        Self.saveRules(in: environment)
         model = AppModel(environment: environment, isDemo: true)
-        try? model.services.rules.save(InventedServer.demoRules)
         model.services.settings.selectedMailbox = Mailbox(inboxID: inboxID, kind: .important)
+    }
+
+    /// Before there is a model: the list in the settings reads the rules only once.
+    static func saveRules(in environment: TriageEnvironment) {
+        try? RulesStore(folder: environment.folder.appending(path: "Rules")).save(InventedServer.demoRules)
     }
 
     /// The school whose messages are in the language of the app.

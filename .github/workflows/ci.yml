@@ -39,6 +39,8 @@ jobs:
   changes:
     uses: RangelReale/personal-ai-rules/.github/workflows/changes.yml@v1.16.0
     with:
+      # Texts and pictures for the stores.
+      ignore: android/play apple/app-store
       components: |
         android: android
         apple: apple
@@ -152,6 +154,52 @@ jobs:
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
       ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+  # On a v* tag: the same version as a bundle for Google Play. It fails when the bundle does not carry the
+  # key of the APK. update.json never lists it, because the apps cannot install a bundle.
+  release-bundle:
+    needs: [release-check, release-apk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-android
+          path: apk
+      - name: Build, sign and check the bundle
+        env:
+          VERSION: ${{ needs.release-check.outputs.version }}
+          NAME: ${{ github.event.repository.name }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SIGNING_STORE_FILE: ${{ runner.temp }}/release.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          (umask 077; printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$SIGNING_STORE_FILE")
+          unset KEYSTORE_BASE64
+          (cd android && ./gradlew --no-daemon bundleRelease "-PappVersion=$VERSION")
+          bundle="android/app/build/outputs/bundle/release/ClassAppTriage-$VERSION-release.aab"
+          bash android/check-bundle.sh "apk/$NAME-v$VERSION.apk" "$bundle"
+          mkdir -p dist
+          cp "$bundle" "dist/$NAME-v$VERSION.aab"
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-bundle
+          path: dist/*.aab
+          if-no-files-found: error
+          retention-days: 7
 
   # On a v* tag: whether the secrets for the Mac app are there. With none of them, the release goes on
   # without the Mac app. With only some of them, it fails. apple/README.md describes them.
@@ -273,16 +321,17 @@ jobs:
           retention-days: 7
 
   # Publishes the release once everything passed on the tag: a prerelease for -rc.N, notes from
-  # CHANGELOG.md's section for the version, and the artifacts release-* attached: the signed APK and
-  # the Mac app. It also attaches update.json. A job that needs a skipped one is skipped too, unless its `if` has a status function.
+  # CHANGELOG.md's section for the version, and the artifacts release-* attached: the signed APK,
+  # the bundle for Google Play and the Mac app. It also attaches update.json. A job that needs a skipped one is skipped too, unless its `if` has a status function.
   # The Mac app may only be missing when its secrets are.
   release:
-    needs: [release-check, android, release-apk, mac-test, mac-package, mac-secrets, mac-release]
+    needs: [release-check, android, release-apk, release-bundle, mac-test, mac-package, mac-secrets, mac-release]
     if: >-
       !cancelled()
       && needs.release-check.result == 'success'
       && needs.android.result == 'success'
       && needs.release-apk.result == 'success'
+      && needs.release-bundle.result == 'success'
       && needs.mac-test.result == 'success'
       && needs.mac-package.result == 'success'
       && (needs.mac-release.result == 'success' || needs.mac-secrets.outputs.ready == 'false')
@@ -309,6 +358,7 @@ jobs:
       - changelog
       - release-check
       - release-apk
+      - release-bundle
       - mac-secrets
       - mac-release
       - release

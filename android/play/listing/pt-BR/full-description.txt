@@ -1,0 +1,34 @@
+Este app não é oficial. Ele não tem vínculo com o ClassApp. Você precisa ter a sua própria conta do ClassApp, ou pode ver a demonstração sem uma conta.
+
+As escolas enviam muitas mensagens. A maioria é de rotina: cardápios, relatórios do dia, fotos. Algumas precisam de resposta hoje. Este app separa a sua caixa de entrada em Importantes e Rotina, para você ver essas primeiro.
+
+IMPORTANTES E ROTINA
+• Cada mensagem mostra qual regra a classificou.
+• Marque todas as mensagens de rotina como lidas, ou exclua todas, de uma vez.
+• Selecione várias mensagens para marcar ou excluir juntas.
+
+SUAS PRÓPRIAS REGRAS
+• Separe por remetente, por etiqueta ou por palavras do título.
+• Crie uma regra a partir de uma mensagem.
+• Exporte as suas regras para um arquivo e importe em outro aparelho.
+
+LEIA E RESPONDA
+• Abra as mensagens com imagens, anexos e relatórios.
+• Responda às enquetes.
+• Veja as fotos e os vídeos da escola e curta.
+• Compartilhe uma mensagem como texto, imagens ou PDF.
+
+NOTIFICAÇÕES
+• O app procura novas mensagens importantes cerca de uma vez por hora e avisa só sobre elas.
+• Você pode desligar isso.
+
+PRIVACIDADE
+• O app fala diretamente com o ClassApp. O autor não recebe nada.
+• Sem anúncios e sem estatísticas de uso.
+• O app não guarda a sua senha. O token de acesso fica criptografado no celular.
+
+O app é gratuito e de código aberto: https://github.com/rrgmc/classapptriage
+
+Ele usa um serviço que o autor não controla, então pode parar de funcionar quando esse serviço mudar.
+
+A escola, as pessoas e as mensagens das imagens são inventadas.

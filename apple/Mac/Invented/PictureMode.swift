@@ -47,6 +47,13 @@
                 }
                 window = about
             }
+            if InventedMode.has("--licenses") {
+                NSApp.mainMenu?.items.last?.submenu?.items.first { $0.title == String(localized: .About.licenses) }
+                    .map { _ = NSApp.sendAction($0.action!, to: $0.target, from: $0) }
+                guard let licenses = await self.window(where: { $0.identifier?.rawValue.contains(LicensesWindow.id) == true })
+                else { return finish("The licenses did not open") }
+                window = licenses
+            }
             if InventedMode.has("--quick-look") {
                 guard let file = app.window.preview.target else { return finish("The message has no attachment") }
                 app.window.preview.toggle(file)
@@ -56,6 +63,7 @@
                 window = panel
             }
             try? await Task.sleep(for: .seconds(InventedMode.value(of: "--wait").flatMap(Double.init) ?? 1.5))
+            if InventedMode.has("--active") { await QuietWindows.lookActive(window) }
             do {
                 FileHandle.standardOutput.write(try await picture(of: window))
                 finish(nil)
