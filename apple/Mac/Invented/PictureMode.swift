@@ -78,7 +78,8 @@
                 app.services.sync.sync()
                 await app.services.sync.waitUntilDone()
             }
-            let inbox = InventedMode.value(of: "--inbox").flatMap { Int($0) } ?? InventedContent.inboxIDs[0]
+            let inbox = InventedMode.value(of: "--inbox").flatMap { Int($0) } 
+                ?? AppHost.shared.demo?.inboxID ?? InventedContent.inboxIDs[0]
             let kind = InventedMode.value(of: "--mailbox").flatMap(MailboxKind.init(rawValue:))
             if app.services.library.inbox(inbox) != nil {
                 app.window.mailbox = Mailbox(inboxID: inbox, kind: kind ?? .important)
