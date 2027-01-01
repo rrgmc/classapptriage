@@ -44,6 +44,11 @@
 			path = MacTests;
 			sourceTree = "<group>";
 		};
+		C1A55A99000000000000002F /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -69,6 +74,7 @@
 			children = (
 				C1A55A990000000000000006 /* Mac */,
 				C1A55A990000000000000007 /* MacTests */,
+				C1A55A99000000000000002F /* Shared */,
 				C1A55A99000000000000002E /* TriageKit */,
 				C1A55A990000000000000008 /* Config */,
 				C1A55A990000000000000003 /* Products */,
@@ -112,6 +118,7 @@
 			);
 			fileSystemSynchronizedGroups = (
 				C1A55A990000000000000006 /* Mac */,
+				C1A55A99000000000000002F /* Shared */,
 			);
 			name = ClassAppTriageMac;
 			packageProductDependencies = (

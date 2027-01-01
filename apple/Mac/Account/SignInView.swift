@@ -24,7 +24,7 @@ struct SignInView: View {
                 Text(isRenewing ? .Account.renewTitle : .App.appName)
                     .font(isRenewing ? .headline : .largeTitle.weight(.semibold))
                     .multilineTextAlignment(.center)
-                Text(plain: explanation)
+                Text(plain: account.signInExplanation(isRenewing: isRenewing))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
@@ -55,28 +55,12 @@ struct SignInView: View {
         .onChange(of: password) { _, new in if !new.isEmpty { account.dismissProblem() } }
         .onChange(of: code) { _, new in if !new.isEmpty { account.dismissProblem() } }
         .onChange(of: account.problem) { _, problem in announce(problem) }
-        .alert(Text(.Account.replaceTitle), isPresented: isAskingToReplace, presenting: account.replacement) { _ in
-            Button(.Account.replaceConfirm, role: .destructive) { Task { await account.answerReplacement(true) } }
-            Button(.Account.cancel, role: .cancel) { Task { await account.answerReplacement(false) } }
-        } message: { replacement in
-            Text(plain: .Account.replaceMessage(count: replacement.waitingChanges))
-        }
+        .modifier(ReplaceAccountQuestion(account: account))
     }
 
     /// Nil while a real session or a one-time code waits.
     private var startDemo: (() -> Void)? {
         isRenewing || account.state != .signedOut ? nil : app.startDemo
-    }
-
-    private var explanation: LocalizedStringResource {
-        if case .needsCode(let contact, _) = account.state {
-            return account.didResendCode ? .Account.codeResent(address: contact.address) : .Account.codeSent(address: contact.address)
-        }
-        return isRenewing ? .Account.renewExplanation : .Account.explanation
-    }
-
-    private var isAskingToReplace: Binding<Bool> {
-        Binding { account.replacement != nil } set: { _ in }
     }
 
     // MARK: - Password
@@ -170,19 +154,6 @@ struct SignInView: View {
 
     private func announce(_ problem: SignInProblem?) {
         if let problem { AccessibilityNotification.Announcement(problem.text).post() }
-    }
-}
-
-extension SignInProblem {
-    /// The words of the server are already in the language of the app.
-    var text: String {
-        switch self {
-        case .server(let message): message
-        case .noConnection: String(localized: .Account.problemConnection)
-        case .unexpectedAnswer: String(localized: .Account.problemServer)
-        case .keychain: String(localized: .Account.problemKeychain)
-        case .storage: String(localized: .Account.problemStorage)
-        }
     }
 }
 

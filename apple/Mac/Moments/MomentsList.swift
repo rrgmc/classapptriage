@@ -9,10 +9,11 @@ struct MomentsList: View {
     var body: some View {
         if let feed = window.momentsFeed {
             VStack(spacing: 0) {
-                SyncNotice(window: window).layoutPriority(1)
+                ActionsNotice(window: window).layoutPriority(1)
+                SyncNotice(services: window.services, inbox: window.inbox) { window.isSigningIn = true }.layoutPriority(1)
                 MomentsFeedView(window: window, moments: window.moments, feed: feed)
             }
-            .navigationTitle(Text(.Sidebar.moments))
+            .navigationTitle(Text(.Mailboxes.moments))
             .navigationSubtitle(Text(verbatim: window.inbox?.inbox.fullname ?? ""))
             // Each inbox starts at its top.
             .id(feed.inboxID)
