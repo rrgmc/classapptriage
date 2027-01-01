@@ -63,6 +63,7 @@
                 window = panel
             }
             try? await Task.sleep(for: .seconds(InventedMode.value(of: "--wait").flatMap(Double.init) ?? 1.5))
+            if InventedMode.has("--active") { await QuietWindows.lookActive(window) }
             do {
                 FileHandle.standardOutput.write(try await picture(of: window))
                 finish(nil)

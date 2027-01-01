@@ -36,6 +36,7 @@ struct DemoTests {
         let demo = try await startDemo()
         #expect(host.app === demo.model)
         #expect(demo.model.window.mailbox?.inboxID == demo.inboxID)
+        #expect(demo.model.rules.editor.rules(in: .routine).map(\.rule) == InventedServer.demoRules.routine)
         for inbox in demo.model.services.library.inboxes {
             #expect(inbox.important.contains { $0.message.surveysCount > 0 })
             #expect(!inbox.routine.isEmpty)

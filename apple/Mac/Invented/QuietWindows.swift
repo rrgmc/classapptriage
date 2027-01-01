@@ -47,6 +47,23 @@
             }
         }
 
+        /// Draws a window as if it had the focus, which it never takes.
+        static func lookActive(_ window: NSWindow) async {
+            exchange(NSApplication.self, [(#selector(getter: NSApplication.isActive), #selector(NSApplication.pictureIsActive))])
+            exchange(
+                NSWindow.self,
+                [
+                    (#selector(getter: NSWindow.isKeyWindow), #selector(NSWindow.pictureIsActive)),
+                    (#selector(getter: NSWindow.isMainWindow), #selector(NSWindow.pictureIsActive)),
+                ])
+            NotificationCenter.default.post(name: NSApplication.didBecomeActiveNotification, object: NSApp)
+            NotificationCenter.default.post(name: NSWindow.didBecomeMainNotification, object: window)
+            NotificationCenter.default.post(name: NSWindow.didBecomeKeyNotification, object: window)
+            window.becomeMain()
+            window.becomeKey()
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+
         /// Lets one corner of a window touch the screen, one point wide. The system takes no picture of a window
         /// that is outside the screens.
         static func prepareForPicture(_ window: NSWindow) async {
@@ -68,10 +85,13 @@
     extension NSApplication {
         @objc fileprivate func quietActivateAlone() {}
         @objc fileprivate func quietActivate(ignoringOtherApps flag: Bool) {}
+        @objc fileprivate func pictureIsActive() -> Bool { true }
     }
 
     /// Each method calls the original one, which has its name after the exchange.
     extension NSWindow {
+        @objc fileprivate func pictureIsActive() -> Bool { true }
+
         /// A sheet follows its window.
         private var staysAway: Bool { sheetParent == nil && QuietWindows.cornerWindow != self }
 

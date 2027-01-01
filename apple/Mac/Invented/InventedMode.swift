@@ -47,6 +47,7 @@
             environment.clientConfiguration.locale = AppModel.serverLanguage
             environment.updates = value(of: "--update").map(inventedUpdate)
             if !has("--signed-out") { AppSettings(defaults: environment.defaults).lastLogin = InventedServer.signedIn.login }
+            if has("--demo-rules") { DemoSession.saveRules(in: environment) }
             return environment
         }
 
