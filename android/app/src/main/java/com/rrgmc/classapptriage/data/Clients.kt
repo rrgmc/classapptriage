@@ -1,6 +1,7 @@
 package com.rrgmc.classapptriage.data
 
 import com.rrgmc.classapp.ClassAppClient
+import com.rrgmc.classapptriage.demo.DemoServer
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -11,6 +12,12 @@ private const val USER_AGENT = "classapptriage-android/1.0"
 /** Creates a client; without a [token] it is only for the login flow. */
 fun newClient(token: String?, locale: String, tzOffset: Int) =
     ClassAppClient(token, locale = locale, tzOffset = tzOffset, userAgent = USER_AGENT)
+
+/** A client that only reaches the server of the demo. */
+fun demoClient(server: DemoServer, token: String?, locale: String, tzOffset: Int) = ClassAppClient(
+    token, httpClient = server.httpClient, endpoint = DemoServer.ENDPOINT, locale = locale, tzOffset = tzOffset,
+    userAgent = USER_AGENT,
+)
 
 /**
  * Keeps the client of the current session. A client remembers that the server

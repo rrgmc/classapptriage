@@ -2,9 +2,9 @@ package com.rrgmc.classapptriage.ui
 
 import android.content.res.Resources
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.core.graphics.toColorInt
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -13,13 +13,14 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.rrgmc.classapp.ClassAppException
 import com.rrgmc.classapptriage.AppContainer
-import com.rrgmc.classapptriage.ClassAppTriageApp
 import com.rrgmc.classapptriage.R
 import java.io.IOException
 
-/** The app-wide [AppContainer]. */
+/** The container that the screens use: that of the real account or of the demo. */
+val LocalAppContainer = staticCompositionLocalOf<AppContainer> { error("no container") }
+
 @Composable
-fun appContainer(): AppContainer = (LocalContext.current.applicationContext as ClassAppTriageApp).container
+fun appContainer(): AppContainer = LocalAppContainer.current
 
 /** Creates a view model that receives the [AppContainer]. */
 @Composable

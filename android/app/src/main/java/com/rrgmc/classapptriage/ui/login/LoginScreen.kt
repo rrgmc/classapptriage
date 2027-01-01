@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -53,6 +54,7 @@ import com.rrgmc.classapp.Contact
 import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.R
 import com.rrgmc.classapptriage.data.Session
+import com.rrgmc.classapptriage.demo.Demo
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.userMessage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -90,7 +92,18 @@ class LoginViewModel(private val container: AppContainer) : ViewModel() {
     /** Codes may contain letters and digits; case is kept, whitespace dropped. */
     fun onCode(v: String) = _state.update { it.copy(code = v.filterNot(Char::isWhitespace), error = null) }
 
-    fun submitPassword() = run {
+    fun submitPassword() {
+        val s = _state.value
+        if (Demo.isLogin(s.login, s.password)) startDemo() else signIn()
+    }
+
+    fun startDemo() {
+        if (_state.value.loading) return
+        _state.value = LoginState(login = container.settings.lastLogin)
+        container.startDemo()
+    }
+
+    private fun signIn() = run {
         val s = _state.value
         val contact = Contact.parse(s.login)
         val client = container.loginClient
@@ -282,6 +295,17 @@ fun LoginScreen() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
+            // It stays in the background: most people have an account.
+            if (!state.awaitingCode) {
+                TextButton(onClick = vm::startDemo, enabled = !state.loading) {
+                    Text(
+                        stringResource(R.string.demo_start),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodySmall,
+                        textDecoration = TextDecoration.Underline,
+                    )
+                }
+            }
         }
     }
 }

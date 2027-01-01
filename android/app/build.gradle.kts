@@ -46,6 +46,13 @@ android {
         }
     }
 
+    // The invented messages and files of the demo, which the Mac app owns.
+    val demoFiles = "../../apple/TriageKit/Sources/InventedClassApp/Resources"
+    sourceSets {
+        getByName("main").assets.directories.add(demoFiles)
+        getByName("test").resources.directories.add(demoFiles)
+    }
+
     buildTypes {
         debug {
             // Installs next to the release app. Its name ends in "(debug)": src/debug/res.

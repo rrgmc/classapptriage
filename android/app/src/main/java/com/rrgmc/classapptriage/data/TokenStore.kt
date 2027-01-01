@@ -24,18 +24,39 @@ data class Session(
     val login: String = "",
 )
 
+/** Where the login session is kept. */
+interface SessionStore {
+    val session: StateFlow<Session?>
+    fun save(session: Session)
+    fun clear()
+}
+
+/** Keeps the session of the demo, which belongs to no account, until the app ends. */
+class MemorySessionStore(session: Session) : SessionStore {
+    private val _session = MutableStateFlow<Session?>(session)
+    override val session: StateFlow<Session?> = _session.asStateFlow()
+
+    override fun save(session: Session) {
+        _session.value = session
+    }
+
+    override fun clear() {
+        _session.value = null
+    }
+}
+
 /**
  * Stores the [Session] encrypted with an AES-256-GCM key kept in the Android
  * Keystore (non-exportable), with the ciphertext in private SharedPreferences.
  * If the key becomes unusable (e.g. app data restored on another device), the
  * stored session is discarded and the user logs in again.
  */
-class TokenStore(context: Context) {
+class TokenStore(context: Context) : SessionStore {
     private val prefs = context.getSharedPreferences("auth", Context.MODE_PRIVATE)
     private val _session = MutableStateFlow(load())
-    val session: StateFlow<Session?> = _session.asStateFlow()
+    override val session: StateFlow<Session?> = _session.asStateFlow()
 
-    fun save(session: Session) {
+    override fun save(session: Session) {
         val plain = Json.encodeToString(Session.serializer(), session).toByteArray(Charsets.UTF_8)
         val cipher = Cipher.getInstance(TRANSFORMATION).apply { init(Cipher.ENCRYPT_MODE, key()) }
         val blob = cipher.iv + cipher.doFinal(plain)
@@ -43,7 +64,7 @@ class TokenStore(context: Context) {
         _session.value = session
     }
 
-    fun clear() {
+    override fun clear() {
         prefs.edit { remove(KEY_SESSION) }
         _session.value = null
     }

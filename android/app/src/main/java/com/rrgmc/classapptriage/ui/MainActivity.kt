@@ -7,16 +7,19 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.rrgmc.classapptriage.ClassAppTriageApp
+import com.rrgmc.classapptriage.demo.WithDemoBar
 import com.rrgmc.classapptriage.notify.ImportantNotifier
 import com.rrgmc.classapptriage.ui.entity.EntityPickerScreen
 import com.rrgmc.classapptriage.ui.login.LoginScreen
@@ -47,7 +50,7 @@ class MainActivity : ComponentActivity() {
     /** Also on each return to the app, which can stay open for days. */
     override fun onStart() {
         super.onStart()
-        (application as ClassAppTriageApp).container.updates.checkIfDue()
+        (application as ClassAppTriageApp).shown.value.updates.checkIfDue()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -64,14 +67,18 @@ class MainActivity : ComponentActivity() {
 /** Shows the login screen while logged out, the main navigation otherwise. */
 @Composable
 fun AppRoot(openMessage: MutableStateFlow<Long?>) {
-    val container = appContainer()
+    val app = LocalContext.current.applicationContext as ClassAppTriageApp
+    val container by app.shown.collectAsState()
     val session by container.tokenStore.session.collectAsState()
-    if (session == null) {
-        LoginScreen()
-    } else {
-        MainNav(openMessage)
+    val demo = container.demo
+    CompositionLocalProvider(LocalAppContainer provides container) {
+        when {
+            demo != null -> WithDemoBar(onExit = demo.exit) { MainNav(openMessage) }
+            session == null -> LoginScreen()
+            else -> MainNav(openMessage)
+        }
+        UpdateDialog(container.updates)
     }
-    UpdateDialog(container.updates)
 }
 
 private object Routes {
@@ -104,6 +111,8 @@ private fun MainNav(openMessage: MutableStateFlow<Long?>) {
     LaunchedEffect(pendingMessage) {
         val id = pendingMessage ?: return@LaunchedEffect
         openMessage.value = null
+        // A notification of a demo that has ended since.
+        if (container.demo?.server?.hasMessage(id) == false) return@LaunchedEffect
         // Notifications are for the selected inbox; without one, stay on the picker.
         if (entity == null) return@LaunchedEffect
         nav.navigate(Routes.message(id)) { popUpTo(Routes.MESSAGES) }

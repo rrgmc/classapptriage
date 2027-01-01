@@ -10,8 +10,8 @@ import kotlinx.coroutines.flow.asStateFlow
 data class SelectedEntity(val id: Long, val name: String)
 
 /** Non-secret preferences: selected inbox, how many messages to scan, notifications. */
-class SettingsStore(context: Context) {
-    private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
+class SettingsStore(context: Context, name: String = "settings") {
+    private val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     private val _entity = MutableStateFlow(loadEntity())
     val entity: StateFlow<SelectedEntity?> = _entity.asStateFlow()
@@ -20,6 +20,11 @@ class SettingsStore(context: Context) {
     var lastLogin: String
         get() = prefs.getString(KEY_LAST_LOGIN, "").orEmpty()
         set(value) = prefs.edit { putString(KEY_LAST_LOGIN, value) }
+
+    /** Whether the app shows the demo, also after a restart. */
+    var inDemo: Boolean
+        get() = prefs.getBoolean(KEY_IN_DEMO, false)
+        set(value) = prefs.edit { putBoolean(KEY_IN_DEMO, value) }
 
     private val _notifyImportant = MutableStateFlow(prefs.getBoolean(KEY_NOTIFY, true))
 
@@ -59,6 +64,7 @@ class SettingsStore(context: Context) {
         private const val KEY_LAST_LOGIN = "last_login"
         private const val KEY_ENTITY_ID = "entity_id"
         private const val KEY_ENTITY_NAME = "entity_name"
+        private const val KEY_IN_DEMO = "in_demo"
         private const val KEY_NOTIFY = "notify_important"
         private const val KEY_NOTIFY_ASKED = "notify_permission_asked"
     }
