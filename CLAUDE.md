@@ -45,7 +45,7 @@ Never rename what installed copies depend on: the package name and bundle ID `co
 
 Reserve names without "ClassApp": *School Message Triage* / *Triagem de Recados*, and *Inbox Sieve* / *Peneira de Recados*.
 
-The app is unofficial, and both apps say so in the sign-in and in About. Never write that ClassApp approved, knows about or supports it. The icon uses colors of its own, not those of ClassApp.
+The app is unofficial, and both apps say so in the sign-in and in About. Never write that ClassApp approved, knows about or supports it. The icon has a shape and colors of its own. Never use a speech bubble with a colored crescent, which is ClassApp's mark.
 
 ## CI
 
