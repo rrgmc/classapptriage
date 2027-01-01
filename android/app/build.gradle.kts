@@ -3,6 +3,8 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+    // Writes the licenses of the libraries into res/raw of release builds, for the Licenses screen.
+    alias(libs.plugins.oss.licenses)
 }
 
 // Release signing comes from SIGNING_* environment variables (see android/README.md).

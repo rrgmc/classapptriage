@@ -2,6 +2,7 @@ package com.rrgmc.classapptriage.ui.login
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -55,6 +56,7 @@ import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.R
 import com.rrgmc.classapptriage.data.Session
 import com.rrgmc.classapptriage.demo.Demo
+import com.rrgmc.classapptriage.ui.about.rememberPrivacyPolicyOpener
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.userMessage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -295,17 +297,25 @@ fun LoginScreen() {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
             )
-            // It stays in the background: most people have an account.
-            if (!state.awaitingCode) {
-                TextButton(onClick = vm::startDemo, enabled = !state.loading) {
-                    Text(
-                        stringResource(R.string.demo_start),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodySmall,
-                        textDecoration = TextDecoration.Underline,
-                    )
+            // They stay in the background: most people have an account.
+            Row {
+                if (!state.awaitingCode) {
+                    SmallLink(stringResource(R.string.demo_start), enabled = !state.loading, onClick = vm::startDemo)
                 }
+                SmallLink(stringResource(R.string.privacy_policy), onClick = rememberPrivacyPolicyOpener())
             }
         }
+    }
+}
+
+@Composable
+private fun SmallLink(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    TextButton(onClick = onClick, enabled = enabled) {
+        Text(
+            text,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall,
+            textDecoration = TextDecoration.Underline,
+        )
     }
 }

@@ -22,6 +22,7 @@ import com.rrgmc.classapptriage.ClassAppTriageApp
 import com.rrgmc.classapptriage.demo.WithDemoBar
 import com.rrgmc.classapptriage.notify.ImportantNotifier
 import com.rrgmc.classapptriage.ui.entity.EntityPickerScreen
+import com.rrgmc.classapptriage.ui.about.LicensesScreen
 import com.rrgmc.classapptriage.ui.login.LoginScreen
 import com.rrgmc.classapptriage.ui.messages.MessageDetailScreen
 import com.rrgmc.classapptriage.ui.messages.MessagesScreen
@@ -86,6 +87,7 @@ private object Routes {
     const val MESSAGES = "messages"
     const val RULES = "rules"
     const val MOMENTS = "moments"
+    const val LICENSES = "licenses"
     const val MESSAGE = "message/{id}"
 
     fun message(id: Long) = "message/$id"
@@ -132,6 +134,7 @@ private fun MainNav(openMessage: MutableStateFlow<Long?>) {
                 onSwitchInbox = { nav.navigate(Routes.ENTITIES) },
                 onRules = { nav.navigate(Routes.RULES) },
                 onMoments = { nav.navigate(Routes.MOMENTS) },
+                onLicenses = { nav.navigate(Routes.LICENSES) },
                 onCreateRule = { nav.navigate(Routes.ruleEdit(it)) },
                 onOpen = { nav.navigate(Routes.message(it)) },
             )
@@ -148,6 +151,9 @@ private fun MainNav(openMessage: MutableStateFlow<Long?>) {
         }
         composable(Routes.MOMENTS) {
             MomentsScreen(onBack = { nav.popBackStack() })
+        }
+        composable(Routes.LICENSES) {
+            LicensesScreen(onBack = { nav.popBackStack() })
         }
         composable(Routes.RULES) {
             RulesScreen(

@@ -102,6 +102,7 @@ fun MessagesScreen(
     onSwitchInbox: () -> Unit,
     onRules: () -> Unit,
     onMoments: () -> Unit,
+    onLicenses: () -> Unit,
     onCreateRule: (RuleDraft) -> Unit,
     onOpen: (Long) -> Unit,
 ) {
@@ -152,7 +153,12 @@ fun MessagesScreen(
         vm.dismissMessages()
     }
 
-    if (showAbout) AboutDialog(onClose = { showAbout = false })
+    if (showAbout) {
+        AboutDialog(
+            onLicenses = { showAbout = false; onLicenses() },
+            onClose = { showAbout = false },
+        )
+    }
 
     val visible = state.category(tab)
     val selected = state.important.plus(state.routine).filter { it.message.id in state.selection }
