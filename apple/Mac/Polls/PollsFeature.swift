@@ -37,7 +37,7 @@ private struct PollsView: View {
                 PollsStatus(window: window, polls: polls, isOpen: known.contains { $0.remaining > 0 })
             } else if polls.polls != nil {
                 // The list of messages promised a poll.
-                MissingPartNotice(part: .known(.poll), key: polls.key)
+                MissingPartNotice(part: .known(.poll), key: polls.key, opensWeb: !window.isDemo)
             } else if polls.isLoading || polls.problem == nil {
                 ProgressView()
                     .controlSize(.small)
@@ -68,6 +68,7 @@ private struct MissingPolls: View {
                     Button(.Polls.reload) { polls.load() }
                 }
                 Button(.Reader.openInWeb) { openURL(polls.key.webURL) }
+                    .disabled(window.isDemo)
             }
         }
     }

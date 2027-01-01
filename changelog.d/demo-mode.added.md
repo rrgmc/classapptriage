@@ -1,0 +1,1 @@
+- *Try the demo* on the sign-in screen opens the app with invented messages, without an account and without a connection to ClassApp. *Exit demo* returns to the sign-in.

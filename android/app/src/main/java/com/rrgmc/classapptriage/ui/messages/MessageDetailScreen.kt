@@ -1,7 +1,6 @@
 package com.rrgmc.classapptriage.ui.messages
 
 import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +66,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import coil3.compose.AsyncImage
@@ -82,6 +80,7 @@ import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.R
 import com.rrgmc.classapptriage.share.ShareFormat
 import com.rrgmc.classapptriage.share.Shareable
+import com.rrgmc.classapptriage.ui.appContainer
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.formatElapsed
 import com.rrgmc.classapptriage.ui.userMessage
@@ -410,7 +409,8 @@ private fun MessageBody(
             Text(stringResource(R.string.detail_attachments), style = MaterialTheme.typography.titleSmall)
             m.medias.forEach { MediaItem(it) }
         }
-        if (inboxId != 0L) {
+        // An invented message has no page on the web.
+        if (inboxId != 0L && appContainer().demo == null) {
             HorizontalDivider()
             OpenOnWeb(ClassAppClient.messageWebUrl(inboxId, m.id))
         }
@@ -487,11 +487,12 @@ private fun UnsupportedCard(kind: UnsupportedContent?) {
 @Composable
 private fun rememberOpener(): (String?) -> Unit {
     val context = LocalContext.current
+    val container = appContainer()
     val failed = stringResource(R.string.detail_open_failed)
     return { uri ->
         try {
             if (uri.isNullOrBlank()) throw ActivityNotFoundException()
-            context.startActivity(Intent(Intent.ACTION_VIEW, uri.toUri()))
+            context.startActivity(container.viewIntent(uri))
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(context, failed, Toast.LENGTH_SHORT).show()
         }

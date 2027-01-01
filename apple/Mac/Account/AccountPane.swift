@@ -27,10 +27,14 @@ struct AccountPane: View {
                 Section {
                     HStack {
                         Spacer()
-                        Button(.Account.menuLogOut) { isLoggingOut = true }
+                        if let exitDemo = app.exitDemo {
+                            Button(.Demo.exit, action: exitDemo)
+                        } else {
+                            Button(.Account.menuLogOut) { isLoggingOut = true }
+                        }
                     }
                 } footer: {
-                    Text(.Account.paneFooter)
+                    Text(app.exitDemo == nil ? .Account.paneFooter : .Demo.note)
                         .foregroundStyle(.secondary)
                 }
             } else {

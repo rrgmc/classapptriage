@@ -2,7 +2,6 @@ package com.rrgmc.classapptriage.ui.moments
 
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -69,12 +68,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import coil3.compose.AsyncImage
 import com.rrgmc.classapp.ClassAppClient
 import com.rrgmc.classapp.Moment
 import com.rrgmc.classapp.MomentMedia
+import com.rrgmc.classapptriage.AppContainer
 import com.rrgmc.classapptriage.R
+import com.rrgmc.classapptriage.ui.appContainer
 import com.rrgmc.classapptriage.ui.appViewModel
 import com.rrgmc.classapptriage.ui.formatElapsed
 import com.rrgmc.classapptriage.ui.messages.Avatar
@@ -88,6 +88,7 @@ fun MomentsScreen(onBack: () -> Unit) {
     val state by vm.state.collectAsState()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val container = appContainer()
     val listState = rememberLazyListState()
     val now = remember { Instant.now() }
 
@@ -130,8 +131,8 @@ fun MomentsScreen(onBack: () -> Unit) {
                 },
                 actions = {
                     IconButton(onClick = vm::refresh) { Icon(Icons.Filled.Refresh, stringResource(R.string.action_refresh)) }
-                    if (state.entityId != 0L) {
-                        IconButton(onClick = { openUri(context, ClassAppClient.momentsWebUrl(state.entityId), null) }) {
+                    if (state.entityId != 0L && container.demo == null) {
+                        IconButton(onClick = { openUri(context, container, ClassAppClient.momentsWebUrl(state.entityId), null) }) {
                             Icon(Icons.AutoMirrored.Outlined.OpenInNew, stringResource(R.string.detail_open_web))
                         }
                     }
@@ -297,11 +298,12 @@ private fun MomentMedias(medias: List<MomentMedia>, pager: PagerState) {
 @Composable
 private fun MediaPage(media: MomentMedia, modifier: Modifier) {
     val context = LocalContext.current
+    val container = appContainer()
     val image = if (media.isVideo) media.thumbnail else media.displayUri
     Box(
         modifier
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .clickable { openUri(context, media.displayUri, media.mimetype) },
+            .clickable { openUri(context, container, media.displayUri, media.mimetype) },
         contentAlignment = Alignment.Center,
     ) {
         if (!image.isNullOrBlank()) {
@@ -323,12 +325,10 @@ private fun MediaPage(media: MomentMedia, modifier: Modifier) {
     }
 }
 
-private fun openUri(context: Context, uri: String?, mimetype: String?) {
+private fun openUri(context: Context, container: AppContainer, uri: String?, mimetype: String?) {
     try {
         if (uri.isNullOrBlank()) throw ActivityNotFoundException()
-        val intent = Intent(Intent.ACTION_VIEW)
-        if (mimetype.isNullOrBlank()) intent.data = uri.toUri() else intent.setDataAndType(uri.toUri(), mimetype)
-        context.startActivity(intent)
+        context.startActivity(container.viewIntent(uri, mimetype))
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(context, context.getString(R.string.detail_open_failed), Toast.LENGTH_SHORT).show()
     }

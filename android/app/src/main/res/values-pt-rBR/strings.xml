@@ -32,6 +32,11 @@
     <string name="login_code_sent">Um código de verificação foi enviado para %1$s.</string>
     <string name="login_code_resent">Um novo código foi enviado para %1$s.</string>
 
+    <!-- Demo -->
+    <string name="demo_start">Ver a demonstração</string>
+    <string name="demo_note">Demonstração: dados inventados, sem conexão com o ClassApp</string>
+    <string name="demo_exit">Sair</string>
+
     <!-- Inbox picker -->
     <string name="entities_title">Escolher caixa de entrada</string>
     <string name="entities_signed_in_as">Conectado como %1$s</string>

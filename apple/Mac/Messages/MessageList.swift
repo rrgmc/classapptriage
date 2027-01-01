@@ -47,7 +47,7 @@ struct MessageList: View {
                 ActionsContextMenuItems(window: window, keys: keys)
                 RulesContextMenuItems(window: window, keys: keys)
                 SharingContextMenuItems(window: window, keys: keys)
-                ReaderContextMenuItems(keys: keys)
+                ReaderContextMenuItems(window: window, keys: keys)
             }
         }
         .onKeyPress(.space) {

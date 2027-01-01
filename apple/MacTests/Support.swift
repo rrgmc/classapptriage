@@ -8,6 +8,7 @@ import TriageKit
 @MainActor
 struct TestApp {
     let server: InventedServer
+    let environment: TriageEnvironment
     let model: AppModel
     /// Changes are only sent when a test moves this clock, or syncs.
     let clock = InventedClock()
@@ -15,10 +16,10 @@ struct TestApp {
 
     init(_ behavior: InventedServer.Behavior = .init(), signedIn: Bool = true) {
         server = InventedServer(behavior: behavior)
-        model = AppModel(
-            environment: server.environment(
-                folder: folder, defaults: UserDefaults(suiteName: folder.lastPathComponent)!,
-                tokenStore: MemoryTokenStore(signedIn ? InventedServer.signedIn : nil), clock: clock))
+        environment = server.environment(
+            folder: folder, defaults: UserDefaults(suiteName: folder.lastPathComponent)!,
+            tokenStore: MemoryTokenStore(signedIn ? InventedServer.signedIn : nil), clock: clock)
+        model = AppModel(environment: environment)
     }
 
     /// Starts and waits for the first sync.

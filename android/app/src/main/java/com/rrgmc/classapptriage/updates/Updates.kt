@@ -118,4 +118,15 @@ class Updates(
     } catch (_: ManifestException) {
         null
     }
+
+    companion object {
+        /** For the demo: it looks for nothing and stores nothing. */
+        fun never(scope: CoroutineScope): Updates {
+            val store = object : UpdateStore {
+                override fun load() = StoredUpdates()
+                override fun save(updates: StoredUpdates) = Unit
+            }
+            return Updates(scope, store, currentVersion = "0.0.0") { throw IOException("The demo looks for no updates") }
+        }
+    }
 }

@@ -92,11 +92,11 @@ struct NotificationTests {
     @Test func theBadgeCountsUnreadImportantMessages() async throws {
         try await start()
         let unread = services.library.inboxes.reduce(0) { $0 + $1.unreadCount(in: .important) }
-        #expect(unread == 4)
-        #expect(center.badge == 4)
+        #expect(unread > 1)
+        #expect(center.badge == unread)
         try await services.store.add(.read, to: [key(1001)], sendAfter: .distantFuture)
         try await settle()
-        #expect(center.badge == 3)
+        #expect(center.badge == unread - 1)
         services.settings.showsBadge = false
         try await settle()
         #expect(center.badge == 0)
@@ -105,10 +105,11 @@ struct NotificationTests {
 
     @Test func loggingOutRemovesEverything() async throws {
         try await start()
+        let before = center.badge
         app.server.update { $0.addNewMessage(summary: "Um") }
         try await sync()
         #expect(center.shown.count == 1)
-        #expect(center.badge == 5)
+        #expect(center.badge == before + 1)
         try await services.signOut()
         try await settle()
         #expect(center.shown.isEmpty)

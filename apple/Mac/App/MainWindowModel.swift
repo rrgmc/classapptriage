@@ -8,6 +8,8 @@ import TriageKit
 @Observable
 final class MainWindowModel {
     let services: TriageServices
+    /// Whether the messages are invented, so that none of them has a page on the web.
+    let isDemo: Bool
     let reader: MessageReader
     let preview: FilePreview
     let search: SearchModel
@@ -42,8 +44,9 @@ final class MainWindowModel {
     /// The rule that is made from messages, while its editor is open.
     var ruleDraft: RuleDraft?
 
-    init(services: TriageServices) {
+    init(services: TriageServices, isDemo: Bool = false) {
         self.services = services
+        self.isDemo = isDemo
         reader = services.makeReader()
         search = SearchModel(store: services.store)
         preview = FilePreview(files: services.files)

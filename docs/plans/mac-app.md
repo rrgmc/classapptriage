@@ -28,7 +28,7 @@ Technical choices:
   apple/
     TriageKit/                    Swift package for macOS and iOS, without screens
       Sources/TriageKit/          session, storage, sync, queue of changes, rules file
-      Sources/InventedClassApp/   the server with invented data
+      Sources/InventedClassApp/   the server with invented data, also for the demo
       Tests/TriageKitTests/
     Mac/                          the Mac app, one folder per feature
       App/ Messages/ Reader/ Moments/ Rules/ Settings/ Notifications/ Account/ ...
@@ -53,7 +53,7 @@ Technical choices:
   team goes into `apple/Local.xcconfig`, which git ignores.
 - **Invented data:** a debug build started with `--invented` uses an in-memory server with invented
   messages, polls and moments, and never connects to ClassApp. Screens are tried and pictures are taken
-  with it. Release builds do not contain it.
+  with it. Release builds use the same server for the demo, without the arguments, the menu and the faults.
 - **Texts** are in English and Brazilian Portuguese, in one string catalog per feature folder. Reuse the
   words of the Android app where the meaning is the same. The API `locale` follows the app's language.
 

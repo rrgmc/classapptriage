@@ -12,8 +12,8 @@ import java.io.File
  * app's private files directory. Falls back to [Config.default] when no file
  * exists or it cannot be parsed.
  */
-class RulesStore(context: Context) {
-    private val file = File(context.filesDir, "rules.json")
+class RulesStore(context: Context, name: String = "rules.json") {
+    private val file = File(context.filesDir, name)
     private val _config = MutableStateFlow(load())
     val config: StateFlow<Config> = _config.asStateFlow()
 

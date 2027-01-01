@@ -35,6 +35,7 @@ struct SignInView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            if let startDemo { DemoLink(start: startDemo) }
         }
         .frame(width: 340)
         .padding(isRenewing ? 24 : 40)
@@ -60,6 +61,11 @@ struct SignInView: View {
         } message: { replacement in
             Text(plain: .Account.replaceMessage(count: replacement.waitingChanges))
         }
+    }
+
+    /// Nil while a real session or a one-time code waits.
+    private var startDemo: (() -> Void)? {
+        isRenewing || account.state != .signedOut ? nil : app.startDemo
     }
 
     private var explanation: LocalizedStringResource {
@@ -100,6 +106,7 @@ struct SignInView: View {
 
     private func signIn() {
         guard canSignIn, !account.isWorking else { return }
+        if let startDemo, DemoLogin.matches(login: login, password: password) { return startDemo() }
         Task { await account.signIn(login: login, password: password) }
     }
 

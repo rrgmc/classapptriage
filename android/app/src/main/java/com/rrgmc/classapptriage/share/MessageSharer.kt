@@ -33,6 +33,7 @@ import com.rrgmc.classapptriage.ui.messages.looksLikeHtml
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
@@ -55,10 +56,10 @@ class Shareable(private val subject: String, private val text: String? = null, p
 }
 
 /** Turns messages and moments into [Shareable]s. Files go to the cache, where the FileProvider serves them. */
-class MessageSharer(private val app: Application) {
+class MessageSharer(private val app: Application, client: OkHttpClient = ClassAppClient.defaultHttpClient) {
     private val root = File(app.cacheDir, "shared")
     // A video can take longer than the time limit of an API call.
-    private val http by lazy { ClassAppClient.defaultHttpClient.newBuilder().callTimeout(0, TimeUnit.SECONDS).build() }
+    private val http by lazy { client.newBuilder().callTimeout(0, TimeUnit.SECONDS).build() }
 
     suspend fun prepare(m: MessageDetail, unsupported: List<UnsupportedContent>, format: ShareFormat): Shareable =
         withContext(Dispatchers.IO) {
@@ -94,6 +95,14 @@ class MessageSharer(private val app: Application) {
         deleteOld()
         val files = medias.map { RemoteFile(it.displayUri, it.origName, it.mimetype) }
         Shareable(m.entity?.fullname.orEmpty(), files = download(files, newDir()))
+    }
+
+    /** Opens [bytes] in another app, as a file named [name]. */
+    fun viewIntent(name: String, bytes: ByteArray, mimetype: String): Intent {
+        val file = File(newDir(), name).apply { writeBytes(bytes) }
+        return Intent(Intent.ACTION_VIEW)
+            .setDataAndType(FileProvider.getUriForFile(app, "${app.packageName}.shared", file), mimetype)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     }
 
     /** Deletes every shared file, on logout. */

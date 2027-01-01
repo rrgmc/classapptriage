@@ -7,8 +7,8 @@ import androidx.core.content.edit
  * The unread message ids seen by the last check of an inbox, so each message
  * is notified at most once while it stays unread.
  */
-class NotifyState(context: Context) {
-    private val prefs = context.getSharedPreferences("notify", Context.MODE_PRIVATE)
+class NotifyState(context: Context, name: String = "notify") {
+    private val prefs = context.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     /** The ids seen for [entityId], or null if it was never checked. */
     fun seen(entityId: Long): Set<Long>? {
