@@ -1,1 +1,0 @@
-- Both apps say that they are unofficial and not affiliated with ClassApp: in the sign-in and under *About*. On Android, *About* is new in the menu of the messages.

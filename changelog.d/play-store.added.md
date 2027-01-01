@@ -1,1 +1,0 @@
-- Both apps link a privacy policy and show the licenses of their libraries: under *About* on Android, and in the *Help* menu on the Mac.
