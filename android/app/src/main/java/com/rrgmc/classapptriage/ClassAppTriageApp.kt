@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.content.res.Resources
 import androidx.core.net.toUri
+import coil3.imageLoader
 import com.rrgmc.classapp.ClassAppClient
 import com.rrgmc.classapptriage.data.MemorySessionStore
 import com.rrgmc.classapptriage.data.RulesStore
@@ -23,10 +24,14 @@ import com.rrgmc.classapptriage.share.MessageSharer
 import com.rrgmc.classapptriage.updates.ManifestSource
 import com.rrgmc.classapptriage.updates.PreferencesUpdateStore
 import com.rrgmc.classapptriage.updates.Updates
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.util.TimeZone
 
 /**
@@ -81,6 +86,8 @@ class AppContainer(
         return if (mimetype.isNullOrBlank()) intent.setData(uri.toUri()) else intent.setDataAndType(uri.toUri(), mimetype)
     }
 
+    private val cleanup = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     private val _sessionExpired = MutableStateFlow(false)
 
     /** True after the server rejected the stored token, until the next login. */
@@ -125,6 +132,14 @@ class AppContainer(
         ImportantNotifier.cancel(app)
         notifyState.clear()
         sharer.clear()
+        clearPictures()
+    }
+
+    /** Deletes the pictures that were shown, which can be those of children. */
+    private fun clearPictures() {
+        val loader = app.imageLoader
+        loader.memoryCache?.clear()
+        cleanup.launch { loader.diskCache?.clear() }
     }
 
     /**
