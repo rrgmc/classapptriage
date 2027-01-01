@@ -20,9 +20,12 @@ let package = Package(
                 .product(name: "ClassAppTriage", package: "classapp-lib"),
                 .product(name: "UpdateCheck", package: "personal-ai-shared"),
             ]),
-        // An in-memory server with invented data. Every file is inside `#if DEBUG`, so the module is
-        // empty in a release build.
-        .target(name: "InventedClassApp", dependencies: ["TriageKit"]),
+        // An in-memory server with invented data, for the demo of the app and for the tests. The Android app
+        // reads the same folder Resources/demo.
+        .target(
+            name: "InventedClassApp",
+            dependencies: ["TriageKit", .product(name: "ClassAppTriage", package: "classapp-lib")],
+            resources: [.copy("Resources/demo")]),
         .testTarget(name: "TriageKitTests", dependencies: ["TriageKit", "InventedClassApp"]),
     ],
     swiftLanguageModes: [.v6]

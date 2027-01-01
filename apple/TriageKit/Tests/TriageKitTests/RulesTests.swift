@@ -237,7 +237,9 @@ import Testing
         await app.startAndSync()
         let labels = LabelCatalog(services: app)
         await labels.load()
-        let expected = ["Alimentação", "Comunicados", "Eventos", "School News", "Turma do 3º ano"]
+        let expected = [
+            "Alimentação", "Comunicados", "Eventos", "Events", "Grade 4", "Meals", "School News", "Turma do 3º ano",
+        ]
         #expect(labels.titles == expected)
 
         server.behavior.isOffline = true
