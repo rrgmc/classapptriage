@@ -1,0 +1,34 @@
+import SwiftUI
+import TriageKit
+
+/// The settings. Each feature has its section in its own folder, and one line here.
+struct SettingsSheet: View {
+    let screen: MainScreenModel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                AccountSections(services: screen.services)
+                #if DEBUG
+                    if InventedMode.isOn, !screen.isDemo { InventedSection() }
+                #endif
+            }
+            .navigationTitle(Text(.Settings.title))
+            .toolbarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
+            }
+        }
+    }
+}
+
+struct SettingsToolbarItem: ToolbarContent {
+    let screen: MainScreenModel
+
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            Button(.Settings.title, systemImage: "gear") { screen.isInSettings = true }
+        }
+    }
+}
