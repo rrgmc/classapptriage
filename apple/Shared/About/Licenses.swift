@@ -24,9 +24,8 @@ struct LibraryLicense: Identifiable {
     ]
 }
 
-struct LicensesWindow: View {
-    static let id = "licenses"
-
+/// The libraries, each with a link to its page and the text of its license.
+struct LicensesList: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
@@ -41,6 +40,5 @@ struct LicensesWindow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .frame(minWidth: 420, idealWidth: 560, minHeight: 300, idealHeight: 480)
     }
 }

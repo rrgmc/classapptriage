@@ -37,7 +37,7 @@ struct MenuBar: Commands {
             ReaderMenuItems()
         }
         CommandGroup(replacing: .help) {
-            Link(destination: URL(string: "https://github.com/rrgmc/classapptriage#readme")!) {
+            Link(destination: ProjectPage.url) {
                 Text(.App.help(name: String(localized: .App.appName)))
             }
             Divider()
