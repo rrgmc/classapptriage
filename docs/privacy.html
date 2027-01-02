@@ -28,7 +28,7 @@
 <h2>What stays on your device</h2>
 <ul>
 <li><strong>The access token.</strong> On Android it is encrypted with a key that stays in the phone’s keystore. On the iPhone and the Mac it is in the Keychain, and is not synchronized with your other devices.</li>
-<li><strong>Messages.</strong> The iPhone and Mac apps store messages, moments, polls and changes waiting to be sent, so that they work without a connection. The Android app does not store messages. It stores the numbers that identify your unread messages, so that it notifies you once. The iPhone and Mac apps store such numbers too.</li>
+<li><strong>Messages.</strong> The iPhone and Mac apps store messages, moments, polls and changes waiting to be sent, so that they work without a connection. The Android app does not store messages. It stores the numbers that identify your unread messages, so that it notifies you once. For the same reason, the iPhone and Mac apps store the numbers of the messages they have already checked.</li>
 <li><strong>Pictures and files.</strong> All the apps store pictures they have shown. The iPhone and Mac apps also store the attachments, photos and videos you opened. When you share something, the app makes a temporary copy.</li>
 <li><strong>Your rules and settings.</strong> Rules can contain names of senders and labels. Settings include your last email address or phone number, and the selected inbox.</li>
 </ul>
@@ -41,10 +41,10 @@
 <li><strong>To servers that hold pictures and files:</strong> a message can contain pictures from other servers. When the app shows them, those servers see your IP address. They do not get your access token.</li>
 <li><strong>To GitHub:</strong> once a day, the app asks whether there is a newer version. GitHub sees your IP address and the app’s name and version. You can turn this off in the app. A copy installed by Google Play does not do this, and neither does the iPhone app.</li>
 </ul>
-<p>The apps connect while you use them, and can also check for new messages by themselves. On the iPhone, iOS decides when the app may do that in the background. The app then loads the lists of messages from ClassApp, and sends changes that are still waiting. The phone itself makes the notifications: no other server takes part.</p>
+<p>The apps connect while you use them, and can also check for new messages by themselves. On the iPhone, iOS decides when the app may do that in the background, and you can turn it off in the app. The app then sends changes that are due, and loads your inboxes and the lists of messages from ClassApp, but not the contents of the messages. Notifications are made on your device: no other server takes part.</p>
 
 <h2>When you send data elsewhere</h2>
-<p>Messages and files go to another app or person only when you share, print, export or open them there. Links open in your browser. Notifications show the sender and title of a message, and your device’s settings decide whether the lock screen shows them.</p>
+<p>Messages and files go to another app or person only when you share, print, export or open them there. Links open in your browser. Notifications show the sender and title of a message. On Android they also show its label. On the iPhone and the Mac they also show the name of the inbox, if you have several. Your device’s settings decide whether the lock screen shows notifications.</p>
 
 <h2>Deleting data</h2>
 <ul>
