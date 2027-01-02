@@ -252,7 +252,8 @@ xcrun simctl launch --terminate-running-process booted com.rrgmc.classapptriage.
 xcrun simctl io booted screenshot picture.png
 ```
 
-With several simulators, write the UDID of yours instead of `booted`. These arguments work as on the Mac: `--signed-out`,
+With `--console-pty`, `launch` shows what the app prints. `--ready` means that the screen is open. With several
+simulators, write the UDID of yours instead of `booted`. These arguments work as on the Mac: `--signed-out`,
 `--offline`, `--slow`, `--expired`, `--reject`, `--keep`, `--data=name`, `--demo-rules`, `--demo`, `--inbox=102`,
 `--message=1002`, `--sign-in=code@example.com`, `--password=wrong`, `--later-offline`, `--later-expired`, `--renew`,
 `--mark-unread`, `--delete`, `--then=reject`, `--delete-all`, `--too-late` and `--search=clara`.
