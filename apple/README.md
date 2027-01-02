@@ -229,8 +229,8 @@ keep working.
 
 ## The iPhone app
 
-It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists, the messages with their files
-and reports, and the demo. The scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
+It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists, the messages with their files,
+reports and polls, the moments, the rules, sharing and printing, and the demo. The scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
 
 **To install it on your iPhone,** put your team into `Local.xcconfig`, as in `DEVELOPMENT_TEAM = ABCDE12345`. Xcode then
 makes the certificate and the profile. A simulator needs no team. Without `--invented`, a debug build connects to
@@ -255,15 +255,17 @@ xcrun simctl io booted screenshot picture.png
 With several simulators, write the UDID of yours instead of `booted`. These arguments work as on the Mac: `--signed-out`,
 `--offline`, `--slow`, `--expired`, `--reject`, `--keep`, `--data=name`, `--demo-rules`, `--demo`, `--inbox=102`,
 `--message=1002`, `--sign-in=code@example.com`, `--password=wrong`, `--later-offline`, `--later-expired` and `--renew`.
-The iPhone app also has these:
+So do `--moment=3001`, `--like`, `--play`, `--answer=6011`, `--lost`, `--unreachable`, `--new-rule` and `--print`. The
+iPhone app also has these:
 
 | Argument | Effect |
 |---|---|
 | `--tab=routine` | Opens a tab: `important`, `routine`, `moments` or `search` |
 | `--scroll=0.5` | Scrolls the open message: 0 is its top, and 1 its end |
+| `--share=pdf` | Opens the share sheet for the open message: `text`, `picture`, `pdf` or `attachments` |
 | `--settings` | Opens the settings, where *Invented* switches the faults and adds messages |
 | `--landscape` | Turns the screen |
-| `--tap-on="Settings/Log Out…"` | Taps what has these labels, one after the other. `--message=1002 --tap-on=Parque.jpg` opens a photo |
+| `--tap-on="Settings/Log Out…"` | Taps what has these labels, one after the other. `--message=1002 --tap-on=Parque.jpg` opens a photo, and `--settings --tap-on=Rules` the rules |
 
 To see stored messages without a connection, start the app once, wait until it has loaded them, and start it again with
 `--keep --offline`. `--later-offline --message=1001` shows a message that is not stored. A large iPhone, such as an
@@ -299,8 +301,8 @@ selected and open is in `MainWindowModel` on the Mac, and in `MainScreenModel` a
 
 - **Move a file to `Shared/` when the iPhone needs it**, in a commit that changes nothing in the Mac app. What only one
   app uses stays in the folder of that app, such as `Mac/Invented/InventedMode+Mac.swift`.
-- **`AppModel`, `NoticeRow` and `PollsFeature`** are in both apps, under the same name. Code in `Shared/` uses them, so
-  their members that it needs must stay the same in both. `BodyText` and `FilePreview` also have the same name in both.
+- **`AppModel` and `NoticeRow`** are in both apps, under the same name. Code in `Shared/` uses them, so their members
+  that it needs must stay the same in both. `BodyText` and `FilePreview` also have the same name in both.
 - **A string catalog moves as a whole.** An app cannot have two catalogs with the same name, so later texts of that
   feature also go into the one in `Shared/`.
 - **A text that names the device** varies by device in the catalog, with one entry each for the Mac, the iPhone and the
@@ -315,7 +317,6 @@ These are the places for the next milestones of the [plan](../docs/plans/ios-app
 |---|---|---|
 | I3 | `Actions/`, `Search/` | Swipes, context menu and selection in `Messages/MessageList.swift`, which also shows `SyncNotice`. Buttons for the open message in `Reader/MessageToolbar.swift`. `SearchTab` is a placeholder |
 | I4 | `Notifications/`, `Sync/` | `start()`, `pause()`, `resume()` and `stop()` in `App/AppModel.swift`, and `App/AppDelegate.swift`. `MainScreenModel.open` shows a message |
-| I5 | `Rules/`, `Moments/`, `Polls/`, `Sharing/`, `Printing/` | `MomentsTab` is a placeholder. Buttons and the menu for the open message in `Reader/MessageToolbar.swift`. The polls go below the reports, in `MessageContent` in `Reader/MessageScreen.swift`, and the shared views then replace `Polls/PollsFeature.swift` |
 
 These files list the features, with one line for each:
 
@@ -328,6 +329,20 @@ These files list the features, with one line for each:
 | `Reader/MessageScreen.swift` | The parts of a message, in `MessageContent` |
 | `Reader/MessageToolbar.swift` | The buttons and the menu for the open message |
 | `Invented/InventedStart.swift` | The arguments that open a screen |
+
+**Rules, moments and sharing on the iPhone.** They are done, and use the models and texts in `Shared/`:
+
+- **Rules:** `RulesScreen` in the settings has the list. `NewRuleButton` is the item that makes a rule from a message:
+  it sets `MainScreenModel.ruleDraft`, and the editor opens over the tabs. After a deletion, an import or a reset, a bar
+  offers *Undo*, because an iPhone has no Edit menu.
+- **Rules files:** `Tests/TriageKitTests/Files/rules-apple.json` is what the Mac and the iPhone write. A test on both
+  compares it byte for byte. The same tests read the files in `android/app/src/test/resources`.
+- **Moments:** `MomentsTab` shows the feed and the open moment side by side in a wide window, as `ReadingSplit` does for
+  messages.
+- **Sharing:** `SharingModel` prepares what is shared, and `SharingSheets` shows the share sheet, the question about
+  missing images and the problems. Nothing else opens the share sheet.
+- **The system calls the share sheet's items and the print renderer on other threads.** `SharedItem`,
+  `MessagePageRenderer`, `MessagePages` and `BodyStyle` are therefore `nonisolated`.
 
 The milestone that replaces the last placeholder deletes `App/Placeholder.swift` and its texts.
 
@@ -349,7 +364,7 @@ the types below, so most work stays inside the folder.
 | M3, done | `Notifications/` | `NotificationsModel`, `NotificationsPane`, `NotificationCenterAccess` |
 | M3, done | `Settings/` | `OpenAtLoginModel`, `OpenAtLoginSection`, `LoginItem` |
 | M4, done | `Moments/` | `MomentsModel`, `MomentsList`, `MomentReader`, `MomentsMenuItems` |
-| M4, done | `Polls/` | `PollsSection` |
+| M4, done | `Polls/` in `Shared/` | `PollsSection` |
 | M4, done | `Sharing/` | `SharingModel`, and the menu, context menu and toolbar items in `SharingFeature.swift` |
 | M4, done | `Printing/` | `PrintMenuItems`, and `MessagePages`, which sharing also uses |
 
@@ -421,6 +436,7 @@ Tests use `InventedClock`, which only moves when they say so.
   until the large file is needed.
 - **Only `SharedMessage` turns a message into something for other apps.** It never reads the recipients or the label,
   because they can name a child or a class. Texts, pictures, PDF files and paper are all made from it.
-- **`MessagePages` lays a message out on pages**, dark on white, for printing, PDF files and pictures.
+- **`MessagePages` lays a message out on pages**, dark on white, for printing, PDF files and pictures. `PageDrawing` has
+  what differs between the systems.
 - **Shared files** get safe names and lie in a temporary folder, which is emptied at each start and at logout.
 - Printing needs the entitlement `com.apple.security.print`.
