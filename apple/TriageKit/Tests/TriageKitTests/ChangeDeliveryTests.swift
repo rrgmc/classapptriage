@@ -245,8 +245,9 @@ import Testing
         app.sync.sync()
         try await until { !app.changes.inFlight.isEmpty }
         await app.sync.stop()
+        // The request goes on without the sync.
+        try await until { try await app.store.waitingChanges().isEmpty }
         #expect(server.receivedChanges == [received("READ", [1001])])
-        #expect(try await app.store.waitingChanges().isEmpty)
     }
 
     // MARK: - Restart
