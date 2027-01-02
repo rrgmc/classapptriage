@@ -230,7 +230,7 @@ keep working.
 ## The iPhone app
 
 It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists, the messages with their files
-and reports, and the demo. The scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
+and reports, the commands for messages with *Undo*, the search, and the demo. The scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
 
 **To install it on your iPhone,** put your team into `Local.xcconfig`, as in `DEVELOPMENT_TEAM = ABCDE12345`. Xcode then
 makes the certificate and the profile. A simulator needs no team. Without `--invented`, a debug build connects to
@@ -254,12 +254,14 @@ xcrun simctl io booted screenshot picture.png
 
 With several simulators, write the UDID of yours instead of `booted`. These arguments work as on the Mac: `--signed-out`,
 `--offline`, `--slow`, `--expired`, `--reject`, `--keep`, `--data=name`, `--demo-rules`, `--demo`, `--inbox=102`,
-`--message=1002`, `--sign-in=code@example.com`, `--password=wrong`, `--later-offline`, `--later-expired` and `--renew`.
+`--message=1002`, `--sign-in=code@example.com`, `--password=wrong`, `--later-offline`, `--later-expired`, `--renew`,
+`--mark-unread`, `--delete`, `--then=reject`, `--delete-all`, `--too-late` and `--search=clara`.
 The iPhone app also has these:
 
 | Argument | Effect |
 |---|---|
 | `--tab=routine` | Opens a tab: `important`, `routine`, `moments` or `search` |
+| `--select=1001,1002` | Selects these messages of the tab. `--mark-unread` and `--delete` change them, or the open message |
 | `--scroll=0.5` | Scrolls the open message: 0 is its top, and 1 its end |
 | `--settings` | Opens the settings, where *Invented* switches the faults and adds messages |
 | `--landscape` | Turns the screen |
@@ -313,7 +315,7 @@ These are the places for the next milestones of the [plan](../docs/plans/ios-app
 
 | Milestone | Folders in `iOS/` | Where it connects |
 |---|---|---|
-| I3 | `Actions/`, `Search/` | Swipes, context menu and selection in `Messages/MessageList.swift`, which also shows `SyncNotice`. Buttons for the open message in `Reader/MessageToolbar.swift`. `SearchTab` is a placeholder |
+| I3, done | `Actions/`, `Search/` | The swipes and the menu of a row in `Messages/MessageList.swift`. Buttons for the open message in `Reader/MessageToolbar.swift` |
 | I4 | `Notifications/`, `Sync/` | `start()`, `pause()`, `resume()` and `stop()` in `App/AppModel.swift`, and `App/AppDelegate.swift`. `MainScreenModel.open` shows a message |
 | I5 | `Rules/`, `Moments/`, `Polls/`, `Sharing/`, `Printing/` | `MomentsTab` is a placeholder. Buttons and the menu for the open message in `Reader/MessageToolbar.swift`. The polls go below the reports, in `MessageContent` in `Reader/MessageScreen.swift`, and the shared views then replace `Polls/PollsFeature.swift` |
 
@@ -324,17 +326,26 @@ These files list the features, with one line for each:
 | `App/AppModel.swift` | The models that live as long as the app, and `start()` |
 | `App/MainTabs.swift` | The tabs and the sheets |
 | `Settings/SettingsSheet.swift` | The sections of the settings |
-| `Messages/MessageList.swift` | What the list shows and the modifiers of it |
+| `Messages/MessageList.swift` | What every list of messages shows, and, in `menu(for:)`, the menu that a touch and hold opens |
+| `App/FloatingBar.swift` | The bars above the tab bar |
 | `Reader/MessageScreen.swift` | The parts of a message, in `MessageContent` |
 | `Reader/MessageToolbar.swift` | The buttons and the menu for the open message |
 | `Invented/InventedStart.swift` | The arguments that open a screen |
 
 The milestone that replaces the last placeholder deletes `App/Placeholder.swift` and its texts.
 
-**Messages on the iPhone.** Every tab that lists messages uses `ReadingSplit`, with the list in it, and has its own
+**Messages on the iPhone.** Every tab that lists messages uses `ReadingSplit`, with `MessageRows` in it, and has its own
 `ReadingModel` in `MainScreenModel.readings`. To open a message from anywhere, set `ReadingModel.key` or call
 `MainScreenModel.open`. An opened message counts as read, so nothing may set the key without a tap. Only the tab in
 front tries again to load a message that was missing.
+
+**Commands on the iPhone.** They go through `ActionsModel`, as on the Mac. `MainScreenModel.messages` is what the list in
+front shows, and `selectedMessages` are the selected ones of it. A command for a whole mailbox uses `wholeMailbox`.
+`ReadingModel.selected` holds the selection of several messages, and is nil while a tap opens a message. `UndoBar` offers
+to take the last deletion back until the server has it.
+
+**When the person leaves the app,** `SendAfterLeaving` asks iOS for more time and waits in
+`ChangeDelivery.sendWaitingChanges`. What is not sent by then goes out at the next start, before the messages are loaded.
 
 ### One folder per feature: the Mac
 
@@ -343,9 +354,9 @@ the types below, so most work stays inside the folder.
 
 | Milestone | Folder | Types that the app already uses |
 |---|---|---|
-| M2, done | `Actions/` | `ActionsModel`, `ActionsNotice`, and the menu, toolbar and swipe items in `ActionsCommands.swift` |
+| M2, done | `Actions/` | `ActionsModel` (in `Shared/`), `ActionsNotice`, and the menu, toolbar and swipe items in `ActionsCommands.swift` |
 | M3, done | `Rules/` | `RulesModel`, `RulesPane`, `RuleEditor`, `NewRuleSheet`, `RulesMessageMenuItems`, `RulesContextMenuItems` |
-| M3, done | `Search/` | `SearchModel`, `SearchModifier`, `NoSearchResults`, `SearchMenuItems` |
+| M3, done | `Search/` | `SearchModel` and `NoSearchResults` (in `Shared/`), `SearchModifier`, `SearchMenuItems` |
 | M3, done | `Notifications/` | `NotificationsModel`, `NotificationsPane`, `NotificationCenterAccess` |
 | M3, done | `Settings/` | `OpenAtLoginModel`, `OpenAtLoginSection`, `LoginItem` |
 | M4, done | `Moments/` | `MomentsModel`, `MomentsList`, `MomentReader`, `MomentsMenuItems` |
@@ -405,8 +416,8 @@ These files list the features, with one line for each. Change them only to add a
 - When the server rejects a request, `ChangeDelivery` looks for the message that caused it and sends the
   others. The rejected change is removed.
 
-To change messages from a window, use `ActionsModel`. It also registers the step for Undo in the window's
-undo manager. A step for a deletion ends when the server accepted the deletion.
+To change messages from a window, use `ActionsModel`, which both apps share. It knows their screens as an
+`ActionsScreen`. On the Mac, it also registers the step for Undo in the window's undo manager. A step for a deletion ends when the server accepted the deletion.
 
 Tests use `InventedClock`, which only moves when they say so.
 
