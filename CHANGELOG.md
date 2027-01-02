@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2027-01-02
+
+### Fixed
+
+- Mac: the list no longer stays empty sometimes after the app opens, until you choose another mailbox.
+- iPhone: the inbox is chosen before the lists appear, so that they cannot stay empty after the app opens.
+
 ## [1.1.0] - 2027-01-02
 
 ### Added
