@@ -260,13 +260,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Get a notification when a new Important message arrives?"
+            "value" : "Notify new Important messages?"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Receber uma notificação quando chegar uma nova mensagem importante?"
+            "value" : "Notificar novas mensagens importantes?"
           }
         }
       }

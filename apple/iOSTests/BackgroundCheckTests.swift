@@ -129,6 +129,22 @@ struct BackgroundCheckTests {
         app.remove()
     }
 
+    @Test func aMessageAfterAnUnfinishedFirstLoadIsNotified() async throws {
+        try launch(model)
+        model.personCame()
+        // The account, five pages and two messages. The person leaves while the contents are loaded.
+        app.server.behavior.requestsUntilStall = 8
+        try await until { app.server.stalledRequests == 1 }
+        model.personLeft()
+        app.server.update { $0.addNewMessage(summary: "Um") }
+        app.server.behavior.requestsUntilStall = nil
+        let next = app.restarted(after: 3600)
+        try launch(next)
+        try await check(next)
+        #expect((next.notifications.center as? InventedNotificationCenter)?.posted.map(\.body) == ["Um"])
+        app.remove()
+    }
+
     @Test func withoutAConnectionTheNextCheckFindsTheMessage() async throws {
         try await launchAndCheck()
         app.server.behavior.isOffline = true

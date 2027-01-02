@@ -104,6 +104,9 @@ final class BackgroundChecks {
             scheduler.cancelRequest()
             return true
         }
+        // A sync that never ended may have left messages behind. What is stored after the first load counts as known, so
+        // that what comes now counts as new.
+        await notifications.notifyStoredMessages()
         let sync = services.sync
         // One that stood still since the person left has lost its connection.
         if app?.isInFront != true { sync.cancel() }

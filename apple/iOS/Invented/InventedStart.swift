@@ -38,9 +38,15 @@
             }
             await InventedActions.run(app.screen)
             await openFeatures(app)
-            if InventedMode.has("--check") { await InventedChecks.run(app) }
+            if InventedMode.has("--check") {
+                InventedMode.server.update { $0.addNewMessage(summary: "Mensagem nova: importante") }
+                await InventedChecks.run(app)
+            }
             if InventedMode.has("--renew") { app.screen.isSigningIn = true }
             if InventedMode.has("--settings") { app.screen.isInSettings = true }
+            if let id = InventedMode.value(of: "--notification").flatMap({ Int($0) }) {
+                await InventedChecks.tapNotification(id, in: app)
+            }
             if InventedMode.has("--landscape") {
                 // The system refuses to turn the screen while another one slides in.
                 try? await Task.sleep(for: .seconds(1))
@@ -49,7 +55,7 @@
                 }
             }
             if let part = InventedMode.value(of: "--scroll").flatMap({ Double($0) }) {
-                await InventedTaps.scroll(to: part)
+                await InventedTaps.scroll(to: part, inSheet: app.screen.isInSettings)
             }
             await InventedTaps.run()
             // A script can wait for this line before it takes a picture.

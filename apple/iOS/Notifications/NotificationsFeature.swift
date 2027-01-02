@@ -53,6 +53,7 @@ extension AppSettings {
 struct NotificationsOffer: View {
     let screen: MainScreenModel
     @Environment(AppModel.self) private var app
+    @Environment(\.dynamicTypeSize.isAccessibilitySize) private var hasLargestLetters
 
     var body: some View {
         let model = app.notifications
@@ -60,7 +61,11 @@ struct NotificationsOffer: View {
         if model.isPermissionKnown, model.permission == .undetermined, settings.notifiesImportant,
             !settings.hidesNotificationsOffer, screen.inbox?.lastSync != nil, screen.reading?.isSelecting != true
         {
-            NoticeRow(systemImage: "bell.badge", text: .Notifications.offer, detail: .Notifications.offerDetail) {
+            NoticeRow(
+                systemImage: "bell.badge", text: .Notifications.offer,
+                // The messages stay in sight also with the largest letters.
+                detail: hasLargestLetters ? nil : .Notifications.offerDetail
+            ) {
                 ViewThatFits(in: .horizontal) {
                     HStack { buttons }
                     VStack(alignment: .leading) { buttons }

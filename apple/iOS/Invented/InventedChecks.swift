@@ -55,6 +55,19 @@
         }
     }
 
+    extension InventedChecks {
+        /// Does what a tap on the notification of a message does, also of one that is gone.
+        static func tapNotification(_ id: Int, in app: AppModel) async {
+            let inboxes = app.services.library.inboxes.map(\.id)
+            let keys = inboxes.map { MessageKey(inboxID: $0, messageID: id) }
+            guard let key = keys.first(where: { app.services.library.message($0) != nil }) ?? keys.first else { return }
+            app.notifications.center.onOpen(key)
+            app.services.sync.sync()
+            await app.services.sync.waitUntilDone()
+            await app.notifications.waitUntilDone()
+        }
+    }
+
     extension InventedMode {
         /// What `--refresh=off` or `--refresh=restricted` says about Background App Refresh.
         static var backgroundRefresh: BackgroundRefresh {
