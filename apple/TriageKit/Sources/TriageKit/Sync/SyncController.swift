@@ -82,8 +82,11 @@ public final class SyncController {
     /// Also when the contents are wanted again, after the running sync left them out.
     private var hasMoreToDo: Bool { runsAgain || (didSkipContents && loadsContents && problem == nil) }
 
-    /// Waits for the running sync, if there is one.
-    public func waitUntilDone() async { await task?.value }
+    /// Waits for the running sync, if there is one. Canceling the caller ends the waiting, and not the sync.
+    public func waitUntilDone() async {
+        guard let task else { return }
+        try? await withoutWaitingWhenCanceled { await task.value }
+    }
 
     /// Stops the running sync at once, such as when the system takes the time for it back. Nothing is lost: what it
     /// stored so far stays, and the next sync brings the rest.

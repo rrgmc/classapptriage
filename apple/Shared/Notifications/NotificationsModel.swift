@@ -22,6 +22,8 @@ extension AppSettings {
 @Observable
 final class NotificationsModel {
     private(set) var permission = NotificationPermission.undetermined
+    /// Whether the system was asked for ``permission`` already.
+    private(set) var isPermissionKnown = false
 
     @ObservationIgnored let center: any NotificationCenterAccess
     /// On the Mac, opens the main window, also after it was closed. An iPhone opens the app by itself.
@@ -120,6 +122,7 @@ final class NotificationsModel {
     func readPermission() async {
         let current = await center.permission()
         if current != permission { permission = current }
+        if !isPermissionKnown { isPermissionKnown = true }
     }
 
     /// Asks for the permission, unless the person has already answered.
@@ -139,6 +142,12 @@ final class NotificationsModel {
     }
 
     // MARK: - Messages
+
+    /// Notifies what a sync stored before it was stopped.
+    func notifyStoredMessages() async {
+        enqueue { await $0.checkNewMessages(wasComplete: false) }
+        await waitUntilDone()
+    }
 
     /// Finds the new messages of a sync. They count as handled also while notifications are off, so that
     /// switching them on does not bring old messages.

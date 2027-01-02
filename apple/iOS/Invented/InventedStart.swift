@@ -11,6 +11,8 @@
             // The demo starts the same way as from the sign-in, and then this runs for it.
             if InventedMode.has("--demo"), app.exitDemo == nil { return AppHost.shared.startDemo() }
             let services = app.services
+            // The screen may not be there yet, and the first sync waits for it.
+            services.sync.sync()
             // The lists are enough. The contents of the messages take longer.
             while services.sync.isSyncing, !hasLists(services.library) {
                 try? await Task.sleep(for: .milliseconds(50))
@@ -36,6 +38,7 @@
             }
             await InventedActions.run(app.screen)
             await openFeatures(app)
+            if InventedMode.has("--check") { await InventedChecks.run(app) }
             if InventedMode.has("--renew") { app.screen.isSigningIn = true }
             if InventedMode.has("--settings") { app.screen.isInSettings = true }
             if InventedMode.has("--landscape") {
@@ -70,8 +73,15 @@
 
     /// The faults of the invented server, in the settings.
     struct InventedSection: View {
+        @Environment(AppModel.self) private var app
+
         var body: some View {
-            Section { InventedMenuItems(server: InventedMode.server) } header: { Text(verbatim: "Invented") }
+            Section {
+                InventedMenuItems(server: InventedMode.server)
+                Button { Task { await InventedChecks.run(app) } } label: { Text(verbatim: "Check as in the Background") }
+            } header: {
+                Text(verbatim: "Invented")
+            }
         }
     }
 #endif

@@ -11,6 +11,7 @@ struct SettingsSheet: View {
             Form {
                 RulesSection()
                 MessagesToLoadSection(services: screen.services)
+                NotificationsSections()
                 AccountSections(services: screen.services)
                 #if DEBUG
                     if InventedMode.isOn, !screen.isDemo { InventedSection() }
