@@ -169,11 +169,14 @@ jobs:
           }
           iphone=$(simulator iPhone)
           ipad=$(simulator iPad)
+          # One test after the other: side by side they share one main thread, and on a slow runner a small test
+          # then waits for more than a minute behind the large ones.
           xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS \
-            -derivedDataPath DerivedData -destination "$iphone"
+            -derivedDataPath DerivedData -destination "$iphone" -parallel-testing-enabled NO
           # Only what an iPad does differently.
           xcodebuild test-without-building -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS \
-            -derivedDataPath DerivedData -destination "$ipad" -only-testing:ClassAppTriageiOSTests/ColumnsTests
+            -derivedDataPath DerivedData -destination "$ipad" -parallel-testing-enabled NO \
+            -only-testing:ClassAppTriageiOSTests/ColumnsTests
       - name: Build, check and package
         env:
           REF: ${{ github.ref }}
