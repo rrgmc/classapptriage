@@ -31,6 +31,7 @@
             if let id = InventedMode.value(of: "--message").flatMap({ Int($0) }) {
                 await openMessage(id, in: app.screen)
             }
+            await InventedActions.run(app.screen)
             if InventedMode.has("--renew") { app.screen.isSigningIn = true }
             if InventedMode.has("--settings") { app.screen.isInSettings = true }
             if InventedMode.has("--landscape") {
@@ -44,6 +45,8 @@
                 await InventedTaps.scroll(to: part)
             }
             await InventedTaps.run()
+            // A script can wait for this line before it takes a picture.
+            print("--ready")
         }
 
         private static func hasLists(_ library: MailLibrary) -> Bool {

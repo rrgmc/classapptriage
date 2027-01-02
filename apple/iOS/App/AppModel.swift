@@ -13,6 +13,7 @@ final class AppModel {
 
     let services: TriageServices
     let screen: MainScreenModel
+    let sendAfterLeaving: SendAfterLeaving
 
     /// Opens the demo. Nil inside it.
     @ObservationIgnored var startDemo: (() -> Void)?
@@ -22,6 +23,7 @@ final class AppModel {
     init(environment: TriageEnvironment? = nil, isDemo: Bool = false) {
         services = TriageServices(environment ?? Self.defaultEnvironment())
         screen = MainScreenModel(services: services, isDemo: isDemo)
+        sendAfterLeaving = SendAfterLeaving(services: services, actions: screen.actions)
     }
 
     func start() {
@@ -41,7 +43,7 @@ final class AppModel {
     func resume() {}
 
     /// Ends what runs by itself. The model cannot start again.
-    func stop() {}
+    func stop() { sendAfterLeaving.stop() }
 
     private static func defaultEnvironment() -> TriageEnvironment {
         #if DEBUG
