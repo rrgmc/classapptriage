@@ -22,7 +22,8 @@ Technical choices:
 - **The API client and the rules** are the products `ClassApp` and `ClassAppTriage` of
   [`classapp-lib`](https://github.com/rrgmc/classapp-lib), from 0.2.1 up to the next minor version. They
   are never copied here. There are no other third-party packages.
-- **`apple/`** holds everything, so that the planned iOS app can share code:
+- **`apple/`** holds everything, so that the [iPhone app](ios-app.md) can share code. That app added `Shared/`, `iOS/`
+  and `iOSTests/`: see [`apple/README.md`](../../apple/README.md#layout).
 
   ```text
   apple/

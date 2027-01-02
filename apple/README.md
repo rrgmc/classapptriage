@@ -1,9 +1,14 @@
-# Triage for ClassApp, for the Mac
+# Triage for ClassApp, for the Mac and the iPhone
 
-A native Mac app that sorts a ClassApp inbox into Important and Routine messages. The
-[plan](../docs/plans/mac-app.md) lists the decisions and the milestones.
+Native apps that sort a ClassApp inbox into Important and Routine messages. They share most of their code.
 
-**To install it,** download the `.dmg` file of the
+- **The Mac app** is released. Its [plan](../docs/plans/mac-app.md) lists the decisions and the milestones.
+- **The iPhone app** is being built, and nobody can download it yet. Its [plan](../docs/plans/ios-app.md) says what
+  is done. See [The iPhone app](#the-iphone-app).
+
+Up to "The iPhone app", this page describes the Mac app, unless it says otherwise.
+
+**To install the Mac app,** download the `.dmg` file of the
 [latest release](https://github.com/rrgmc/classapptriage/releases/latest), open it, and drag the app onto
 *Applications*. It runs on Apple silicon and Intel Macs with macOS 26 or later.
 
@@ -20,6 +25,7 @@ build without a release version, such as a debug build, never checks.
 
 - macOS 26 or later.
 - Xcode 26 or later. CI builds it with Xcode 26.6.
+- For the iPhone app, a simulator with iOS 26 or later. Xcode downloads one in *Settings*, *Components*.
 
 There is nothing else to install. Xcode loads
 [`classapp-lib`](https://github.com/rrgmc/classapp-lib), the API client and the rules, and
@@ -35,8 +41,12 @@ swift test --package-path TriageKit
 xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTriage -derivedDataPath DerivedData
 xcodebuild build -project ClassAppTriage.xcodeproj -scheme ClassAppTriage -derivedDataPath DerivedData \
   -configuration Release
+xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS -derivedDataPath DerivedData \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
 ```
 
+- The last command tests the iPhone app, and also runs the tests of `TriageKit` in the simulator. Use the name of a
+  simulator that you have. `-only-testing:ClassAppTriageiOSTests` or `-only-testing:TriageKitTests` runs one of them.
 - The project signs ad hoc, so it needs no certificate. To sign with your own, put the settings into
   `Local.xcconfig` in this folder. Git ignores that file.
 - `TRIAGEKIT_KEYCHAIN_TESTS=1 swift test --package-path TriageKit --filter KeychainTests` also tests the
@@ -217,6 +227,49 @@ A certificate and a key that you already use for another app work here too.
 A certificate expires after some years. Repeat the steps 1, 2 and 4 then. Apps that were already released
 keep working.
 
+## The iPhone app
+
+It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists of messages and the demo. The
+scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
+
+**To install it on your iPhone,** put your team into `Local.xcconfig`, as in `DEVELOPMENT_TEAM = ABCDE12345`. Xcode then
+makes the certificate and the profile. A simulator needs no team. Without `--invented`, a debug build connects to
+ClassApp, also when you open it from the Home Screen.
+
+A debug build is called *Triage debug* under the icon, from `iOS/Invented/InfoPlist.xcstrings`. A text for the
+`Info.plist` goes into that file and into `iOS/App/InfoPlist.xcstrings`.
+
+### Pictures of the iPhone app
+
+The app opens a screen by itself, and the simulator takes the picture:
+
+```sh
+xcrun simctl install booted "DerivedData/Build/Products/Debug-iphonesimulator/Triage for ClassApp.app"
+xcrun simctl ui booted appearance dark
+xcrun simctl ui booted content_size accessibility-extra-extra-extra-large
+xcrun simctl launch --terminate-running-process booted com.rrgmc.classapptriage.debug \
+  --invented --tab=routine -AppleLanguages "(pt-BR)" -AppleLocale pt_BR
+xcrun simctl io booted screenshot picture.png
+```
+
+With several simulators, write the UDID of yours instead of `booted`. These arguments work as on the Mac: `--signed-out`,
+`--offline`, `--slow`, `--expired`, `--reject`, `--keep`, `--data=name`, `--demo-rules`, `--demo`, `--inbox=102`,
+`--sign-in=code@example.com`, `--password=wrong`, `--later-offline`, `--later-expired` and `--renew`. The iPhone app
+also has these:
+
+| Argument | Effect |
+|---|---|
+| `--tab=routine` | Opens a tab: `important`, `routine`, `moments` or `search` |
+| `--settings` | Opens the settings, where *Invented* switches the faults and adds messages |
+| `--landscape` | Turns the screen |
+| `--tap-on="Settings/Log Out…"` | Taps what has these labels, one after the other |
+
+`--tap-on` finds what VoiceOver finds. SwiftUI only offers that after accessibility is switched on in the simulator, once:
+
+```sh
+xcrun simctl spawn booted defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
+```
+
 ## Layout
 
 ```text
@@ -225,16 +278,54 @@ apple/
     Sources/TriageKit/       session, storage, sync, queue of changes, rules file
     Sources/InventedClassApp/  the server with invented data, for the demo and the tests
     Tests/TriageKitTests/
+  Shared/                    views, models and texts that both apps need, one folder per feature
   Mac/                       the Mac app, one folder per feature
   MacTests/
+  iOS/                       the iPhone app, one folder per feature
+  iOSTests/
   Config/                    build settings and entitlements
   ClassAppTriage.xcodeproj   reads the folders by itself: adding a file does not change it
 ```
 
-`TriageServices` starts and connects everything in `TriageKit`. `AppModel` holds it for the app, and
-`MainWindowModel` holds what is selected and open.
+`TriageServices` starts and connects everything in `TriageKit`. Each app has an `AppModel` that holds it. What is
+selected and open is in `MainWindowModel` on the Mac, and in `MainScreenModel` on the iPhone.
 
-### One folder per feature
+### Code for both apps
+
+- **Move a file to `Shared/` when the iPhone needs it**, in a commit that changes nothing in the Mac app. What only one
+  app uses stays in the folder of that app, such as `Mac/Invented/InventedMode+Mac.swift`.
+- **`AppModel` and `NoticeRow`** are in both apps, under the same name. Code in `Shared/` uses them, so their members
+  that it needs must stay the same in both.
+- **A string catalog moves as a whole.** An app cannot have two catalogs with the same name, so later texts of that
+  feature also go into the one in `Shared/`.
+- **A text that names the device** varies by device in the catalog, with one entry each for the Mac, the iPhone and the
+  iPad. A plural does not fit into the entry for *Other*.
+- **No API newer than iOS 26** without an availability check. CI tests with iOS 26.
+
+### One folder per feature: the iPhone
+
+These are the places for the next milestones of the [plan](../docs/plans/ios-app.md#milestones):
+
+| Milestone | Folders in `iOS/` | Where it connects |
+|---|---|---|
+| I2 | `Reader/` | The navigation is in `TabFrame`, in `App/MainTabs.swift`. The rows of `Messages/MessageList.swift` open a message |
+| I3 | `Actions/`, `Search/` | Swipes, context menu and selection in `Messages/MessageList.swift`, which also shows `SyncNotice`. `SearchTab` is a placeholder |
+| I4 | `Notifications/`, `Sync/` | `start()`, `pause()`, `resume()` and `stop()` in `App/AppModel.swift`, and `App/AppDelegate.swift` |
+| I5 | `Rules/`, `Moments/`, `Polls/`, `Sharing/`, `Printing/` | `MomentsTab` is a placeholder. The reader of I2 shows the polls |
+
+These files list the features, with one line for each:
+
+| File | Lists |
+|---|---|
+| `App/AppModel.swift` | The models that live as long as the app, and `start()` |
+| `App/MainTabs.swift` | The tabs and the sheets |
+| `Settings/SettingsSheet.swift` | The sections of the settings |
+| `Messages/MessageList.swift` | What the list shows and the modifiers of it |
+| `Invented/InventedStart.swift` | The arguments that open a screen |
+
+The milestone that replaces the last placeholder deletes `App/Placeholder.swift` and its texts.
+
+### One folder per feature: the Mac
 
 A feature keeps its views, commands and texts in its folder in `Mac/`. The rest of the app already uses
 the types below, so most work stays inside the folder.
@@ -264,13 +355,13 @@ These files list the features, with one line for each. Change them only to add a
 
 ### Rules for the code
 
-- **Commands** read the window with `@FocusedValue(\.mainWindow)`. Without a window it is nil, and the
+- **Commands** of the Mac app read the window with `@FocusedValue(\.mainWindow)`. Without a window it is nil, and the
   command is dimmed. `selectedMessages` are the messages to act on.
 - **Texts** go into the string catalog of the folder, such as `Reader/Reader.xcstrings`, in English and
   Brazilian Portuguese. A key `openInWeb` there is `.Reader.openInWeb` in the code. Set the key to
   *Manually managed*, or it gets no such name. A folder without a catalog gets one with its first text.
 - **Words of the server** in a text need `Text(plain:)`. `Text` alone reads Markdown in them.
-- **Texts in the middle column** get no `fixedSize`. It makes the window's smallest size very tall, and the
+- **Texts in the middle column** of the Mac app get no `fixedSize`. It makes the window's smallest size very tall, and the
   content then moves under the title bar.
 - **Settings of a feature** are an extension of `AppSettings` in the feature's file, with `value` and `set`.
 - **Tables of a feature** are a `SchemaPart` of their own, added to `Schema.parts`. Each part counts its
