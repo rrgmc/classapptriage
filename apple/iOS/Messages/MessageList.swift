@@ -24,6 +24,7 @@ struct MessageList: View {
                     ForEach(messages) { message in
                         MessageRow(message: message, isOpen: message.key == reading.key)
                             .accessibilityAction { reading.key = message.key }
+                            .contextMenu { NewRuleButton(screen: screen, message: message) }
                     }
                     if screen.inbox?.hasMore == true { loadOlder }
                 }

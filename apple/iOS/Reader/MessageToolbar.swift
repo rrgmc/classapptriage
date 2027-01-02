@@ -11,6 +11,7 @@ struct MessageToolbar: ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) { ShareMessageButton(screen: screen, message: message) }
         ToolbarItem(placement: .topBarTrailing) {
             Menu(.Reader.more, systemImage: "ellipsis") {
+                NewRuleButton(screen: screen, message: message)
                 PrintButton(screen: screen, message: message)
                 // An invented message has no page on the web.
                 if !screen.isDemo { OpenInWebButton(key: message.key) }

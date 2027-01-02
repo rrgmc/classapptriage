@@ -52,6 +52,8 @@ final class MainScreenModel {
     /// Whether the sheet to renew an expired session is open.
     var isSigningIn = false
     var isInSettings = false
+    /// The rule that is made from a message, while its editor is open.
+    var ruleDraft: RuleDraft?
 
     init(services: TriageServices, isDemo: Bool = false) {
         self.services = services

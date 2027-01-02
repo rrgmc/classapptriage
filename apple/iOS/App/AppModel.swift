@@ -13,6 +13,7 @@ final class AppModel {
 
     let services: TriageServices
     let screen: MainScreenModel
+    let rules: RulesModel
 
     /// Opens the demo. Nil inside it.
     @ObservationIgnored var startDemo: (() -> Void)?
@@ -22,6 +23,7 @@ final class AppModel {
     init(environment: TriageEnvironment? = nil, isDemo: Bool = false) {
         services = TriageServices(environment ?? Self.defaultEnvironment())
         screen = MainScreenModel(services: services, isDemo: isDemo)
+        rules = RulesModel(services: services)
     }
 
     func start() {
