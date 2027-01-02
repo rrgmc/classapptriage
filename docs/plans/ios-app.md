@@ -1,4 +1,4 @@
-# Plan: Triage for ClassApp, for the iPhone
+# Plan: Triage for ClassApp, for the iPhone and the iPad
 
 A native iPhone app in Swift with the features of the Mac app, arranged the way other iPhone apps are. It is
 being built: see [Milestones](#milestones). The [Mac app](mac-app.md) is the reference for the behavior, and Apple's
@@ -29,9 +29,16 @@ Decided on January 1, 2027:
 6. **I6** is split. What needs neither an iPhone nor a real account is prepared for the owner, who does the rest of I6,
    and I7.
 
+Changed on January 2, 2027:
+
+7. **The owner tries the app on an iPad** instead of an iPhone. "iPhone" in the trials below means that iPad.
+8. **iOS and iPadOS 17 or later,** because that is the newest system of an older iPad. This replaces iOS 26.
+9. **The iPad has a layout of its own,** as the Mac has: see [The iPad](#the-ipad). This replaces decision 4. An App Store
+   page then also needs pictures of the iPad.
+
 ## Technical choices
 
-- **SwiftUI, iOS 26 or later.** `TriageKit` already names iOS 26. UIKit only where SwiftUI lacks something.
+- **SwiftUI, iOS 17 or later.** What came later has a second form for older systems. UIKit only where SwiftUI lacks something.
 - **One project.** `ClassAppTriage.xcodeproj` has the targets for the iPhone app and its tests, in `apple/iOS` and
   `apple/iOSTests`, with one folder per feature as in `apple/Mac`.
 - **The bundle ID** is that of the Mac app, `com.rrgmc.classapptriage`, with `.debug` for debug builds. Apple wants
@@ -118,6 +125,19 @@ stays visible, and never holds an action.
   side has one, and a smaller one does not.
 - **Accessibility:** VoiceOver, the largest text sizes, reduced motion, increased contrast, light and dark mode.
 
+### The iPad
+
+| Window | Layout |
+|---|---|
+| Landscape | Three columns: the sidebar with the mailboxes of every inbox and the search, the list, and the message |
+| Portrait | The list and the message. A button shows the sidebar |
+| Next to another app | The tabs of the iPhone, while there is no room for a list and a message side by side |
+
+- **The sidebar** has the unread counts, and the button for the settings.
+- **The bars** for the selection, *Undo* and the demo are at the bottom of the list.
+- **One window,** because all screens share their state.
+- **Not done:** commands for a keyboard, and several windows.
+
 ## Offline and background
 
 What works without a connection, and what happens to changes made in two places, is as in the
@@ -169,7 +189,10 @@ true. Each one is merged into `master`.
 - [x] **I5. Rules, moments, polls and sharing.** The remaining screens, and printing.
   *Done when* rules files open in both directions between the iPhone, the Mac and Android, and a shared message names
   no recipient.
-- [ ] **I6. On a real iPhone** (the owner). About, licenses, icon, the privacy manifest, the privacy policy for the
+- [x] **I8. The iPad and iOS 17.** Columns for a large window, and second forms of what iOS 17 lacks. It comes before I6,
+  which needs it.
+  *Done when* the tests pass on an iPhone and an iPad, and an open message stays open while the window changes its size.
+- [ ] **I6. On a real iPhone or iPad** (the owner). About, licenses, icon, the privacy manifest, the privacy policy for the
   iPhone, and a trial with a real account.
   *Done when* the owner has used it for a week, and wrote down how late notifications came, whether the code and the
   password manager work, and what stays after the app was deleted. I1 to I5 only use invented data.
@@ -218,7 +241,7 @@ texts for the Mac. Nothing was created in Apple's systems.
 | Privacy policy | [A link in the app and in the listing](https://developer.apple.com/app-store/review/guidelines/#5.1.1). Both exist: the link is in About, and the policy names the iPhone in both languages. When people can get the app, remove the sentence that it is still in development |
 | Demo | [Guideline 2.1(a)](https://developer.apple.com/app-store/review/guidelines/#2.1) accepts a demo mode only with Apple's prior approval. [`apple/app-store`](../../apple/app-store/README.md) has the draft of the request, for the Mac |
 | Texts | As for the Mac, with an iPhone's words. No other mobile platform may be named, [also not in the app](https://developer.apple.com/app-store/review/guidelines/#2.3.10) |
-| Pictures | At least one, and up to ten in each language. [1206 x 2622 pixels](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) fits an iPhone 18 Pro. From April 2027, an app built with the iOS 27.1 SDK also needs pictures for the iPhone Duo |
+| Pictures | For the iPad too, since I8. At least one, and up to ten in each language. [1206 x 2622 pixels](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) fits an iPhone 18 Pro. From April 2027, an app built with the iOS 27.1 SDK also needs pictures for the iPhone Duo |
 | Age, category | Apple works the rating out from a form. Category as in the Mac app: Education |
 | Encryption | `Info.plist` has `ITSAppUsesNonExemptEncryption` with *No*. The app uses the system's HTTPS and Keychain, and SHA-256 for file names, and no encryption of its own. Apple says that [the system's encryption typically needs no documents](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations). The owner confirms it before an upload |
 | For the owner to answer | Content rights: see below |
@@ -244,6 +267,8 @@ the app has to be worth building for the owner's own iPhone.
 
 ## Not checked
 
+- How the app looks and works with iOS 17. The simulators here and in CI have iOS 26 and 27, and the compiler only finds
+  missing functions.
 - How long a check takes with a real account.
 - How often iOS runs the background checks of this app, and whether one that iOS starts itself works. I4 tested them with
   invented data only.
