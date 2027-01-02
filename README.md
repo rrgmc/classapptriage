@@ -21,10 +21,12 @@ matters is left.
 | --- | --- | --- |
 | Android 8.0+ | Available | [`android/`](android) ([README](android/README.md)) |
 | macOS 26+ | Available | [`apple/`](apple) ([README](apple/README.md)) |
-| iOS and iPadOS 17+ | In development, not available yet | [`apple/`](apple) ([plan](docs/plans/ios-app.md)) |
+| iOS and iPadOS 17+ | In development, only without a signature | [`apple/`](apple) ([README](apple/README.md#install-it-from-a-release)) |
 
-The [releases](https://github.com/rrgmc/classapptriage/releases/latest) hold both apps: an `.apk` file for
-Android and a `.dmg` file for the Mac.
+The [releases](https://github.com/rrgmc/classapptriage/releases/latest) hold an `.apk` file for
+Android and a `.dmg` file for the Mac. Releases after 1.0.0 also have an `.ipa` file for the iPhone and the iPad. It
+has no signature, so iOS only installs it after you
+[sign it with your own Apple Account](apple/README.md#install-it-from-a-release).
 
 ## Privacy
 

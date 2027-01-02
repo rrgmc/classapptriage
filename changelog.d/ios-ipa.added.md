@@ -1,0 +1,1 @@
+- iPhone and iPad: each release now has the app in development as an `.ipa` file, for iOS and iPadOS 17 or later. It has no signature, so you have to sign it with your own Apple Account before you can install it. The [README](https://github.com/rrgmc/classapptriage/blob/master/apple/README.md#install-it-from-a-release) says how.
