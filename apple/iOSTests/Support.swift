@@ -65,10 +65,11 @@ extension InventedServer.Behavior {
 
 struct TookTooLong: Error {}
 
-/// Lets the app work until `condition` is true. It gives up after 10 seconds.
+/// Lets the app work until `condition` is true. It gives up after a minute: in CI, a sync can take more
+/// than 10 seconds while many tests run at once.
 @MainActor
 func until(_ condition: () -> Bool) async throws {
-    let end = ContinuousClock.now + .seconds(10)
+    let end = ContinuousClock.now + .seconds(60)
     while !condition() {
         if ContinuousClock.now > end { throw TookTooLong() }
         try await Task.sleep(for: .milliseconds(10))
