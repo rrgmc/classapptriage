@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Makes the Mac app's icon, Mac/AppIcon.icon, from docs/icon.svg.
+"""Makes the icon of the Mac and the iPhone app, Shared/AppIcon.icon, from docs/icon.svg.
 
     python3 make-icon.py
 
 docs/icon.svg is the picture of all the apps. An Icon Composer document wants its parts as separate
-layers without a background: macOS draws the shape, the margins, the light and the shadows, and makes the
-dark, clear and tinted looks. Icon Composer, which comes with Xcode, opens the result. Change the numbers
+layers without a background: the system draws the shape, the margins, the light and the shadows, and makes
+the dark, clear and tinted looks. Icon Composer, which comes with Xcode, opens the result. Change the numbers
 here and not there, or the next run undoes the change. README.md says how to look at every look.
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SOURCE = HERE.parent / "docs" / "icon.svg"
-TARGET = HERE / "Mac" / "AppIcon.icon"
+TARGET = HERE / "Shared" / "AppIcon.icon"
 
 CANVAS = 1024  # the size that Icon Composer expects for a layer
 WIDTH = 0.72  # of the canvas, for the drawing
@@ -75,7 +75,7 @@ def main():
                 "translucency": {"enabled": False, "value": 0.5},
             },
         ],
-        "supported-platforms": {"squares": ["macOS"]},
+        "supported-platforms": {"squares": "shared"},
     }
     (TARGET / "icon.json").write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
     print(f"Made {TARGET.relative_to(HERE)}")

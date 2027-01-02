@@ -12,9 +12,28 @@
                 // A sheet or a menu may still be opening.
                 try? await Task.sleep(for: .seconds(1))
                 let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
-                let didTap = windows.reversed().contains { tap(String(label), in: $0, control: nil) }
+                var didTap = false
+                repeat {
+                    didTap = windows.reversed().contains { tap(String(label), in: $0, control: nil) }
+                    if didTap { break }
+                    // A list only has the rows on the screen.
+                } while await scrollDown(windows)
                 if !didTap { print("--tap-on: nothing took a tap on \"\(label)\"") }
             }
+        }
+
+        /// Scrolls the list in front by less than a screen. False at its end.
+        private static func scrollDown(_ windows: [UIWindow]) async -> Bool {
+            func lists(in view: UIView) -> [UICollectionView] {
+                if view.isHidden { return [] }
+                return ((view as? UICollectionView).map { [$0] } ?? []) + view.subviews.flatMap(lists)
+            }
+            guard let list = windows.flatMap(lists).last else { return false }
+            let end = list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height
+            guard list.contentOffset.y < end - 1 else { return false }
+            list.contentOffset.y = min(end, list.contentOffset.y + list.bounds.height * 0.6)
+            try? await Task.sleep(for: .milliseconds(300))
+            return true
         }
 
         /// Scrolls the longest view that is no list, such as a message, or the list of an open sheet, such as the settings: 0

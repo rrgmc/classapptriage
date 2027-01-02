@@ -150,18 +150,19 @@ still open the browser.
 
 ## Icon
 
-`Mac/AppIcon.icon` is an Icon Composer document with the drawing in layers. macOS adds the shape, the
-margins and the shadows, and makes the dark, clear and tinted looks. `python3 make-icon.py` makes the
+`Shared/AppIcon.icon` is an Icon Composer document with the drawing in layers, for the Mac and the iPhone. The system
+adds the shape, the margins and the shadows, and makes the dark, clear and tinted looks. `python3 make-icon.py` makes the
 document again from `docs/icon.svg`. Change the script and not the document.
 
 To look at it, open it in Icon Composer (in Xcode, *Open Developer Tool*), or write a picture:
 
 ```sh
-"$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool" Mac/AppIcon.icon \
+"$(xcode-select -p)/../Applications/Icon Composer.app/Contents/Executables/ictool" Shared/AppIcon.icon \
   --export-image --output-file icon.png --platform macOS --rendition Dark --width 256 --height 256 --scale 1
 ```
 
-The other renditions are `Default`, `TintedLight`, `TintedDark`, `ClearLight` and `ClearDark`.
+The other renditions are `Default`, `TintedLight`, `TintedDark`, `ClearLight` and `ClearDark`. For the iPhone, write
+`--platform iOS`.
 
 A debug build has the same icon and the name *Triage for ClassApp (debug)*, from `Mac/Invented/InfoPlist.xcstrings`.
 A text for the `Info.plist` goes into that file and into `Mac/App/InfoPlist.xcstrings`.
@@ -231,14 +232,37 @@ keep working.
 
 It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists, the messages with their files,
 reports and polls, the commands for messages with *Undo*, the search, the moments, the rules, sharing and printing,
-background checks with notifications, and the demo. The scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
+background checks with notifications, About with the licenses, and the demo. The scheme `ClassAppTriageiOS` starts debug
+builds with `--invented`, as on the Mac.
 
-**To install it on your iPhone,** put your team into `Local.xcconfig`, as in `DEVELOPMENT_TEAM = ABCDE12345`. Xcode then
-makes the certificate and the profile. A simulator needs no team. Without `--invented`, a debug build connects to
-ClassApp, also when you open it from the Home Screen.
+A debug build connects to ClassApp without `--invented`, also when you open it from the Home Screen.
 
 A debug build is called *Triage debug* under the icon, from `iOS/Invented/InfoPlist.xcstrings`. A text for the
 `Info.plist` goes into that file and into `iOS/App/InfoPlist.xcstrings`.
+
+`iOS/App/PrivacyInfo.xcprivacy` tells Apple why the app uses `UserDefaults`. An API from Apple's
+[list](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api), such as the
+dates of files or the free space, needs an entry there too.
+
+### Install it on your iPhone
+
+For real use, install a release build. It has the name *Triage* and ignores `--invented`. A debug build is another app,
+with its own data, and the scheme starts it with invented messages.
+
+1. Create `Local.xcconfig` in this folder with your team, as in `DEVELOPMENT_TEAM = ABCDE12345`. Your team's ID is on
+   [Apple's membership page](https://developer.apple.com/account#MembershipDetailsCard). Git ignores the file.
+2. In Xcode, open *Settings*, *Apple Accounts*, and add your Apple Account if it is missing.
+3. Connect the iPhone with a cable, unlock it and trust the Mac. On the iPhone, switch on *Settings*, *Privacy &
+   Security*, *Developer Mode*. It restarts.
+4. Open `ClassAppTriage.xcodeproj`. Choose *Product*, *Scheme*, *Manage Schemes*. Duplicate `ClassAppTriageiOS`, give the
+   copy a name, and switch off *Shared* for it. The copy is then only on your Mac, and the scheme in git does not change.
+5. Edit the copy: under *Run*, *Info*, set *Build Configuration* to *Release*.
+6. Choose the copy and your iPhone in the toolbar, and press *Run*. Xcode makes the certificate and the profile, and
+   registers the iPhone and the bundle ID with your team.
+7. If the iPhone does not trust the developer, allow it in *Settings*, *General*, *VPN & Device Management*.
+
+Then open the app from the Home Screen. Press *Run* again to install a newer build: the data stays. With a free account
+the app opens for 7 days, and then needs another *Run*.
 
 ### Pictures of the iPhone app
 
@@ -272,7 +296,7 @@ simulators, write the UDID of yours instead of `booted`. These arguments work as
 | `--check` | Adds a new message, leaves the app, runs a background check and comes back. Prints how it went, without texts |
 | `--notification=2001` | Does what a tap on the notification of this message does. `9999` is a message that is gone |
 | `--landscape` | Turns the screen |
-| `--tap-on="Settings/Log Out…"` | Taps what has these labels, one after the other. `--message=1002 --tap-on=Parque.jpg` opens a photo, and `--settings --tap-on=Rules` the rules |
+| `--tap-on="Settings/Log Out…"` | Taps what has these labels, one after the other. `--message=1002 --tap-on=Parque.jpg` opens a photo, and `--settings --tap-on=Rules` the rules. It scrolls a list to find a row. `--settings --tap-on=About/Licenses` opens the licenses |
 
 To see stored messages without a connection, start the app once, wait until it has loaded them, and start it again with
 `--keep --offline`. `--later-offline --message=1001` shows a message that is not stored. A large iPhone, such as an
@@ -310,6 +334,8 @@ iOS decides when the app may look for new messages without a person. The task is
    ```text
    e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateExpirationForTaskWithIdentifier:@"com.rrgmc.classapptriage.debug.check-messages"]
    ```
+
+These commands are for a debug build. For a [release build](#install-it-on-your-iphone), leave out `.debug`.
 
 Apple [describes both commands](https://developer.apple.com/documentation/backgroundtasks/starting-and-terminating-tasks-during-development).
 They are private functions of iOS. Never call them in the code: the App Store refuses that.
@@ -355,6 +381,7 @@ These are the places of the milestones of the [plan](../docs/plans/ios-app.md#mi
 | I3, done | `Actions/`, `Search/` | The swipes and the menu of a row in `Messages/MessageList.swift`. Buttons for the open message in `Reader/MessageToolbar.swift` |
 | I5, done | `Rules/`, `Moments/`, `Sharing/`, `Printing/`, and `Polls/` in `Shared/` | The tab in `App/MainTabs.swift`, the section in `Settings/SettingsSheet.swift`, and the share button and the menu in `Reader/MessageToolbar.swift` |
 | I4, done | `Notifications/`, `Sync/`, and `Notifications/` in `Shared/` | `start()`, `stop()`, `personCame()` and `personLeft()` in `App/AppModel.swift`, `App/AppDelegate.swift`, the sections in `Settings/SettingsSheet.swift`, and the offer in `Messages/MessageList.swift` |
+| I6, prepared | `About/`, also in `Shared/` | The section in `Settings/SettingsSheet.swift` |
 
 These files list the features, with one line for each:
 

@@ -13,6 +13,11 @@ struct LibraryLicense: Identifiable {
         return url.flatMap { try? String(contentsOf: $0, encoding: .utf8) }?.trimmingCharacters(in: .newlines) ?? ""
     }
 
+    /// The text without the line breaks inside its paragraphs, for a screen that is narrower than its lines.
+    var flowingText: String {
+        text.components(separatedBy: "\n\n").map { $0.replacing("\n", with: " ") }.joined(separator: "\n\n")
+    }
+
     /// Every package in `Package.resolved`. A new one needs a line here.
     static let all = [
         LibraryLicense(
@@ -24,8 +29,10 @@ struct LibraryLicense: Identifiable {
     ]
 }
 
-struct LicensesWindow: View {
-    static let id = "licenses"
+/// The libraries, each with a link to its page and the text of its license.
+struct LicensesList: View {
+    /// Whether the lines of a text follow the width of the screen.
+    var isFlowing = false
 
     var body: some View {
         ScrollView {
@@ -34,13 +41,12 @@ struct LicensesWindow: View {
                 ForEach(LibraryLicense.all) { library in
                     VStack(alignment: .leading, spacing: 8) {
                         Link(library.name, destination: library.address).font(.headline)
-                        Text(library.text).font(.callout).textSelection(.enabled)
+                        Text(isFlowing ? library.flowingText : library.text).font(.callout).textSelection(.enabled)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
         }
-        .frame(minWidth: 420, idealWidth: 560, minHeight: 300, idealHeight: 480)
     }
 }
