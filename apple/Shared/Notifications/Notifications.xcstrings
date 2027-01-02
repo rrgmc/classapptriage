@@ -150,15 +150,39 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iOS decides when the app may look for new messages, so a notification can come hours after the message. Opening the app always checks at once."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iPadOS decides when the app may look for new messages, so a notification can come hours after the message. Opening the app always checks at once."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "iOS decides when the app may look for new messages, so a notification can come hours after the message. Opening the app always checks at once."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O iOS decide quando o app pode buscar novas mensagens, então uma notificação pode chegar horas depois da mensagem. Ao abrir o app, ele sempre busca na hora."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O iPadOS decide quando o app pode buscar novas mensagens, então uma notificação pode chegar horas depois da mensagem. Ao abrir o app, ele sempre busca na hora."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "O iOS decide quando o app pode buscar novas mensagens, então uma notificação pode chegar horas depois da mensagem. Ao abrir o app, ele sempre busca na hora."
+                }
+              }
+            }
           }
         }
       }
@@ -402,15 +426,39 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This iPhone does not allow Background App Refresh, so the app only finds new messages while it is open."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This iPad does not allow Background App Refresh, so the app only finds new messages while it is open."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "This iPhone does not allow Background App Refresh, so the app only finds new messages while it is open."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Este iPhone não permite a Atualização em 2º Plano, então o app só encontra novas mensagens enquanto está aberto."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Este iPad não permite a Atualização em 2º Plano, então o app só encontra novas mensagens enquanto está aberto."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Este iPhone não permite a Atualização em 2º Plano, então o app só encontra novas mensagens enquanto está aberto."
+                }
+              }
+            }
           }
         }
       }
