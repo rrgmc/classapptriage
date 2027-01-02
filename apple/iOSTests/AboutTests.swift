@@ -35,8 +35,8 @@ struct AboutTests {
 
     /// The App Store refuses an app whose use of `UserDefaults` has no reason in this file.
     @Test func thePrivacyManifestIsInTheApp() throws {
-        let url = try #require(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
-        let content = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+        let file = try #require(Bundle.main.url(forResource: "PrivacyInfo", withExtension: "xcprivacy"))
+        let content = try PropertyListSerialization.propertyList(from: Data(contentsOf: file), format: nil)
         let manifest = try #require(content as? [String: Any])
         #expect(manifest["NSPrivacyTracking"] as? Bool == false)
         #expect((manifest["NSPrivacyCollectedDataTypes"] as? [Any])?.isEmpty == true)
