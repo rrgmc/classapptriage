@@ -25,6 +25,9 @@ BUNDLE_ID_SUFFIX[config=Debug] = .debug
 EXCLUDED_SOURCE_FILE_NAMES[config=Debug] = */iOS/App/InfoPlist.xcstrings
 EXCLUDED_SOURCE_FILE_NAMES[config=Release] = */iOS/Invented/InfoPlist.xcstrings
 
+// Shared/AppIcon.icon, as on the Mac. make-icon.py makes it.
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+
 GENERATE_INFOPLIST_FILE = YES
 INFOPLIST_KEY_CFBundleDisplayName = $(APP_SHORT_NAME)
 INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.education
