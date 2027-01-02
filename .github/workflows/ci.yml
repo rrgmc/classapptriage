@@ -2,8 +2,7 @@ name: CI
 
 # Custom CI and release (personal-rules `custom: [ci, release]`): /personal-rules:check audits its
 # contract and never replaces it. One workflow for all the apps, so that a tag makes one release with
-# the Android and the Mac app. The iPhone app is only built and tested. Pull request runs are titled
-# "PR #<number>: <title>".
+# them. Pull request runs are titled "PR #<number>: <title>".
 run-name: >-
   ${{ github.event_name == 'pull_request'
   && format('PR #{0}: {1}', github.event.pull_request.number, github.event.pull_request.title)
@@ -13,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [master]
-    # A v* tag runs the whole CI, then publishes the release with the signed APK and the Mac app.
+    # A v* tag runs the whole CI, then publishes the release with the apps.
     tags: ["v*"]
   # labeled/unlabeled: the label ci:full builds everything; adding or removing it re-runs CI.
   pull_request:
@@ -47,7 +46,7 @@ jobs:
       components: |
         android: android
         mac: apple/Mac apple/MacTests apple/package.sh
-        ios: apple/iOS apple/iOSTests
+        ios: apple/iOS apple/iOSTests apple/package-ios.sh
         apple: apple
       groups: |
         demo: apple/TriageKit/Sources/InventedClassApp/Resources
@@ -135,16 +134,16 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The iPhone app: its tests and those of TriageKit in a simulator, and the release build for a real iPhone,
-  # without a signature. No release has this app yet, so a tag does not run this job, and `release` does not
-  # wait for it.
+  # The iPhone app: its tests and those of TriageKit in a simulator, then the release build as an .ipa file
+  # without a signature, with the checks of package-ios.sh. On a v* tag, the release gets that file. It needs
+  # no secrets.
   ios-test:
     needs: changes
     if: >-
-      !startsWith(github.ref, 'refs/tags/v')
-      && (needs.changes.outputs.shared == 'true'
+      startsWith(github.ref, 'refs/tags/v')
+      || needs.changes.outputs.shared == 'true'
       || contains(fromJSON(needs.changes.outputs.components), 'apple')
-      || contains(fromJSON(needs.changes.outputs.components), 'ios'))
+      || contains(fromJSON(needs.changes.outputs.components), 'ios')
     runs-on: macos-26
     timeout-minutes: 30
     defaults:
@@ -175,10 +174,21 @@ jobs:
           # Only what an iPad does differently.
           xcodebuild test-without-building -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS \
             -derivedDataPath DerivedData -destination "$ipad" -only-testing:ClassAppTriageiOSTests/ColumnsTests
-      - name: Build for an iPhone
-        run: >-
-          xcodebuild build -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS -configuration Release
-          -derivedDataPath DerivedData -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO
+      - name: Build, check and package
+        env:
+          REF: ${{ github.ref }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=0.0.0
+          case "$REF" in refs/tags/v*) version=${TAG#v} ;; esac
+          bash package-ios.sh "$version"
+      - uses: actions/upload-artifact@v7
+        with:
+          # Only release-* artifacts are attached to the release.
+          name: ${{ startsWith(github.ref, 'refs/tags/v') && 'release-ios' || 'ios-app-unsigned' }}
+          path: apple/dist/*.ipa
+          if-no-files-found: error
+          retention-days: 7
 
   # Fragments in changelog.d/ on pull requests.
   changelog:
@@ -373,10 +383,20 @@ jobs:
 
   # Publishes the release once everything passed on the tag: a prerelease for -rc.N, notes from
   # CHANGELOG.md's section for the version, and the artifacts release-* attached: the signed APK,
-  # the bundle for Google Play and the Mac app. It also attaches update.json. A job that needs a skipped one is skipped too, unless its `if` has a status function.
+  # the bundle for Google Play, the Mac app and the unsigned iPhone app. It also attaches update.json. A job
+  # that needs a skipped one is skipped too, unless its `if` has a status function.
   # The Mac app may only be missing when its secrets are.
   release:
-    needs: [release-check, android, release-apk, release-bundle, mac-test, mac-package, mac-secrets, mac-release]
+    needs:
+      - release-check
+      - android
+      - release-apk
+      - release-bundle
+      - mac-test
+      - mac-package
+      - mac-secrets
+      - mac-release
+      - ios-test
     if: >-
       !cancelled()
       && needs.release-check.result == 'success'
@@ -385,6 +405,7 @@ jobs:
       && needs.release-bundle.result == 'success'
       && needs.mac-test.result == 'success'
       && needs.mac-package.result == 'success'
+      && needs.ios-test.result == 'success'
       && (needs.mac-release.result == 'success' || needs.mac-secrets.outputs.ready == 'false')
     permissions:
       contents: write

@@ -3,8 +3,9 @@
 Native apps that sort a ClassApp inbox into Important and Routine messages. They share most of their code.
 
 - **The Mac app** is released. Its [plan](../docs/plans/mac-app.md) lists the decisions and the milestones.
-- **The iPhone app** is being built, and nobody can download it yet. Its [plan](../docs/plans/ios-app.md) says what
-  is done. See [The iPhone app](#the-iphone-app).
+- **The iPhone app** is in development. Releases after 1.0.0 have it as a file without a signature, which you
+  [sign yourself](#install-it-from-a-release). Its [plan](../docs/plans/ios-app.md) says what is done. See
+  [The iPhone app](#the-iphone-app).
 
 Up to "The iPhone app", this page describes the Mac app, unless it says otherwise.
 
@@ -288,6 +289,17 @@ with its own data, and the scheme starts it with invented messages.
 
 Then open the app from the Home Screen. Press *Run* again to install a newer build: the data stays. With a free account
 the app opens for 7 days, and then needs another *Run*.
+
+### Install it from a release
+
+Releases after 1.0.0 have the file `ClassAppTriage-<version>-ios.ipa`. It has no signature, and iOS refuses it like that.
+Sign it with a development certificate and a profile of your own that covers your device, with a tool of your choice,
+and install it with Xcode's *Devices and Simulators* window or `xcrun devicectl device install app`. The limits of a free
+account are the same as above. The app does not tell you about newer versions.
+
+`bash package-ios.sh 1.2.0` makes the file as `dist/ClassAppTriage-1.2.0-ios.ipa`, and checks the version, the oldest
+iOS, and that the file has no signature and no profile. The build number is that of the [Mac app](#packaging). A `v*` tag
+runs the script in GitHub after the tests, and needs no secrets for it. Apple does not check the file.
 
 ### Pictures of the iPhone app
 

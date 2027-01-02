@@ -35,6 +35,8 @@ Changed on January 2, 2027:
 8. **iOS and iPadOS 17 or later,** because that is the newest system of an older iPad. This replaces iOS 26.
 9. **The iPad has a layout of its own,** as the Mac has: see [The iPad](#the-ipad). This replaces decision 4. An App Store
    page then also needs pictures of the iPad.
+10. **Every release has the app as an `.ipa` file without a signature,** from `apple/package-ios.sh`. People can only
+    install it after they signed it for their own device. TestFlight and the App Store stay open until I7.
 
 ## Technical choices
 
