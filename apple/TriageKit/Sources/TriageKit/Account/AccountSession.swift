@@ -58,7 +58,7 @@ public final class AccountSession {
     /// client remembers which queries the server rejects.
     public private(set) var client: ClassAppClient?
 
-    /// Runs after the state became ``State/signedIn``.
+    /// Runs after somebody signed in.
     var onSignIn: () -> Void = {}
     /// Deletes everything that belongs to the account.
     var eraseAccount: () async throws -> Void = {}
@@ -91,7 +91,6 @@ public final class AccountSession {
             }
             client = anonymousClient.withToken(session.accessToken)
             state = .signedIn
-            onSignIn()
         } else {
             state = account == nil ? .signedOut : .expired
         }

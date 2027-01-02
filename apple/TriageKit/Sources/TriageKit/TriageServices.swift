@@ -78,13 +78,14 @@ public final class TriageServices {
         account.eraseAccount = { [weak self] in try await self?.eraseAccount() }
     }
 
-    /// Reads what is stored, and starts the first sync.
-    public func start() async {
+    /// Reads what is stored, and starts the first sync, unless the app decides itself when that happens.
+    public func start(syncing: Bool = true) async {
         await sharedFiles.removeAll()
         await library.start()
         await changes.start(sync)
         sync.start()
         await account.start()
+        if syncing { sync.sync() }
     }
 
     /// A model for a window that shows a message.

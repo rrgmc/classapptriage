@@ -1,8 +1,12 @@
 #if DEBUG
-    import AppKit
     import TriageKit
 
-    /// Stands in for the notifications of the system. It asks for no permission and shows only the badge.
+    #if os(macOS)
+        import AppKit
+    #endif
+
+    /// Stands in for the notifications of the system. It asks for no permission and shows only the badge
+    /// in the Dock.
     final class InventedNotificationCenter: NotificationCenterAccess {
         var onOpen: (MessageKey) -> Void = { _ in }
         var currentPermission: NotificationPermission
@@ -33,9 +37,11 @@
         func remove(_ ids: Set<String>) { shown.removeAll { ids.contains($0.id) } }
         func removeAll() { shown = [] }
 
-        func setBadge(_ count: Int) {
+        func setBadge(_ count: Int) async {
             badge = count
-            if !InventedMode.isTesting { NSApp.dockTile.badgeLabel = count == 0 ? nil : count.formatted() }
+            #if os(macOS)
+                if !InventedMode.isTesting { NSApp.dockTile.badgeLabel = count == 0 ? nil : count.formatted() }
+            #endif
         }
     }
 

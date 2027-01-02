@@ -129,4 +129,19 @@ import Testing
         await app.sync.waitUntilDone()
         #expect(try await take(app) == [])
     }
+
+    @Test func lookingAtNewMessagesDoesNotTakeThem() async throws {
+        let app = services()
+        await app.startAndSync()
+        #expect(try await app.store.newNotable(from: app.library.inboxes).isEmpty)
+        _ = try await take(app)
+        server.update { $0.addNewMessage(summary: "Um") }
+        await app.syncNow()
+        // An app that was stopped after the first look finds the message again.
+        for _ in 0..<2 {
+            #expect(try await app.store.newNotable(from: app.library.inboxes).map(\.message.summary) == ["Um"])
+        }
+        #expect(try await take(app) == ["Um"])
+        #expect(try await app.store.newNotable(from: app.library.inboxes).isEmpty)
+    }
 }

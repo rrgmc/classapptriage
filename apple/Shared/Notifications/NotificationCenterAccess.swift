@@ -1,8 +1,13 @@
-import AppKit
 import TriageKit
 import UserNotifications
 
-/// Whether macOS lets the app notify.
+#if os(macOS)
+    import AppKit
+#else
+    import UIKit
+#endif
+
+/// Whether the system lets the app notify.
 enum NotificationPermission: Hashable {
     /// The person was not asked yet.
     case undetermined
@@ -32,13 +37,13 @@ struct ImportantNotice: Hashable, Identifiable {
     }
 }
 
-/// The notifications of the system and the badge in the Dock. Tests and invented data use another one,
+/// The notifications of the system and the badge on the icon of the app. Tests and invented data use another one,
 /// which asks for no permission and shows nothing.
 protocol NotificationCenterAccess: AnyObject {
-    /// Runs when the person clicks a notification.
+    /// Runs when the person clicks or taps a notification.
     var onOpen: (MessageKey) -> Void { get set }
 
-    /// Call it before the launch has finished, so that a click that started the app arrives.
+    /// Call it before the launch has finished, so that a click or tap that started the app arrives.
     func activate()
     func permission() async -> NotificationPermission
     /// Asks the person, unless they have already answered.
@@ -49,7 +54,7 @@ protocol NotificationCenterAccess: AnyObject {
     func remove(_ ids: Set<String>)
     func removeAll()
     /// Zero removes the badge.
-    func setBadge(_ count: Int)
+    func setBadge(_ count: Int) async
 }
 
 final class SystemNotificationCenter: NSObject, NotificationCenterAccess {
@@ -87,7 +92,22 @@ final class SystemNotificationCenter: NSObject, NotificationCenterAccess {
         center.removeAllDeliveredNotifications()
     }
 
-    func setBadge(_ count: Int) { NSApp.dockTile.badgeLabel = count == 0 ? nil : count.formatted() }
+    func setBadge(_ count: Int) async {
+        #if os(macOS)
+            NSApp.dockTile.badgeLabel = count == 0 ? nil : count.formatted()
+        #else
+            try? await center.setBadgeCount(count)
+        #endif
+    }
+
+    /// The notification of the app that the person has come to it.
+    static var appBecameActive: Notification.Name {
+        #if os(macOS)
+            NSApplication.didBecomeActiveNotification
+        #else
+            UIApplication.didBecomeActiveNotification
+        #endif
+    }
 }
 
 extension SystemNotificationCenter: UNUserNotificationCenterDelegate {

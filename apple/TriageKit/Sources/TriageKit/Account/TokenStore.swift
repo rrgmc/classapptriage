@@ -27,6 +27,11 @@ public protocol TokenStore: Sendable {
 
 public struct KeychainError: Error, Equatable {
     public var status: OSStatus
+
+    public init(status: OSStatus) { self.status = status }
+
+    /// The device was not unlocked since its restart. The files of the app cannot be read then either.
+    public var needsUnlock: Bool { status == errSecInteractionNotAllowed }
 }
 
 /// Keeps the session in the Keychain of this device. It is not synchronized with other devices.
