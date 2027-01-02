@@ -26,7 +26,9 @@ let package = Package(
             name: "InventedClassApp",
             dependencies: ["TriageKit", .product(name: "ClassAppTriage", package: "classapp-lib")],
             resources: [.copy("Resources/demo")]),
-        .testTarget(name: "TriageKitTests", dependencies: ["TriageKit", "InventedClassApp"]),
+        // The tests read these files where they are, like those of the Android app.
+        .testTarget(
+            name: "TriageKitTests", dependencies: ["TriageKit", "InventedClassApp"], exclude: ["Files"]),
     ],
     swiftLanguageModes: [.v6]
 )
