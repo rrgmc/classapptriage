@@ -130,6 +130,14 @@ final class TestWindow {
         view.convert(view.bounds, to: window).intersection(window.bounds).width > 100
     }
 
+    /// What covers the tabs, such as a sheet.
+    var sheet: UIViewController? {
+        func shown(by controller: UIViewController) -> UIViewController? {
+            controller.presentedViewController ?? controller.children.lazy.compactMap(shown).first
+        }
+        return shown(by: controller)
+    }
+
     /// Does what the back button does.
     func goBack() throws {
         func navigation(in controller: UIViewController) -> [UINavigationController] {
