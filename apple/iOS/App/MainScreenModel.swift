@@ -80,6 +80,8 @@ final class MainScreenModel {
             if report.problem == nil { retryMessage() }
             if tab == .moments { momentsFeed?.refresh() }
         }
+        services.library.afterReload { [weak self] in self?.followLibrary() }
+        followLibrary()
     }
 
     var inbox: InboxContents? { inboxID.flatMap { services.library.inbox($0) } }
@@ -143,7 +145,7 @@ final class MainScreenModel {
     private func retryMessage() { reading?.reader.retry() }
 
     /// Selects an inbox that exists, and closes messages that are gone.
-    func followLibrary() {
+    private func followLibrary() {
         let library = services.library
         guard library.isLoaded else { return }
         for reading in readings.values {

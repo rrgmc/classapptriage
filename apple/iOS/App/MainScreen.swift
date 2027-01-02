@@ -6,7 +6,6 @@ struct MainScreen: View {
     @Bindable var screen: MainScreenModel
     @Environment(\.horizontalSizeClass) private var width
     @Environment(\.verticalSizeClass) private var height
-    private var library: MailLibrary { screen.services.library }
 
     var body: some View {
         GeometryReader { window in
@@ -26,8 +25,6 @@ struct MainScreen: View {
         .modifier(NewRuleSheet(screen: screen))
         .modifier(SharingSheets(sharing: screen.sharing))
         .modifier(MessageGoneAlert(screen: screen))
-        .onChange(of: library.inboxes, initial: true) { screen.followLibrary() }
-        .onChange(of: library.isLoaded) { screen.followLibrary() }
     }
 }
 

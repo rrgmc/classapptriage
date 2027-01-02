@@ -20,7 +20,6 @@ struct ActionsTests {
     private func settle() async {
         await actions.waitUntilDone()
         await library.reload()
-        screen.followLibrary()
     }
 
     private func delete(_ id: Int) async throws {

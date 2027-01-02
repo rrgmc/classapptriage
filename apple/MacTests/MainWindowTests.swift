@@ -102,7 +102,6 @@ struct MainWindowTests {
         app.model.services.sync.sync()
         await app.model.services.sync.waitUntilDone()
         await app.model.services.library.reload()
-        window.followLibrary()
         #expect(window.selection == [key(1007)])
         app.remove()
     }

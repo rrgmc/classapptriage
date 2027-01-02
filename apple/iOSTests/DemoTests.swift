@@ -45,7 +45,6 @@ struct DemoTests {
         try await until { demo.model.services.library.inboxes.contains { !$0.important.isEmpty } }
         await demo.model.services.sync.waitUntilDone()
         await demo.model.services.library.reload()
-        demo.model.screen.followLibrary()
         return demo
     }
 

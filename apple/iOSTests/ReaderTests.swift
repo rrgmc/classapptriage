@@ -144,7 +144,6 @@ struct ReaderTests {
         await app.start()
         let reader = try await open(key(1002))
         try await services.signOut()
-        screen.followLibrary()
         #expect(reader.key == nil && reader.detail == nil)
         app.remove()
     }

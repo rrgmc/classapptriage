@@ -243,7 +243,6 @@ struct BackgroundCheckTests {
         try await until { services.sync.lastSuccess != nil }
         await services.sync.waitUntilDone()
         await services.library.reload()
-        model.screen.followLibrary()
         app.server.behavior.isOffline = true
         // Unread, so it is not stored.
         model.screen.open(key(1002))
