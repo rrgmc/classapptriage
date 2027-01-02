@@ -23,7 +23,8 @@ struct NoticeRow<Action: View>: View {
         .font(.subheadline)
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
-        .listRowBackground(Color(.secondarySystemBackground))
+        // Also next to the camera of an iPhone that lies on its side.
+        .listRowBackground(Color(.secondarySystemBackground).ignoresSafeArea(edges: .horizontal))
         .listRowSeparator(.hidden)
         .onAppear { AccessibilityNotification.Announcement(String(localized: text)).post() }
     }

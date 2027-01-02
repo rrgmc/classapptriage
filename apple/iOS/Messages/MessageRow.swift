@@ -73,7 +73,7 @@ struct MessageRow: View {
                     .font(.headline)
                     .fontWeight(isUnread ? .semibold : .regular)
                     .foregroundStyle(isGray ? .secondary : .primary)
-                    .lineLimit(hasLargestLetters ? 2 : 1)
+                    .lineLimit(hasLargestLetters ? 3 : 1)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !hasLargestLetters { Spacer(minLength: 4) }
