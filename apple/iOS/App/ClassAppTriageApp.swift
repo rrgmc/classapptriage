@@ -20,6 +20,7 @@ struct ClassAppTriageApp: App {
 /// The sign-in, or the tabs with the messages.
 private struct RootView: View {
     let screen: MainScreenModel
+    @Environment(AppModel.self) private var app
     private var account: AccountSession { screen.services.account }
 
     var body: some View {
@@ -30,6 +31,6 @@ private struct RootView: View {
             default: SignInScreen()
             }
         }
-        .modifier(SyncWhenOpened(sync: screen.services.sync))
+        .modifier(SyncWhenOpened(app: app))
     }
 }

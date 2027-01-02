@@ -8,6 +8,7 @@ struct MessageToolbar: ToolbarContent {
     let message: ListedMessage
 
     var body: some ToolbarContent {
+        ActionsToolbarItems(actions: screen.actions, message: message)
         ToolbarItem(placement: .topBarTrailing) { ShareMessageButton(screen: screen, message: message) }
         ToolbarItem(placement: .topBarTrailing) {
             Menu(.Reader.more, systemImage: "ellipsis") {

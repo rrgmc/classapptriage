@@ -28,6 +28,14 @@ struct TestApp {
         model = AppModel(environment: environment)
     }
 
+    /// The app after iOS ended it and the person opened it again, with the same data and server. The clock of the old
+    /// one stands still, so it does nothing anymore.
+    func restarted(after seconds: TimeInterval) -> AppModel {
+        var environment = environment
+        environment.clock = InventedClock(now: clock.now.addingTimeInterval(seconds))
+        return AppModel(environment: environment)
+    }
+
     /// Starts and waits for the first sync.
     func start() async {
         await model.services.start()
@@ -136,6 +144,25 @@ final class TestWindow {
             controller.presentedViewController ?? controller.children.lazy.compactMap(shown).first
         }
         return shown(by: controller)
+    }
+
+    private var collection: UICollectionView? { views(UICollectionView.self, in: window).first { isVisible($0) } }
+
+    /// The rows that the list shows now.
+    var rowCount: Int {
+        collection.map { list in (0..<list.numberOfSections).reduce(0) { $0 + list.numberOfItems(inSection: $1) } } ?? 0
+    }
+    var isEditing: Bool { collection?.isEditing == true }
+
+    /// Does what a finger on a row does.
+    func tapRow(_ row: Int) throws {
+        let list = try #require(collection)
+        let path = IndexPath(item: row, section: 0)
+        guard list.delegate?.collectionView?(list, shouldSelectItemAt: path) != false else { return }
+        list.selectItem(at: path, animated: false, scrollPosition: [])
+        list.delegate?.collectionView?(list, didSelectItemAt: path)
+        // UIKit has no such action during a selection.
+        if !list.isEditing { list.delegate?.collectionView?(list, performPrimaryActionForItemAt: path) }
     }
 
     /// Does what the back button does.

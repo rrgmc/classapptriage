@@ -7,18 +7,18 @@ import TriageKit
 /// the rule that chose its mailbox.
 ///
 /// An unread message has a dot and bold text. A read one is gray as a whole, so that the difference is easy
-/// to see in a long list. The one that is open next to the list is not, because its row is gray. With the
-/// largest letters, the picture leaves its place to the words.
+/// to see in a long list. A selected one, such as the one that is open next to the list, is not, because its row
+/// is gray. With the largest letters, the picture leaves its place to the words.
 struct MessageRow: View {
     let message: ListedMessage
-    var isOpen = false
+    var isSelected = false
 
     @Environment(\.dynamicTypeSize.isAccessibilitySize) private var hasLargestLetters
     @ScaledMetric(relativeTo: .headline) private var dotSize = 10
     @ScaledMetric(relativeTo: .headline) private var pictureSize = 40
 
     private var isUnread: Bool { message.isRead == false }
-    private var isGray: Bool { !isUnread && !isOpen }
+    private var isGray: Bool { !isUnread && !isSelected }
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
@@ -42,7 +42,7 @@ struct MessageRow: View {
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: message.spokenText))
-        .accessibilityAddTraits(isOpen ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
     /// In the middle of the first line.

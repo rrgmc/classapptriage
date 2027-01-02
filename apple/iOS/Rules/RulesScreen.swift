@@ -41,6 +41,8 @@ struct RulesScreen: View {
             }
         }
         .animation(.default, value: editor.config)
+        // After a logout, no editor waits for the next session.
+        .onDisappear { model.draft = nil }
         .navigationTitle(Text(.Rules.listTitle))
         .toolbarTitleDisplayMode(.inline)
         .toolbar {
@@ -171,16 +173,12 @@ private struct RulesUndoBar: View {
     let undo: () -> Void
 
     var body: some View {
-        HStack(spacing: 16) {
+        FloatingBar {
             Text(text)
+        } buttons: {
             Button(.Rules.undo, action: undo).fontWeight(.semibold)
         }
-        // The bar stays over the list, so like the demo bar it does not grow without end.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .glassEffect(.regular.interactive(), in: .capsule)
-        .padding(.bottom, 8)
+        .accessibilityElement(children: .contain)
         .onAppear { AccessibilityNotification.Announcement(String(localized: text)).post() }
     }
 }

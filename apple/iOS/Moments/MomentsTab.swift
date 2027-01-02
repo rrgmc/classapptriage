@@ -7,27 +7,27 @@ import TriageKit
 /// other in a narrow one.
 struct MomentsTab: View {
     let screen: MainScreenModel
-    @Environment(AppModel.self) private var app
-    @State private var demoBarHeight: CGFloat = 0
+    @State private var barsHeight: CGFloat = 0
 
     var body: some View {
         @Bindable var moments = screen.moments
         @Bindable var preview = screen.moments.preview
         NavigationSplitView(preferredCompactColumn: $moments.column) {
-            MomentsList(screen: screen, moments: moments)
-                .toolbar { SettingsToolbarItem(screen: screen) }
-                .safeAreaPadding(.bottom, demoBarHeight)
-                .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 420)
+            // The same frame as that of the messages: see `ReadingSplit`.
+            NavigationStack {
+                MomentsList(screen: screen, moments: moments)
+                    .toolbar { SettingsToolbarItem(screen: screen) }
+                    .safeAreaPadding(.bottom, barsHeight)
+            }
+            .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 420)
         } detail: {
             MomentScreen(screen: screen)
                 .toolbarTitleDisplayMode(.inline)
-                .safeAreaPadding(.bottom, demoBarHeight)
+                .safeAreaPadding(.bottom, barsHeight)
         }
         .navigationSplitViewStyle(.balanced)
         .overlay(alignment: .bottom) {
-            if let exitDemo = app.exitDemo {
-                DemoBar(exit: exitDemo).onGeometryChange(for: CGFloat.self, of: \.size.height) { demoBarHeight = $0 }
-            }
+            BottomBars(screen: screen).onGeometryChange(for: CGFloat.self, of: \.size.height) { barsHeight = $0 }
         }
         .quickLookPreview($preview.shown, in: preview.urls)
         // The tab stays alive behind another one, and its video would go on.

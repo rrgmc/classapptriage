@@ -14,6 +14,30 @@ struct MainScreenTests {
         #expect(InventedMode.isOn)
     }
 
+    @Test(arguments: [true, false])
+    func everythingClosesWithTheInboxAndAfterALogout(isLogout: Bool) async throws {
+        let app = TestApp()
+        await app.start()
+        let screen = app.model.screen
+        let feed = try #require(screen.momentsFeed)
+        feed.refresh()
+        await feed.waitUntilDone()
+        screen.open(key(1002))
+        await screen.reading?.reader.waitUntilDone()
+        let message = try #require(app.model.services.library.message(key(1002)))
+        screen.ruleDraft = RuleDraft(from: [message])
+        screen.readings[.routine]?.selected = [key(1005)]
+        screen.moments.selection = 3001
+        screen.sharing.share(message, as: .text)
+        await screen.sharing.waitUntilDone()
+        #expect(screen.openMoment != nil && screen.sharing.shared != nil)
+
+        if isLogout { screen.reset() } else { screen.inboxID = second }
+        #expect(screen.readings.values.allSatisfy { $0.key == nil && !$0.isSelecting })
+        #expect(screen.moments.selection == nil && screen.ruleDraft == nil && screen.sharing.shared == nil)
+        app.remove()
+    }
+
     @Test func showsTheImportantMessagesOfTheFirstInboxAtFirst() async {
         let app = TestApp()
         await app.start()

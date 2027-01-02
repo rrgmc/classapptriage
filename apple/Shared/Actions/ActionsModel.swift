@@ -2,6 +2,19 @@ import Foundation
 import Observation
 import TriageKit
 
+/// The screen whose messages the commands change. Each app has its own.
+protocol ActionsScreen: AnyObject {
+    var inbox: InboxContents? { get }
+    /// The messages that the list shows, in its order.
+    var messages: [ListedMessage] { get }
+    /// The messages of the mailbox, also those that a search hides.
+    var wholeMailbox: [ListedMessage] { get }
+
+    /// Takes messages out of the selection just before they are deleted. `hidden` also has those of earlier
+    /// deletions, which the list may still show. The result brings the selection back after Undo.
+    func deselect(_ deleted: [MessageKey], hidden: Set<MessageKey>) -> (() -> Void)?
+}
+
 /// Marks messages as read or unread and deletes them, each as a step that Undo takes back.
 ///
 /// The changes are visible at once. `ChangeDelivery` sends them.
@@ -17,15 +30,23 @@ final class ActionsModel {
         var includesHidden: Bool
     }
 
+    /// A deletion that Undo can still take back.
+    struct HeldDeletion: Equatable, Identifiable {
+        let id: UUID
+        /// How many messages it deletes.
+        var count: Int
+    }
+
     /// One command, for Undo and Redo.
     private final class Step {
+        let id = UUID()
         let kind: ChangeKind
         var keys: [MessageKey]
         /// The changes in the queue. Empty after Undo.
         var changes: Set<PendingChange.ID> = []
         var isDone = false
-        /// What was selected before a deletion, when the deletion changed it.
-        var selection: (mailbox: Mailbox?, keys: Set<MessageKey>)?
+        /// Selects what was selected before a deletion, when the deletion changed it.
+        var restoreSelection: (() -> Void)?
 
         init(kind: ChangeKind, keys: [MessageKey]) {
             self.kind = kind
@@ -36,10 +57,13 @@ final class ActionsModel {
     var question: DeleteAllQuestion?
     /// Set when Undo came too late, because the server already had the deletion.
     var cameTooLate = false
+    /// The last deletion that the server does not have yet, for an app without an Edit menu. After Undo, it is the
+    /// one before.
+    private(set) var heldDeletion: HeldDeletion?
 
     /// The window's undo manager.
     @ObservationIgnored weak var undoManager: UndoManager?
-    @ObservationIgnored weak var window: MainWindowModel?
+    @ObservationIgnored weak var screen: (any ActionsScreen)?
     @ObservationIgnored private let services: TriageServices
     /// The steps that can be undone or redone. The undo manager does not keep them alive.
     @ObservationIgnored private var steps: [Step] = []
@@ -74,10 +98,10 @@ final class ActionsModel {
 
     /// Asks first. All messages of the mailbox are meant, also those that a search hides.
     func askToDeleteAll() {
-        guard let window, let inbox = window.inbox, !window.wholeMailbox.isEmpty else { return }
-        let keys = window.wholeMailbox.map(\.key)
+        guard let screen, let inbox = screen.inbox, !screen.wholeMailbox.isEmpty else { return }
+        let keys = screen.wholeMailbox.map(\.key)
         question = DeleteAllQuestion(
-            keys: keys, hasMore: inbox.hasMore, includesHidden: !Set(keys).isSubset(of: window.messages.map(\.key)))
+            keys: keys, hasMore: inbox.hasMore, includesHidden: !Set(keys).isSubset(of: screen.messages.map(\.key)))
     }
 
     /// Deletes the messages of the question, without those that are gone by now.
@@ -89,13 +113,15 @@ final class ActionsModel {
 
     private func carryOut(_ step: Step) {
         cameTooLate = false
-        steps.append(step)
+        // Without an undo manager, only a deletion can be taken back.
+        if undoManager != nil || step.kind == .deleted { steps.append(step) }
         apply(step)
     }
 
     private func apply(_ step: Step) {
         step.isDone = true
-        if step.kind == .deleted { selectNext(after: step) }
+        if step.kind == .deleted { deselect(step) }
+        showHeldDeletion()
         offerUndo(of: step) { [weak self] in self?.undo($0) }
         let changes = services.changes
         enqueue { step.changes = Set((try? await changes.add(step.kind, to: step.keys))?.map(\.id) ?? []) }
@@ -103,6 +129,7 @@ final class ActionsModel {
 
     private func undo(_ step: Step) {
         step.isDone = false
+        showHeldDeletion()
         offerUndo(of: step) { [weak self] in self?.apply($0) }
         enqueue { [weak self] in
             switch step.kind {
@@ -111,6 +138,24 @@ final class ActionsModel {
             case .deleted: await self?.takeBack(step)
             }
         }
+    }
+
+    /// Takes ``heldDeletion`` back. There is no Redo for it.
+    func undoDeletion() {
+        guard let step = heldStep else { return }
+        drop(step)
+        enqueue { [weak self] in await self?.takeBack(step) }
+    }
+
+    /// Stops offering to take deletions back. They are sent as usual.
+    func forgetDeletions() {
+        for step in steps where step.kind == .deleted { drop(step) }
+    }
+
+    private var heldStep: Step? { steps.last { $0.kind == .deleted && $0.isDone } }
+
+    private func showHeldDeletion() {
+        heldDeletion = heldStep.map { HeldDeletion(id: $0.id, count: $0.keys.count) }
     }
 
     /// Makes the opposite change. The first one may have reached the server.
@@ -125,7 +170,7 @@ final class ActionsModel {
         if taken.count < step.changes.count { cameTooLate = true }
         step.changes = []
         await services.library.reload()
-        restoreSelection(of: step)
+        step.restoreSelection?()
     }
 
     /// During Undo, the undo manager takes this as the step for Redo.
@@ -181,45 +226,14 @@ final class ActionsModel {
     private func drop(_ step: Step) {
         undoManager?.removeAllActions(withTarget: step)
         steps.removeAll { $0 === step }
+        showHeldDeletion()
     }
 
-    // MARK: - Selection
-
-    /// Selects the message below the deleted ones or, without one, the message above them.
-    private func selectNext(after step: Step) {
-        guard let window, !window.selection.isDisjoint(with: step.keys) else { return }
-        step.selection = (window.mailbox, window.selection)
-        let remaining = window.selection.subtracting(step.keys)
-        if !remaining.isEmpty {
-            window.selection = remaining
-            return
-        }
+    private func deselect(_ step: Step) {
         // The list may still show the messages of the last deletion.
-        let deleted = Set(steps.filter { $0.kind == .deleted && $0.isDone }.flatMap(\.keys))
-        let list = window.messages.map(\.key)
-        let last = list.lastIndex { step.keys.contains($0) } ?? 0
-        let next = list.dropFirst(last).first { !deleted.contains($0) } ?? list.prefix(last).last { !deleted.contains($0) }
-        window.selection = next.map { [$0] } ?? []
+        let hidden = Set(steps.filter { $0.kind == .deleted && $0.isDone }.flatMap(\.keys))
+        if let restore = screen?.deselect(step.keys, hidden: hidden) { step.restoreSelection = restore }
     }
-
-    private func restoreSelection(of step: Step) {
-        guard let window, let selection = step.selection, selection.mailbox == window.mailbox else { return }
-        // A single message opens, which would mark an unread one as read.
-        if selection.keys.count == 1, let key = selection.keys.first,
-            services.library.message(key)?.isRead != true
-        {
-            return
-        }
-        window.selection = selection.keys
-    }
-}
-
-extension MainWindowModel {
-    /// The messages of the mailbox, also those that a search hides.
-    var wholeMailbox: [ListedMessage] { mailbox.map { services.library.messages(in: $0) } ?? [] }
-
-    /// Whether the mailbox has the commands for all of its messages.
-    var hasMailboxActions: Bool { mailbox?.kind == .routine }
 }
 
 extension ListedMessage {

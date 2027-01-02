@@ -37,7 +37,10 @@ struct ReaderTests {
             let reader = try await open(message.key)
             #expect(reader.phase == .shown, "\(id)")
             let parts = reader.body.parts.count { if case .text = $0 { true } else { false } }
-            try await until { window.message != nil && window.texts.count == parts }
+            // In a narrow window, the list leaves the screen while the message moves in.
+            try await until {
+                window.message != nil && window.texts.count == parts && (window.list != nil) == (width == .wide)
+            }
             try await window.update()
             let view = try #require(window.message)
             #expect(view.contentSize.height > 100, "\(id)")
@@ -47,7 +50,6 @@ struct ReaderTests {
                 let needed = text.sizeThatFits(CGSize(width: text.bounds.width, height: .greatestFiniteMagnitude))
                 #expect(text.bounds.height >= needed.height.rounded(.down), "\(id)")
             }
-            #expect((window.list != nil) == (width == .wide), "\(id)")
         }
         window.close()
         app.remove()

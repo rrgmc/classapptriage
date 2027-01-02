@@ -273,6 +273,49 @@ import Testing
         try await until { isDeletedOnServer(1002) }
     }
 
+    // MARK: - Before the system stops the app
+
+    @Test func theLastChangesAreSentBeforeTheAppIsStopped() async throws {
+        let app = await start()
+        try await app.changes.add(.deleted, to: [key(1001)])
+        try await app.changes.add(.read, to: [key(1002)])
+        let sending = Task { await app.changes.sendWaitingChanges() }
+        for wait in [ChangeDelivery.joiningTime, ChangeDelivery.deletionHold] {
+            try await until { clock.nextWakeUp == wait }
+            clock.advance(by: wait)
+        }
+        await sending.value
+        // The timer wakes up at the same moment, and still each change is sent once.
+        #expect(server.receivedChanges == [received("READ", [1002]), received("DELETED", [1001])])
+        #expect(try await app.store.waitingChanges().isEmpty)
+    }
+
+    @Test func nobodyWaitsForChangesThatCannotBeSentNow() async throws {
+        let app = await start()
+        // Without a change, there is nothing to wait for.
+        await app.changes.sendWaitingChanges()
+        server.behavior.hasFaultyChanges = true
+        try await app.changes.add(.read, to: [key(1001)])
+        clock.advance(by: ChangeDelivery.joiningTime)
+        await app.changes.sendWaitingChanges()
+        #expect(app.changes.problem == .unexpectedAnswer)
+        server.behavior.isOffline = true
+        try await until { !app.sync.isOnline }
+        await app.changes.sendWaitingChanges()
+        #expect(try await app.store.waitingChanges().count == 1)
+    }
+
+    @Test func aHeldDeletionStaysWhenTheTimeIsOver() async throws {
+        let app = await start()
+        try await app.changes.add(.deleted, to: [key(1001)])
+        let sending = Task { await app.changes.sendWaitingChanges() }
+        try await until { clock.nextWakeUp == ChangeDelivery.deletionHold + ChangeDelivery.joiningTime }
+        sending.cancel()
+        await sending.value
+        #expect(server.receivedChanges.isEmpty)
+        #expect(try await app.store.waitingChanges().map(\.kind) == [.deleted])
+    }
+
     // MARK: - Taking changes back
 
     @Test func aHeldDeletionIsTakenBack() async throws {

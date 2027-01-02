@@ -7,6 +7,7 @@ struct MessageScreen: View {
     let screen: MainScreenModel
     let reading: ReadingModel
     private var reader: MessageReader { reading.reader }
+    @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
         if let message = reader.listed, let inbox = screen.services.library.inbox(message.key.inboxID)?.inbox {
@@ -30,8 +31,11 @@ struct MessageScreen: View {
             // A new message starts at its top.
             .id(message.key)
             .toolbar { MessageToolbar(screen: screen, message: message) }
-        } else {
+        } else if width == .regular {
             ContentUnavailableView(.Reader.noSelection, systemImage: "envelope")
+        } else {
+            // A narrow window only shows this while it goes back to the list, such as after a deletion.
+            Color.clear
         }
     }
 }

@@ -9,27 +9,29 @@ struct ReadingSplit<MessageList: View>: View {
     let screen: MainScreenModel
     @Bindable var reading: ReadingModel
     @ViewBuilder let list: MessageList
-    @Environment(AppModel.self) private var app
-    @State private var demoBarHeight: CGFloat = 0
+    @State private var barsHeight: CGFloat = 0
 
     var body: some View {
         @Bindable var preview = reading.preview
         NavigationSplitView(preferredCompactColumn: $reading.column) {
-            list
-                .toolbar { SettingsToolbarItem(screen: screen) }
-                .safeAreaPadding(.bottom, demoBarHeight)
-                .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 420)
+            // Without a stack of its own, a list in a narrow window opens the empty message area as soon as one of
+            // several messages is selected.
+            NavigationStack {
+                list
+                    .toolbar { if !reading.isSelecting { SettingsToolbarItem(screen: screen) } }
+                    .safeAreaPadding(.bottom, barsHeight)
+            }
+            .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 420)
         } detail: {
             MessageScreen(screen: screen, reading: reading)
                 .toolbarTitleDisplayMode(.inline)
-                .safeAreaPadding(.bottom, demoBarHeight)
+                .safeAreaPadding(.bottom, barsHeight)
         }
         .navigationSplitViewStyle(.balanced)
         .overlay(alignment: .bottom) {
-            // One bar for both columns. An inset of the split view would not reach what scrolls in them.
-            if let exitDemo = app.exitDemo {
-                DemoBar(exit: exitDemo).onGeometryChange(for: CGFloat.self, of: \.size.height) { demoBarHeight = $0 }
-            }
+            // The bars are for both columns. An inset of the split view would not reach what scrolls in them.
+            BottomBars(screen: screen, reading: reading)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) { barsHeight = $0 }
         }
         .quickLookPreview($preview.shown, in: preview.urls)
     }

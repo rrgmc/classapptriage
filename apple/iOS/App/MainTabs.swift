@@ -23,31 +23,11 @@ struct MainTabs: View {
         .onChange(of: library.isLoaded) { screen.followLibrary() }
         .onDisappear {
             // After a logout, the next session starts without an open sheet.
-            screen.isSigningIn = false
-            screen.isInSettings = false
-            screen.closeMessages()
+            screen.reset()
         }
     }
 
     private func label(_ kind: MailboxKind) -> some View {
         Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
-    }
-}
-
-/// What a tab without messages has: its own navigation, the button for the settings and, in the demo, the bar that
-/// says so. `ReadingSplit` has the same for a tab with messages.
-struct TabFrame<Content: View>: View {
-    let screen: MainScreenModel
-    @ViewBuilder let content: Content
-    @Environment(AppModel.self) private var app
-
-    var body: some View {
-        NavigationStack {
-            content
-                .toolbar { SettingsToolbarItem(screen: screen) }
-                .safeAreaInset(edge: .bottom) {
-                    if let exitDemo = app.exitDemo { DemoBar(exit: exitDemo) }
-                }
-        }
     }
 }

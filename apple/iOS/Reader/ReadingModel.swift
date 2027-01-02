@@ -25,6 +25,12 @@ final class ReadingModel {
         }
     }
 
+    /// The messages that are selected for a command. Nil while a tap opens a message instead.
+    var selected: Set<MessageKey>?
+    var isSelecting: Bool { selected != nil }
+    /// The title of the list during the selection.
+    var title: LocalizedStringResource? { selected.map { $0.isEmpty ? .Actions.selectMessages : .Actions.selected(count: $0.count) } }
+
     /// What a narrow window shows: the list or the message. Going back to the list closes the message.
     var column: NavigationSplitViewColumn {
         get { key == nil ? .sidebar : .detail }

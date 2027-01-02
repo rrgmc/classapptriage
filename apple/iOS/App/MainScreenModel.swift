@@ -32,12 +32,15 @@ final class MainScreenModel {
     let readings: [AppTab: ReadingModel]
     let moments: MomentsModel
     let sharing: SharingModel
+    let actions: ActionsModel
+    let search: SearchModel
 
     /// The tab and the inbox are remembered for the next start.
     var tab = AppTab.important {
         didSet {
             guard tab != oldValue else { return }
             remember()
+            endSelection()
             retryMessage()
         }
     }
@@ -45,7 +48,8 @@ final class MainScreenModel {
         didSet {
             guard inboxID != oldValue else { return }
             remember()
-            closeMessages()
+            endSelection()
+            closeContent()
         }
     }
 
@@ -58,9 +62,16 @@ final class MainScreenModel {
     init(services: TriageServices, isDemo: Bool = false) {
         self.services = services
         self.isDemo = isDemo
-        readings = [.important: ReadingModel(services: services), .routine: ReadingModel(services: services)]
+        readings = [
+            .important: ReadingModel(services: services),
+            .routine: ReadingModel(services: services),
+            .search: ReadingModel(services: services),
+        ]
         moments = MomentsModel(files: services.files, preview: FilePreview(files: services.files))
         sharing = SharingModel(services: services)
+        actions = ActionsModel(services: services)
+        search = SearchModel(store: services.store)
+        actions.screen = self
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.retryMessage() }
             if self?.tab == .moments { self?.momentsFeed?.refresh() }
@@ -68,6 +79,14 @@ final class MainScreenModel {
     }
 
     var inbox: InboxContents? { inboxID.flatMap { services.library.inbox($0) } }
+
+    /// The messages that the list of a tab shows, in its order.
+    func messages(in tab: AppTab) -> [ListedMessage] {
+        guard let inbox else { return [] }
+        if let kind = tab.kind { return inbox.messages(in: kind) }
+        // A search looks at Important and Routine.
+        return search.isActive ? search.results(in: inbox, kind: .important) : []
+    }
 
     /// What the tab in front has open.
     var reading: ReadingModel? { readings[tab] }
@@ -80,9 +99,28 @@ final class MainScreenModel {
         reading?.key = key
     }
 
-    func closeMessages() {
+    /// Closes what is open from an inbox: messages, a moment, a rule that is being made, and what is being shared.
+    private func closeContent() {
         for reading in readings.values { reading.key = nil }
         moments.selection = nil
+        ruleDraft = nil
+        sharing.cancel()
+    }
+
+    /// Ends the selection of several messages.
+    private func endSelection() {
+        for reading in readings.values { reading.selected = nil }
+    }
+
+    /// Forgets what the screens show, such as after a logout.
+    func reset() {
+        isSigningIn = false
+        isInSettings = false
+        endSelection()
+        closeContent()
+        search.end()
+        // No text of a message stays in the memory.
+        Task { await search.run(in: nil) }
     }
 
     /// Loads a message that could not be loaded before. Only the one in front, because it then counts as read.

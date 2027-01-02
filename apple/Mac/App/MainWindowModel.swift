@@ -53,7 +53,7 @@ final class MainWindowModel {
         moments = MomentsModel(files: services.files, preview: preview)
         sharing = SharingModel(services: services)
         actions = ActionsModel(services: services)
-        actions.window = self
+        actions.screen = self
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.reader.retry() }
             self?.momentsFeed?.refresh()

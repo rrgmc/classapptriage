@@ -30,6 +30,5 @@ struct NewRuleSheet: ViewModifier {
                 }
             }
             .modifier(RulesStorageAlert(hasProblem: $hasProblem, isCovered: screen.ruleDraft != nil))
-            .onDisappear { screen.ruleDraft = nil }
     }
 }

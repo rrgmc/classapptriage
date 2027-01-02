@@ -100,8 +100,6 @@ struct SharingSheets: ViewModifier {
             } message: { failure in
                 Text(verbatim: failure.message)
             }
-            // After a logout, nothing is left to share.
-            .onDisappear { sharing.cancel() }
     }
 }
 

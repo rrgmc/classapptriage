@@ -72,13 +72,12 @@ the Mac app. [`apple/README.md`](../../apple/README.md#code-for-both-apps) has t
 
 I1 moved what the sign-in, the lists and the demo need: `AppHost`, `DemoSession`, `DemoLogin`, `FilePicture`,
 `InventedMode`, and the texts and small views of the account, the lists and the sync. I2 moved what a message needs:
-its texts, `Attachment`, `MessageHeaderContent`, `MissingPart`, `ReportCard` and `BodyStyle`. I5 moved `RulesModel`,
-`MomentsModel`, the poll views, the small views of the moments, `MessagePages`, and the preparation of shared messages.
-The rest follows:
+its texts, `Attachment`, `MessageHeaderContent`, `MissingPart`, `ReportCard` and `BodyStyle`. I3 moved `ActionsModel`,
+`SearchModel` and their texts. I5 moved `RulesModel`, `MomentsModel`, the poll views, the small views of the moments,
+`MessagePages`, and the preparation of shared messages. The rest follows:
 
 | Mac code | For the iPhone |
 |---|---|
-| `ActionsModel`, `SearchModel` | Shared, after they are separated from `MainWindowModel` and the preview |
 | `NotificationsModel`, `SystemNotificationCenter` | Shared, apart from the few lines that open windows |
 | The rule editor, the lists of rules and moments | New for iOS, with the shared models and texts |
 | `BackgroundChecks` | New for iOS |
@@ -108,8 +107,11 @@ stays visible, and never holds an action.
 | Session expired | A sheet that asks for the password again and keeps the data |
 | Demo | A bar above the tab bar says that the messages are invented, and has *Exit Demo* |
 
-- **Undo:** after a deletion, a bar offers *Undo* for the 30 seconds in which nothing was sent yet. iPhones have no
-  Edit menu.
+- **Undo:** after a deletion, a bar above the tab bar offers *Undo* until the deletion is sent. That takes 30 seconds,
+  and longer without a connection, so the bar can be hidden. With several deletions, the last one comes first. iPhones
+  have no Edit menu, so there is no Undo for marking messages as read or unread.
+- **Selection:** the commands for the selected messages are in a bar above the tab bar, and a command ends the selection.
+- **After a deletion** no other message opens by itself, unlike on the Mac, because an opened message counts as read.
 - **Every size:** layouts follow the size of the window and never the model, and turn with the phone. In a wide
   window, the list and the message are side by side. The system says which windows are wide, with their
   [size class](https://developer.apple.com/design/human-interface-guidelines/layout): a large iPhone that lies on its
@@ -133,7 +135,8 @@ What works without a connection, and what happens to changes made in two places,
   needs the mode `fetch`, the identifier of the task in `Info.plist`, and a handler for
   [the end of its time](https://developer.apple.com/documentation/swiftui/scene/backgroundtask%28_:action:%29).
 - **A deletion held for 30 seconds** can still wait when the person leaves. The app asks iOS for a little more time.
-  If that is not enough, the deletion stays in the queue and goes out with the next check or start.
+  If that is not enough, the deletion stays in the queue and goes out with the next check or start. In the simulator, the
+  time was enough also for a deletion just before leaving.
 
 ## Milestones
 
@@ -148,7 +151,7 @@ true. Each one is merged into `master`.
 - [x] **I2. Reading.** The message with its text, pictures, attachments and reports, and reading without a connection.
   *Done when* every invented message opens with the largest text size and in a narrow and a wide window, and stored
   messages open in `--offline`.
-- [ ] **I3. Actions and search.** Read, unread, delete, selection, swipes, *Undo*, the two commands for all routine
+- [x] **I3. Actions and search.** Read, unread, delete, selection, swipes, *Undo*, the two commands for all routine
   messages, the state of the sync, and search.
   *Done when* a deletion that was held while the app was closed is sent once, *Undo* works until it is sent, and the
   rejected and offline cases show what happened.
@@ -218,3 +221,4 @@ the app has to be worth building for the owner's own iPhone.
   iPhone 18 Pro Max.
 - Whether sound plays while a real iPhone is silent.
 - How a message looks on paper from a real printer. I5 tested the pages and the system's preview.
+- Whether a real iPhone gives the app enough time to send a deletion that was made just before leaving.
