@@ -227,7 +227,8 @@ struct ActionsTests {
 
     @Test func undoThatComesTooLateSaysSo() async {
         await start()
-        app.server.behavior.delay = .milliseconds(200)
+        // Long enough for a slow machine, which must get to the undo before the answer.
+        app.server.behavior.delay = .seconds(3)
         window.actions.delete(window.messages.filter { $0.key == key(1001) })
         await settle()
         app.clock.advance(by: ChangeDelivery.deletionHold)

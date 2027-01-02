@@ -12,20 +12,15 @@ struct MomentsTab: View {
     var body: some View {
         @Bindable var moments = screen.moments
         @Bindable var preview = screen.moments.preview
-        NavigationSplitView(preferredCompactColumn: $moments.column) {
-            // The same frame as that of the messages: see `ReadingSplit`.
-            NavigationStack {
-                MomentsList(screen: screen, moments: moments)
-                    .toolbar { SettingsToolbarItem(screen: screen) }
-                    .safeAreaPadding(.bottom, barsHeight)
-            }
-            .navigationSplitViewColumnWidth(min: 300, ideal: 360, max: 420)
+        TwoColumns(column: $moments.column) {
+            MomentsList(screen: screen, moments: moments)
+                .toolbar { SettingsToolbarItem(screen: screen) }
+                .safeAreaPadding(.bottom, barsHeight)
         } detail: {
             MomentScreen(screen: screen)
                 .toolbarTitleDisplayMode(.inline)
                 .safeAreaPadding(.bottom, barsHeight)
         }
-        .navigationSplitViewStyle(.balanced)
         .overlay(alignment: .bottom) {
             BottomBars(screen: screen).onGeometryChange(for: CGFloat.self, of: \.size.height) { barsHeight = $0 }
         }

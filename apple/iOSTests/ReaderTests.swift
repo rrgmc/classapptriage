@@ -73,6 +73,18 @@ struct ReaderTests {
         app.remove()
     }
 
+    @Test func aDeletedMessageLeavesTheScreen() async throws {
+        await app.start()
+        let window = try TestWindow(app, .narrow)
+        _ = try await open(key(1003))
+        try await until { window.message != nil && window.list == nil }
+        screen.actions.delete([try #require(screen.reading?.reader.listed)])
+        try await until { window.message == nil && window.list != nil }
+        #expect(screen.reading?.key == nil)
+        window.close()
+        app.remove()
+    }
+
     @Test func anEmptyMessageAreaStaysBehindTheListInANarrowWindow() async throws {
         await app.start()
         let window = try TestWindow(app, .wide)

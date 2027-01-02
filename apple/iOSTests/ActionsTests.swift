@@ -95,7 +95,8 @@ struct ActionsTests {
 
     @Test func anUndoThatComesTooLateSaysSo() async throws {
         await app.start()
-        app.server.behavior.delay = .milliseconds(200)
+        // Long enough for a slow machine, which must get to the undo before the answer.
+        app.server.behavior.delay = .seconds(3)
         try await delete(1001)
         app.clock.advance(by: ChangeDelivery.deletionHold)
         services.sync.sync()

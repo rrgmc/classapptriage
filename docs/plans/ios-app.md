@@ -267,8 +267,8 @@ the app has to be worth building for the owner's own iPhone.
 
 ## Not checked
 
-- How the app looks and works with iOS 17. The simulators here and in CI have iOS 26 and 27, and the compiler only finds
-  missing functions.
+- iOS 17 by hand, and on an iPhone. The app's tests passed on an iPad with iPadOS 17, except those that read files of the
+  Mac. The simulators here and in CI have iOS 26 and 27.
 - How long a check takes with a real account.
 - How often iOS runs the background checks of this app, and whether one that iOS starts itself works. I4 tested them with
   invented data only.
