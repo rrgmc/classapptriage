@@ -65,6 +65,7 @@ struct MessageRows<Rest: View>: View {
                 Group {
                     RejectionNotice(changes: services.changes)
                     SyncNotice(services: services, inbox: screen.inbox) { screen.isSigningIn = true }
+                    if reading === screen.readings[.important] { NotificationsOffer(screen: screen) }
                 }
                 .selectionDisabled()
                 ForEach(messages) { message in

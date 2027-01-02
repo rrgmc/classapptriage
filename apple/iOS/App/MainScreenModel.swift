@@ -58,6 +58,8 @@ final class MainScreenModel {
     var isInSettings = false
     /// The rule that is made from a message, while its editor is open.
     var ruleDraft: RuleDraft?
+    /// Whether the app says that the message of a notification does not exist anymore.
+    var isMessageGone = false
 
     init(services: TriageServices, isDemo: Bool = false) {
         self.services = services
@@ -73,8 +75,10 @@ final class MainScreenModel {
         search = SearchModel(store: services.store)
         actions.screen = self
         services.sync.afterSync { [weak self] report in
-            if report.problem == nil { self?.retryMessage() }
-            if self?.tab == .moments { self?.momentsFeed?.refresh() }
+            // Without a person, no message may open: it would count as read.
+            guard let self, services.sync.loadsContents else { return }
+            if report.problem == nil { retryMessage() }
+            if tab == .moments { momentsFeed?.refresh() }
         }
     }
 
@@ -108,14 +112,26 @@ final class MainScreenModel {
     }
 
     /// Ends the selection of several messages.
-    private func endSelection() {
+    func endSelection() {
         for reading in readings.values { reading.selected = nil }
     }
 
-    /// Forgets what the screens show, such as after a logout.
+    /// Closes everything after a logout, so that the next session starts without an open sheet. The tabs themselves
+    /// cannot tell: they also disappear behind something that fills the screen.
+    func followAccount() async {
+        let account = services.account
+        var hadMessages = false
+        for await hasMessages in Observations({ account.state.showsMessages }) {
+            if hadMessages, !hasMessages { reset() }
+            hadMessages = hasMessages
+        }
+    }
+
+    /// Forgets what the screens show.
     func reset() {
         isSigningIn = false
         isInSettings = false
+        isMessageGone = false
         endSelection()
         closeContent()
         search.end()

@@ -58,8 +58,8 @@ These parts need a change or a check:
 
 | Part | What the iPhone needs |
 |---|---|
-| `SyncEngine` | A short sync for the background, which loads the lists but not the contents of messages |
-| `AppSettings` | *Check in the background*, on or off. iOS does not let the app choose an interval |
+| `SyncEngine` | Done in I4: a short sync for the background, which loads the lists but not the contents of messages |
+| `AppSettings` | Done in I4: *Check in the background*, on or off. iOS does not let the app choose an interval |
 | `KeychainTokenStore` | Nothing. The entry is readable [after the first unlock and stays on this device](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly), which background work needs |
 | `MailStore`, `FileCache` | Nothing. iOS [encrypts new files until the first unlock](https://developer.apple.com/documentation/uikit/encrypting-your-app-s-files) by default. The stricter levels would stop a background check while the phone is locked |
 | The start of the app | Done in I1. The Keychain entry outlives the app when it is deleted, as a test in the simulator showed. A first start without a data folder therefore deletes it: see `FirstStart` |
@@ -74,11 +74,11 @@ I1 moved what the sign-in, the lists and the demo need: `AppHost`, `DemoSession`
 `InventedMode`, and the texts and small views of the account, the lists and the sync. I2 moved what a message needs:
 its texts, `Attachment`, `MessageHeaderContent`, `MissingPart`, `ReportCard` and `BodyStyle`. I3 moved `ActionsModel`,
 `SearchModel` and their texts. I5 moved `RulesModel`, `MomentsModel`, the poll views, the small views of the moments,
-`MessagePages`, and the preparation of shared messages. The rest follows:
+`MessagePages`, and the preparation of shared messages. I4 moved `NotificationsModel` and `SystemNotificationCenter`,
+apart from the few lines that open windows. The rest is new or not needed:
 
 | Mac code | For the iPhone |
 |---|---|
-| `NotificationsModel`, `SystemNotificationCenter` | Shared, apart from the few lines that open windows |
 | The rule editor, the lists of rules and moments | New for iOS, with the shared models and texts |
 | `BackgroundChecks` | New for iOS |
 | Window, menus, toolbar, Quick Look, sharing, printing, *Open at Login*, `QuietWindows` | New for iOS, or not needed |
@@ -133,7 +133,13 @@ What works without a connection, and what happens to changes made in two places,
   Refresh off.
 - **A background check** sends the changes that are due, loads the lists, posts the notifications and then ends. It
   needs the mode `fetch`, the identifier of the task in `Info.plist`, and a handler for
-  [the end of its time](https://developer.apple.com/documentation/swiftui/scene/backgroundtask%28_:action:%29).
+  [the end of its time](https://developer.apple.com/documentation/backgroundtasks/bgtask/expirationhandler).
+  I4 uses `BGTaskScheduler` and not the `backgroundTask` of SwiftUI. It needs no window, calls a handler when the time is
+  over, and tells iOS whether the check went well.
+- **Notifications are offered, and iOS asks after a tap.** iOS asks only once, and Apple wants
+  [a context that helps people understand why](https://developer.apple.com/documentation/usernotifications/asking-permission-to-use-notifications).
+  So a row above the Important messages says what is notified, and *Notify Me* makes iOS ask. *Not Now* hides the row, and
+  the settings still offer it.
 - **A deletion held for 30 seconds** can still wait when the person leaves. The app asks iOS for a little more time.
   If that is not enough, the deletion stays in the queue and goes out with the next check or start. In the simulator, the
   time was enough also for a deletion just before leaving.
@@ -155,10 +161,11 @@ true. Each one is merged into `master`.
   messages, the state of the sync, and search.
   *Done when* a deletion that was held while the app was closed is sent once, *Undo* works until it is sent, and the
   rejected and offline cases show what happened.
-- [ ] **I4. Background checks and notifications.** The short sync, the task, the notifications, the badge, and opening
+- [x] **I4. Background checks and notifications.** The short sync, the task, the notifications, the badge, and opening
   a message from a notification.
   *Done when* a check started from the debugger notifies each new Important message once, ends early when iOS stops it
-  without losing anything, and works on a locked iPhone.
+  without losing anything, and works on a locked iPhone. Tests check all of this with invented data. A simulator has no
+  background checks, so the trials on a real iPhone are part of I6.
 - [x] **I5. Rules, moments, polls and sharing.** The remaining screens, and printing.
   *Done when* rules files open in both directions between the iPhone, the Mac and Android, and a shared message names
   no recipient.
@@ -170,8 +177,24 @@ true. Each one is merged into `master`.
     the privacy policy in both languages.
   - **Left for the owner:** install the app as
     [`apple/README.md`](../../apple/README.md#install-it-on-your-iphone) says, sign in with the real account, use it
-    for a week, and write down the points above and those under [Not checked](#not-checked). Look at the icon on the
-    Home Screen, also in its clear and tinted looks. Read the privacy policy and the answer about encryption.
+    for a week, and write down the points above and those under [Not checked](#not-checked). Do the trials for I4 below.
+    Look at the icon on the Home Screen, also in its clear and tinted looks. Read the privacy policy and the answer about
+    encryption.
+
+  Trials for I4, with [the commands for the debugger](../../apple/README.md#background-checks):
+  - Tap *Notify Me*. iOS asks for the permission, and *Allow* hides the row.
+  - Start a check from the debugger after a new Important message arrived. It is notified once, also after a second check,
+    and the number on the icon is right. The message is still unread for the sender.
+  - Do the same while the iPhone is locked, a few minutes after locking it.
+  - End a check early with the second command. The next check notifies what this one missed, and nothing twice.
+  - Tap a notification while the app is closed, while it is open, and after the message was deleted in the web app.
+  - Read a message that was notified. Its notification leaves Notification Center, and the number on the icon falls.
+  - Turn off Background App Refresh, and then the notifications, in the Settings app. The settings of the app say so, and
+    their button opens the right page.
+  - Restart the iPhone, do not unlock it for some hours, and then unlock it. The app is still signed in, and notifies
+    what arrived.
+  - Log out. The notifications and the number on the icon are gone.
+  - For a week, compare when a message arrived with when it was notified.
 - [ ] **I7. Distribution** (the owner), only for TestFlight or the App Store.
   *Done when* the steps under [What the App Store needs](#what-the-app-store-needs) are finished, and Apple has
   answered about the demo mode before the first submission.
@@ -222,7 +245,12 @@ the app has to be worth building for the owner's own iPhone.
 ## Not checked
 
 - How long a check takes with a real account.
-- How often iOS runs the background checks of this app.
+- How often iOS runs the background checks of this app, and whether one that iOS starts itself works. I4 tested them with
+  invented data only.
+- The real notifications, the real badge and the question of iOS for the permission on an iPhone. The code for them is
+  that of the Mac app, and tests use a replacement.
+- A start between a restart of the iPhone and its first unlock. The session and the messages cannot be read then. The app
+  waits, which a test shows with a replacement of the Keychain.
 - Whether a ClassApp password fills in by itself. Apple's automatic way needs a file on the website of ClassApp, so
   people may have to pick the password themselves.
 - Whether the SDK for the iPhone Duo is needed earlier, and how the app looks on one. I2 tested the wide window on an

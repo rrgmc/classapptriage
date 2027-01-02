@@ -11,6 +11,7 @@ struct SettingsSheet: View {
             Form {
                 RulesSection()
                 MessagesToLoadSection(services: screen.services)
+                NotificationsSections()
                 AccountSections(services: screen.services)
                 AboutSection()
                 #if DEBUG

@@ -110,6 +110,18 @@ final class TestWindow {
         window.layoutIfNeeded()
     }
 
+    /// What covers the tabs, such as Quick Look.
+    var cover: UIViewController? { controller.presentedViewController }
+
+    /// Covers the whole window, so that UIKit takes the tabs out of it.
+    func presentCover() {
+        let cover = UIViewController()
+        cover.modalPresentationStyle = .fullScreen
+        controller.present(cover, animated: false)
+    }
+
+    func dismissCover() { controller.dismiss(animated: false) }
+
     func close() {
         window.isHidden = true
         window.rootViewController = nil

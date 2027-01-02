@@ -1,23 +1,21 @@
 import SwiftUI
-import TriageKit
 
-/// Checks for messages when the person comes back to the app, and sends the last changes when they leave. The first
-/// check is part of its start.
+/// Tells the app when the person opens it, leaves it and comes back.
 struct SyncWhenOpened: ViewModifier {
     let app: AppModel
     @Environment(\.scenePhase) private var phase
-    @State private var wasInBackground = false
+    /// Also true at first: iOS can connect the screen while the app stays in the background.
+    @State private var isAway = true
 
     func body(content: Content) -> some View {
-        content.onChange(of: phase) {
+        content.onChange(of: phase, initial: true) {
             switch phase {
-            case .background:
-                wasInBackground = true
-                app.sendAfterLeaving.personLeft()
-            case .active where wasInBackground:
-                wasInBackground = false
-                app.sendAfterLeaving.personCameBack()
-                app.services.sync.sync()
+            case .background where !isAway:
+                isAway = true
+                app.personLeft()
+            case .active where isAway:
+                isAway = false
+                app.personCame()
             default: break
             }
         }

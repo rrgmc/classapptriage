@@ -36,6 +36,8 @@ public final class InventedServer: Sendable {
             public var unreachableOperations: Set<String> = []
             /// The GraphQL operations that the server does, but whose answer is lost.
             public var lostAnswers: Set<String> = []
+            /// After this many more requests, each one waits before it reaches the server, until this changes.
+            public var requestsUntilStall: Int?
         #else
             let isOffline = false
             let isSessionExpired = false
@@ -70,6 +72,7 @@ public final class InventedServer: Sendable {
         var openedMessages: [Int] = []
         var receivedChanges: [ReceivedChange] = []
         var waitingRequests = 0
+        var stalledRequests = 0
         var openedFiles: [String] = []
         var connectionListeners: [UUID: AsyncStream<Bool>.Continuation] = [:]
     }
@@ -115,6 +118,22 @@ public final class InventedServer: Sendable {
     public func content<Value: Sendable>(_ read: @Sendable (InventedContent) -> Value) -> Value {
         state.withLock { read($0.content) }
     }
+
+    #if DEBUG
+        /// How many requests wait because of ``Behavior/requestsUntilStall``.
+        public var stalledRequests: Int { state.withLock { $0.stalledRequests } }
+
+        fileprivate func stallIfWanted() async {
+            let isStalled = state.withLock { state in
+                guard let left = state.behavior.requestsUntilStall else { return false }
+                if left > 0 { state.behavior.requestsUntilStall = left - 1 } else { state.stalledRequests += 1 }
+                return left == 0
+            }
+            guard isStalled else { return }
+            while behavior.requestsUntilStall == 0, !Task.isCancelled { try? await Task.sleep(for: .milliseconds(2)) }
+            state.withLock { $0.stalledRequests -= 1 }
+        }
+    #endif
 
     // MARK: - Connecting the app
 
@@ -204,6 +223,10 @@ final class InventedProtocol: URLProtocol, @unchecked Sendable {
             try? await Task.sleep(for: behavior.delay)
             if Task.isCancelled { return }
             let operation = url.path() == "/graphql" ? InventedServer.operationName(of: body) : ""
+            #if DEBUG
+                await server.stallIfWanted()
+                if Task.isCancelled { return }
+            #endif
             if behavior.unreachableOperations.contains(operation) {
                 self.client?.urlProtocol(self, didFailWithError: URLError(.networkConnectionLost))
                 return

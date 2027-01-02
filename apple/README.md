@@ -232,7 +232,8 @@ keep working.
 
 It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists, the messages with their files,
 reports and polls, the commands for messages with *Undo*, the search, the moments, the rules, sharing and printing,
-About with the licenses, and the demo. The scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
+background checks with notifications, About with the licenses, and the demo. The scheme `ClassAppTriageiOS` starts debug
+builds with `--invented`, as on the Mac.
 
 A debug build connects to ClassApp without `--invented`, also when you open it from the Home Screen.
 
@@ -287,9 +288,13 @@ simulators, write the UDID of yours instead of `booted`. These arguments work as
 |---|---|
 | `--tab=routine` | Opens a tab: `important`, `routine`, `moments` or `search` |
 | `--select=1001,1002` | Selects these messages of the tab. `--mark-unread` and `--delete` change them, or the open message |
-| `--scroll=0.5` | Scrolls the open message: 0 is its top, and 1 its end |
+| `--scroll=0.5` | Scrolls the open message, or the settings: 0 is the top, and 1 the end |
 | `--share=pdf` | Opens the share sheet for the open message: `text`, `picture`, `pdf` or `attachments` |
 | `--settings` | Opens the settings, where *Invented* switches the faults and adds messages |
+| `--notifications=undetermined` | iOS was not asked yet, so the app offers notifications. With `denied`, iOS does not allow them |
+| `--refresh=off` | Background App Refresh is off. With `restricted`, this iPhone does not allow it |
+| `--check` | Adds a new message, leaves the app, runs a background check and comes back. Prints how it went, without texts |
+| `--notification=2001` | Does what a tap on the notification of this message does. `9999` is a message that is gone |
 | `--landscape` | Turns the screen |
 | `--tap-on="Settings/Log Out…"` | Taps what has these labels, one after the other. `--message=1002 --tap-on=Parque.jpg` opens a photo, and `--settings --tap-on=Rules` the rules. It scrolls a list to find a row. `--settings --tap-on=About/Licenses` opens the licenses |
 
@@ -302,6 +307,38 @@ iPhone 18 Pro Max, has a wide window with `--landscape`.
 ```sh
 xcrun simctl spawn booted defaults write com.apple.Accessibility ApplicationAccessibilityEnabled -bool true
 ```
+
+### Background checks
+
+iOS decides when the app may look for new messages without a person. The task is called `<bundle ID>.check-messages`, and
+`Config/iOS-Info.plist` names it. `BackgroundChecks` runs the check, and `CheckScheduler` is all that it knows of iOS.
+
+**With invented data,** nothing is asked of iOS, because iOS would start the app again without `--invented`. Use
+`--check`, or *Check as in the Background* in the settings, under *Invented*.
+
+**On a real iPhone,** start a check from the debugger. A simulator has no background checks.
+
+1. In the scheme `ClassAppTriageiOS`, under *Run*, *Arguments*, uncheck `--invented`. The app then connects to ClassApp
+   with your account. Do not commit this change.
+2. Start the app from Xcode, sign in, and allow notifications.
+3. Go to the Home Screen. The app then asks iOS for the next check.
+4. In Xcode, pause the app. To try a locked iPhone, lock it now.
+5. Write this after `(lldb)`, and let the app continue:
+
+   ```text
+   e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateLaunchForTaskWithIdentifier:@"com.rrgmc.classapptriage.debug.check-messages"]
+   ```
+
+6. To end the check early, as iOS does when its time is over, pause the app again during the check and write:
+
+   ```text
+   e -l objc -- (void)[[BGTaskScheduler sharedScheduler] _simulateExpirationForTaskWithIdentifier:@"com.rrgmc.classapptriage.debug.check-messages"]
+   ```
+
+These commands are for a debug build. For a [release build](#install-it-on-your-iphone), leave out `.debug`.
+
+Apple [describes both commands](https://developer.apple.com/documentation/backgroundtasks/starting-and-terminating-tasks-during-development).
+They are private functions of iOS. Never call them in the code: the App Store refuses that.
 
 ## Layout
 
@@ -337,14 +374,14 @@ selected and open is in `MainWindowModel` on the Mac, and in `MainScreenModel` a
 
 ### One folder per feature: the iPhone
 
-These are the places for the next milestones of the [plan](../docs/plans/ios-app.md#milestones):
+These are the places of the milestones of the [plan](../docs/plans/ios-app.md#milestones):
 
 | Milestone | Folders in `iOS/` | Where it connects |
 |---|---|---|
 | I3, done | `Actions/`, `Search/` | The swipes and the menu of a row in `Messages/MessageList.swift`. Buttons for the open message in `Reader/MessageToolbar.swift` |
 | I5, done | `Rules/`, `Moments/`, `Sharing/`, `Printing/`, and `Polls/` in `Shared/` | The tab in `App/MainTabs.swift`, the section in `Settings/SettingsSheet.swift`, and the share button and the menu in `Reader/MessageToolbar.swift` |
+| I4, done | `Notifications/`, `Sync/`, and `Notifications/` in `Shared/` | `start()`, `stop()`, `personCame()` and `personLeft()` in `App/AppModel.swift`, `App/AppDelegate.swift`, the sections in `Settings/SettingsSheet.swift`, and the offer in `Messages/MessageList.swift` |
 | I6, prepared | `About/`, also in `Shared/` | The section in `Settings/SettingsSheet.swift` |
-| I4 | `Notifications/`, `Sync/` | `start()`, `pause()`, `resume()` and `stop()` in `App/AppModel.swift`, and `App/AppDelegate.swift`. `MainScreenModel.open` shows a message |
 
 These files list the features, with one line for each:
 
@@ -384,7 +421,27 @@ front shows, and `selectedMessages` are the selected ones of it. A command for a
 to take the last deletion back until the server has it.
 
 **When the person leaves the app,** `SendAfterLeaving` asks iOS for more time and waits in
-`ChangeDelivery.sendWaitingChanges`. What is not sent by then goes out at the next start, before the messages are loaded.
+`ChangeDelivery.sendWaitingChanges`. What is not sent by then goes out with the next background check or start, before the
+messages are loaded.
+
+**Without a person,** iOS starts the app for a check, also without a window and on a locked iPhone:
+
+- **Nothing that a check needs may depend on a view.** `AppDelegate` registers the task and starts the app.
+  `AppModel.start()` syncs only when a person sees the app.
+- **A check loads the lists and never a content**, because the server counts a loaded message as read.
+  `SyncController.loadsContents` is false while nobody sees the app. `MainScreenModel` then opens nothing either.
+- **When its time is over, a check ends at once.** `SyncController.cancel()` does not wait for the server. What was stored
+  by then is notified.
+- **Files and the Keychain entry must stay readable on a locked iPhone.** Never give them a stricter protection than
+  *until the first unlock*. Tests look at both.
+- **Before the first unlock after a restart** nothing can be read, and the app would look signed out. `FirstUnlock` waits.
+- **No check is asked for** when nobody is signed in, when the session expired, when the person turned the checks off, or in
+  the demo.
+
+**Notifications on the iPhone.** `NotificationsModel` is that of the Mac. The app never asks iOS by itself, because iOS asks
+only once: `NotificationsOffer` above the Important messages says what is notified, and a tap on *Notify Me* asks.
+`AppModel.show` opens a message from its notification and closes whatever covers it. What is open stays open behind
+something that fills the screen, and closes at a logout: see `MainScreenModel.followAccount`.
 
 ### One folder per feature: the Mac
 
@@ -396,7 +453,7 @@ the types below, so most work stays inside the folder.
 | M2, done | `Actions/` | `ActionsModel` (in `Shared/`), `ActionsNotice`, and the menu, toolbar and swipe items in `ActionsCommands.swift` |
 | M3, done | `Rules/` | `RulesModel`, `RulesPane`, `RuleEditor`, `NewRuleSheet`, `RulesMessageMenuItems`, `RulesContextMenuItems` |
 | M3, done | `Search/` | `SearchModel` and `NoSearchResults` (in `Shared/`), `SearchModifier`, `SearchMenuItems` |
-| M3, done | `Notifications/` | `NotificationsModel`, `NotificationsPane`, `NotificationCenterAccess` |
+| M3, done | `Notifications/` | `NotificationsModel` and `NotificationCenterAccess` (in `Shared/`), `NotificationsPane` |
 | M3, done | `Settings/` | `OpenAtLoginModel`, `OpenAtLoginSection`, `LoginItem` |
 | M4, done | `Moments/` | `MomentsModel`, `MomentsList`, `MomentReader`, `MomentsMenuItems` |
 | M4, done | `Polls/` in `Shared/` | `PollsSection` |
@@ -437,9 +494,10 @@ These files list the features, with one line for each. Change them only to add a
   that use it or `selectedMessages` act on the messages that were found. A command for a whole mailbox must
   use `wholeMailbox` instead.
 - **Which messages are notified** is decided by `MailStore.takeNewNotable`. It remembers in the database which
-  messages it has seen, so each one is notified once.
+  messages it has seen, so each one is notified once. `NotificationsModel` first posts a notification and then records
+  the message. An app that is stopped in between posts the same notification again, and loses none.
 - **The system's notifications and login items** are behind the protocols `NotificationCenterAccess` and
-  `LoginItem`. `Invented/` has the versions for tests and invented data.
+  `LoginItem`. The folders `Invented/` have the versions for tests and invented data.
 
 ### The queue of changes
 

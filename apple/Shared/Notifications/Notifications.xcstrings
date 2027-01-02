@@ -1,0 +1,438 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "allow" : {
+      "comment" : "A button in the settings of the iPhone app. The system then asks for the permission",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow Notifications…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir notificações…"
+          }
+        }
+      }
+    },
+    "allowed" : {
+      "comment" : "What is notified",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Each new message that your rules call Important is shown once."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Each new message that your rules call Important is shown once."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Each new message that your rules call Important is shown once. New messages are found at the interval in the General pane."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cada nova mensagem que suas regras consideram importante é mostrada uma vez."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cada nova mensagem que suas regras consideram importante é mostrada uma vez."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Cada nova mensagem que suas regras consideram importante é mostrada uma vez. As novas mensagens são buscadas no intervalo do painel Geral."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "badge" : {
+      "comment" : "A switch",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show the number of unread Important messages on the app icon"
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show the number of unread Important messages on the app icon"
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Show the number of unread Important messages in the Dock"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mostrar no ícone do app o número de mensagens importantes não lidas"
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mostrar no ícone do app o número de mensagens importantes não lidas"
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Mostrar no Dock o número de mensagens importantes não lidas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "check" : {
+      "comment" : "A switch in the settings of the iPhone app",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check in the background"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar em segundo plano"
+          }
+        }
+      }
+    },
+    "checkHelp" : {
+      "comment" : "Below the switch. iOS is the system of the iPhone",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS decides when the app may look for new messages, so a notification can come hours after the message. Opening the app always checks at once."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O iOS decide quando o app pode buscar novas mensagens, então uma notificação pode chegar horas depois da mensagem. Ao abrir o app, ele sempre busca na hora."
+          }
+        }
+      }
+    },
+    "denied" : {
+      "comment" : "The system does not allow notifications",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are turned off for this app in the Settings app."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are turned off for this app in the Settings app."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Notifications are turned off for this app in System Settings."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações deste app estão desativadas no app Ajustes."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações deste app estão desativadas no app Ajustes."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "As notificações deste app estão desativadas nos Ajustes do Sistema."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "messageGone" : {
+      "comment" : "An alert after a tap on a notification",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This message is no longer in your inbox."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta mensagem não está mais na sua caixa de entrada."
+          }
+        }
+      }
+    },
+    "notify" : {
+      "comment" : "A switch",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify new Important messages"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificar novas mensagens importantes"
+          }
+        }
+      }
+    },
+    "offer" : {
+      "comment" : "Above the list of Important messages in the iPhone app",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify new Important messages?"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificar novas mensagens importantes?"
+          }
+        }
+      }
+    },
+    "offerAccept" : {
+      "comment" : "A button below the question. The system then asks for the permission",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify Me"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificar"
+          }
+        }
+      }
+    },
+    "offerDecline" : {
+      "comment" : "The other button. The question does not come back",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Now"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agora não"
+          }
+        }
+      }
+    },
+    "offerDetail" : {
+      "comment" : "Below the question",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can change this at any time in the settings."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Você pode mudar isso a qualquer momento nos ajustes."
+          }
+        }
+      }
+    },
+    "openSettings" : {
+      "comment" : "A button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Open the Settings App"
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Open the Settings App"
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Open System Settings…"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Abrir o app Ajustes"
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Abrir o app Ajustes"
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Abrir Ajustes do Sistema…"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "refreshOff" : {
+      "comment" : "Below the switch. Background App Refresh is a setting of iOS",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background App Refresh is turned off for this app, so it only finds new messages while it is open."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Atualização em 2º Plano está desativada para este app, então ele só encontra novas mensagens enquanto está aberto."
+          }
+        }
+      }
+    },
+    "refreshRestricted" : {
+      "comment" : "Below the switch, when the person cannot change it, such as with parental controls",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This iPhone does not allow Background App Refresh, so the app only finds new messages while it is open."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este iPhone não permite a Atualização em 2º Plano, então o app só encontra novas mensagens enquanto está aberto."
+          }
+        }
+      }
+    },
+    "title" : {
+      "comment" : "The pane in the settings",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notificações"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}
