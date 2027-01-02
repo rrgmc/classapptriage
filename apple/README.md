@@ -265,6 +265,8 @@ window, because all screens share that state. The system remembers which columns
   bars. `MainTabs` and `InboxTitle` have a second form too. `observedValues` in `TriageKit` stands in for `Observations`.
 - **An SF Symbol that iOS 17 lacks shows nothing,** and the compiler does not say so. Apple renamed several in iOS 18:
   write `doc.text` and not `text.document`.
+- **The split view of iOS 17 does not always go back to the list** when the app closes a message, such as after a
+  deletion. `TwoColumns` uses a stack instead in narrow windows before iOS 26. Use it for every list with something open.
 - **Xcode's newest simulator hides the differences.** Try a change on a device with iOS 17, or download its simulator.
 
 ### Install it on your iPhone
