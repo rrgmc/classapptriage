@@ -14,7 +14,7 @@ struct ReaderTests {
     @Test func bodyTextHasFontsAndLinks() throws {
         let body = MessageBody(parsing: "<p>Um <b>dois</b> <a href=\"https://example.com/a\">link</a></p>")
         guard case .text(let text)? = body.parts.first else { throw NoText() }
-        let styled = BodyStyle.attributedString(for: text)
+        let styled = BodyStyle.attributedString(for: text, size: BodyStyle.bodySize)
         #expect(styled.string == "Um dois link")
         let bold = try #require(styled.attribute(.font, at: 3, effectiveRange: nil) as? NSFont)
         #expect(bold.fontDescriptor.symbolicTraits.contains(.bold))

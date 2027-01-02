@@ -70,7 +70,7 @@ private struct MissingContent: View {
     var body: some View {
         if case .unavailable(let problem) = window.reader.phase {
             VStack(alignment: .leading, spacing: 12) {
-                Label { Text(plain: text(for: problem)) } icon: {
+                Label { Text(plain: problem.missingMessageText) } icon: {
                     Image(systemName: problem == .noConnection ? "wifi.slash" : "exclamationmark.triangle")
                 }
                 .foregroundStyle(.secondary)
@@ -87,42 +87,12 @@ private struct MissingContent: View {
                 .frame(maxWidth: .infinity)
         }
     }
-
-    private func text(for problem: SyncProblem) -> LocalizedStringResource {
-        switch problem {
-        case .noConnection: .Reader.unavailableOffline
-        case .sessionExpired: .Reader.unavailableExpired
-        case .server(let message): .Reader.unavailableServer(message: message)
-        case .unexpectedAnswer, .storage: .Reader.unavailable
-        }
-    }
 }
 
 // MARK: - Header
 
 struct MessageHeader: View {
-    struct Content {
-        var title: String
-        var sender: String
-        var picture: RemoteFile?
-        var recipients: MessageRecipients?
-        var date: Date?
-        var label: MessageLabel?
-
-        /// Uses the list until the full message is there.
-        init(message: ListedMessage, detail: MessageDetail?, inbox: ViewerEntity) {
-            let subject = detail?.subject?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            title = subject.isEmpty ? message.message.summary : subject
-            let entity = detail?.entity ?? message.message.entity
-            sender = entity?.fullname ?? ""
-            picture = entity.flatMap(RemoteFile.init(pictureOf:))
-            recipients = detail.flatMap { MessageRecipients(of: $0, inbox: inbox) }
-            date = detail?.sentAt ?? detail?.created ?? message.date
-            label = [detail?.label, message.message.label].compactMap(\.self).first { !$0.title.isEmpty }
-        }
-    }
-
-    let content: Content
+    let content: MessageHeaderContent
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -154,13 +124,8 @@ struct MessageHeader: View {
             Text(verbatim: content.sender)
                 .fontWeight(.medium)
                 .textSelection(.enabled)
-            if let recipients = content.recipients {
-                Text(
-                    plain: recipients.others == 0
-                        ? .Reader.to(names: recipients.names)
-                        : .Reader.toMore(names: recipients.names, count: recipients.others)
-                )
-                .foregroundStyle(.secondary)
+            if let recipients = content.recipientsText {
+                Text(plain: recipients).foregroundStyle(.secondary)
             }
         }
     }
