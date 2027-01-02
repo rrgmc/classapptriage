@@ -32,7 +32,6 @@ struct MainWindow: View {
 private struct MailView: View {
     @Bindable var window: MainWindowModel
     @Bindable var preview: FilePreview
-    private var library: MailLibrary { window.services.library }
 
     var body: some View {
         NavigationSplitView {
@@ -62,8 +61,6 @@ private struct MailView: View {
         .quickLookPreview($preview.shown, in: preview.urls)
         .sheet(isPresented: $window.isSigningIn) { RenewSessionSheet() }
         .modifier(NewRuleSheet(window: window))
-        .onChange(of: library.inboxes, initial: true) { window.followLibrary() }
-        .onChange(of: library.isLoaded) { window.followLibrary() }
         .onChange(of: window.services.account.state) { _, state in
             if state == .signedIn { window.isSigningIn = false }
         }

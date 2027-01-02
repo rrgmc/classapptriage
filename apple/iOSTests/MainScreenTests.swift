@@ -54,7 +54,6 @@ struct MainScreenTests {
         app.model.screen.tab = .routine
 
         let restarted = MainScreenModel(services: app.model.services)
-        restarted.followLibrary()
         #expect(restarted.inboxID == second)
         #expect(restarted.tab == .routine)
         app.remove()

@@ -58,6 +58,8 @@ final class MainWindowModel {
             if report.problem == nil { self?.reader.retry() }
             self?.momentsFeed?.refresh()
         }
+        services.library.afterReload { [weak self] in self?.followLibrary() }
+        followLibrary()
     }
 
     /// The inbox of the selected mailbox.
@@ -73,7 +75,7 @@ final class MainWindowModel {
     var selectedMessages: [ListedMessage] { messages.filter { selection.contains($0.key) } }
 
     /// Selects a mailbox that exists, and drops messages that are gone from the selection.
-    func followLibrary() {
+    private func followLibrary() {
         let library = services.library
         guard library.isLoaded else { return }
         if inbox == nil {

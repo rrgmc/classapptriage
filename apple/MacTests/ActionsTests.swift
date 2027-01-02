@@ -27,7 +27,6 @@ struct ActionsTests {
     private func settle() async {
         await window.actions.waitUntilDone()
         await library.reload()
-        window.followLibrary()
     }
 
     /// The name of the next step in the Edit menu, or nil when the item is dimmed.

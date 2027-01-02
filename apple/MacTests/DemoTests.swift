@@ -28,7 +28,6 @@ struct DemoTests {
         }
         await demo.model.services.sync.waitUntilDone()
         await demo.model.services.library.reload()
-        demo.model.window.followLibrary()
         return demo
     }
 

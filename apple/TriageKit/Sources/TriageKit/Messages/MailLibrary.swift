@@ -14,6 +14,7 @@ public final class MailLibrary {
 
     @ObservationIgnored private var lastRequest = 0
     @ObservationIgnored private var lastShown = 0
+    @ObservationIgnored private var observers: [() -> Void] = []
     @ObservationIgnored private let store: MailStore
     @ObservationIgnored private let rules: RulesStore
 
@@ -21,6 +22,10 @@ public final class MailLibrary {
         self.store = store
         self.rules = rules
     }
+
+    /// Runs `action` each time the stored messages were read, before a screen shows them. What is selected depends on
+    /// them. A view must not choose it, because SwiftUI can lose a change that is made while it updates the screen.
+    public func afterReload(_ action: @escaping () -> Void) { observers.append(action) }
 
     func start() async {
         let updates = await store.updates()
@@ -47,6 +52,7 @@ public final class MailLibrary {
         inboxes = split
         waitingChanges = stored.reduce(0) { $0 + Set($1.changes.filter { !$0.isSent }.map(\.message)).count }
         isLoaded = true
+        for observer in observers { observer() }
     }
 
     @concurrent

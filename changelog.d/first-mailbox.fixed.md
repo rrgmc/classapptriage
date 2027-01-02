@@ -1,0 +1,2 @@
+- Mac: the list no longer stays empty sometimes after the app opens, until you choose another mailbox.
+- iPhone: the inbox is chosen before the lists appear, so that they cannot stay empty after the app opens.

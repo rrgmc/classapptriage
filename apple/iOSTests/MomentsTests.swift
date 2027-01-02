@@ -110,7 +110,6 @@ struct MomentsTests {
         _ = try await openMoments()
         screen.moments.selection = 3001
         try await app.model.services.signOut()
-        screen.followLibrary()
         #expect(screen.moments.selection == nil && screen.openMoment == nil)
         app.remove()
     }

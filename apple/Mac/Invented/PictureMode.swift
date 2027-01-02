@@ -27,7 +27,6 @@
 
             await app.services.sync.waitUntilDone()
             await app.services.library.reload()
-            app.window.followLibrary()
             await prepare(app)
             await changeMomentsAndPolls(app)
             if let data = try? await export(app) {

@@ -106,7 +106,6 @@ struct NotificationTests {
         center.onOpen(other)
         next.personCame()
         try await until { next.screen.reading?.reader.phase == .shown }
-        next.screen.followLibrary()
         #expect(next.screen.inboxID == other.inboxID && next.screen.tab == .important)
         #expect(next.screen.reading?.key == other)
         app.remove()

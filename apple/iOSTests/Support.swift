@@ -46,7 +46,6 @@ struct TestApp {
     func sync() async {
         await model.services.sync.waitUntilDone()
         await model.services.library.reload()
-        model.screen.followLibrary()
     }
 
     func remove() {

@@ -27,7 +27,6 @@ struct TestApp {
         await model.services.start()
         await model.services.sync.waitUntilDone()
         await model.services.library.reload()
-        model.window.followLibrary()
     }
 
     func remove() {
