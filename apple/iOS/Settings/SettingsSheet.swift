@@ -21,7 +21,7 @@ struct SettingsSheet: View {
             .navigationTitle(Text(.Settings.title))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(role: .close) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } }
             }
         }
     }
@@ -29,9 +29,10 @@ struct SettingsSheet: View {
 
 struct SettingsToolbarItem: ToolbarContent {
     let screen: MainScreenModel
+    var placement = ToolbarItemPlacement.topBarLeading
 
     var body: some ToolbarContent {
-        ToolbarItem(placement: .topBarLeading) {
+        ToolbarItem(placement: placement) {
             Button(.Settings.title, systemImage: "gear") { screen.isInSettings = true }
         }
     }

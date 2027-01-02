@@ -232,7 +232,7 @@ struct ReaderTests {
         let reader = try await open(key(1002))
         let medias = try #require(reader.detail).medias
         let pictures = medias.compactMap { Attachment($0, owner: .message(key(1002)))?.systemImage }
-        #expect(pictures == ["text.document", "photo", "waveform"])
+        #expect(pictures == ["doc.text", "photo", "waveform"])
         #expect(pictures.allSatisfy { UIImage(systemName: $0) != nil })
         app.remove()
     }

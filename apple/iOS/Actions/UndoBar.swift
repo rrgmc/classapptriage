@@ -11,7 +11,7 @@ struct UndoBar: View {
                 Text(.Actions.deleted(count: deletion.count))
             } buttons: {
                 Button(.Actions.undo) { actions.undoDeletion() }.fontWeight(.semibold)
-                Button(role: .close) { actions.forgetDeletions() } label: {
+                Button(role: .closeIfKnown) { actions.forgetDeletions() } label: {
                     Label(.Actions.hide, systemImage: "xmark").labelStyle(.iconOnly)
                 }
                 .tint(.secondary)

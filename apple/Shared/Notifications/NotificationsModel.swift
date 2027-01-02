@@ -74,7 +74,7 @@ final class NotificationsModel {
             self?.enqueue { await $0.checkNewMessages(wasComplete: report.problem == nil) }
         }
         observers.append(Task { [weak self] in
-            let states = Observations {
+            let states = observedValues {
                 State(
                     account: services.account.state, isLoaded: services.library.isLoaded,
                     inboxes: services.library.inboxes, notifies: services.settings.notifiesImportant,

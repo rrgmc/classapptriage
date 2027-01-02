@@ -96,7 +96,7 @@ public final class ChangeDelivery {
         }
         let account = account
         Task { [weak self] in
-            for await _ in Observations({ [sync.isOnline, account.client != nil] }) { self?.setTimer() }
+            for await _ in observedValues({ [sync.isOnline, account.client != nil] }) { self?.setTimer() }
         }
     }
 

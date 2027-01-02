@@ -9,7 +9,7 @@ extension ShareForm {
         switch self {
         case .text: "text.alignleft"
         case .picture: "photo"
-        case .pdf: "text.document"
+        case .pdf: "doc.text"
         case .attachments: "paperclip"
         }
     }
@@ -44,7 +44,7 @@ struct ShareMessageButton: View {
                     .disabled(form == .attachments && message.attachmentCount == 0)
             }
             Divider()
-            Button(.Sharing.copyText, systemImage: "document.on.document") { sharing.copyText(of: message) }
+            Button(.Sharing.copyText, systemImage: "doc.on.doc") { sharing.copyText(of: message) }
         }
     }
 }
@@ -121,7 +121,12 @@ private struct SharePresenter: UIViewControllerRepresentable {
         guard controller.presentedViewController == nil else { return }
         let sheet = UIActivityViewController(activityItems: SharedItem.items(of: shared), applicationActivities: nil)
         sheet.completionWithItemsHandler = { _, _, _, _ in self.shared = nil }
-        sheet.popoverPresentationController?.sourceView = controller.view
+        // On an iPad it is a popover, which needs a place. The button is in a menu that is closed by now.
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = controller.view
+            popover.sourceRect = CGRect(x: controller.view.bounds.midX, y: controller.view.bounds.midY, width: 0, height: 0)
+            popover.permittedArrowDirections = []
+        }
         controller.present(sheet, animated: true)
     }
 }

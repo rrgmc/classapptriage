@@ -72,9 +72,10 @@ struct FloatingBarStyle: ViewModifier {
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, 16)
-            // Above the messages that scroll below it, as the tab bar is. The tint keeps their words from showing
-            // through its own.
-            .glassEffect(.regular.tint(Color(.systemBackground).opacity(0.7)), in: .rect(cornerRadius: 24))
+            // Above the messages that scroll below it, as the tab bar is.
+            .modifier(FloatingBackground())
+            // In a wide window, the buttons stay near the text.
+            .frame(maxWidth: 640)
             .padding(.horizontal, 20)
             .padding(.bottom, 8)
     }

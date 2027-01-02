@@ -107,7 +107,7 @@ extension Attachment {
         if type.conforms(to: .image) { return "photo" }
         if type.conforms(to: .movie) { return "play.rectangle" }
         if type.conforms(to: .audio) { return "waveform" }
-        if type.conforms(to: .pdf) { return "text.document" }
-        return "document"
+        if type.conforms(to: .pdf) { return "doc.text" }
+        return "doc"
     }
 }

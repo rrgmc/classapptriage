@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "TriageKit",
-    platforms: [.macOS(.v26), .iOS(.v26)],
+    platforms: [.macOS(.v26), .iOS(.v17)],
     products: [
         .library(name: "TriageKit", targets: ["TriageKit"]),
         .library(name: "InventedClassApp", targets: ["InventedClassApp"]),

@@ -154,19 +154,27 @@ jobs:
       - uses: actions/checkout@v7
       - name: Test
         run: |
-          # An iPhone with the newest iOS 26 of the image, whatever its model is. The app needs iOS 26, and no
-          # Xcode on a developer's Mac has to have it.
-          id=$(xcrun simctl list devices available --json | jq -r '
-            [.devices | to_entries[] | select(.key | contains(".iOS-26-"))
-              | {version: [.key | scan("[0-9]+") | tonumber], device: .value[]}
-              | select(.device.name | startswith("iPhone"))]
-            | sort_by(.version) | last | .device.udid // empty')
-          if [ -z "$id" ]; then
-            echo "::error::This runner image has no iPhone simulator with iOS 26"
-            exit 1
-          fi
+          # A device with the newest iOS 26 of the image, whatever its model is. No Xcode on a developer's Mac has
+          # to have that system.
+          simulator() {
+            id=$(xcrun simctl list devices available --json | jq -r --arg name "$1" '
+              [.devices | to_entries[] | select(.key | contains(".iOS-26-"))
+                | {version: [.key | scan("[0-9]+") | tonumber], device: .value[]}
+                | select(.device.name | startswith($name))]
+              | sort_by(.version) | last | .device.udid // empty')
+            if [ -z "$id" ]; then
+              echo "::error::This runner image has no $1 simulator with iOS 26" >&2
+              return 1
+            fi
+            echo "platform=iOS Simulator,id=$id"
+          }
+          iphone=$(simulator iPhone)
+          ipad=$(simulator iPad)
           xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS \
-            -derivedDataPath DerivedData -destination "platform=iOS Simulator,id=$id"
+            -derivedDataPath DerivedData -destination "$iphone"
+          # Only what an iPad does differently.
+          xcodebuild test-without-building -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS \
+            -derivedDataPath DerivedData -destination "$ipad" -only-testing:ClassAppTriageiOSTests/ColumnsTests
       - name: Build for an iPhone
         run: >-
           xcodebuild build -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS -configuration Release

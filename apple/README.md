@@ -46,7 +46,8 @@ xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTriageiOS -der
 ```
 
 - The last command tests the iPhone app, and also runs the tests of `TriageKit` in the simulator. Use the name of a
-  simulator that you have. `-only-testing:ClassAppTriageiOSTests` or `-only-testing:TriageKitTests` runs one of them.
+  simulator that you have. Run it with an iPad too, which also tests the sidebar.
+  `-only-testing:ClassAppTriageiOSTests` or `-only-testing:TriageKitTests` runs one of them.
 - The project signs ad hoc, so it needs no certificate. To sign with your own, put the settings into
   `Local.xcconfig` in this folder. Git ignores that file.
 - `TRIAGEKIT_KEYCHAIN_TESTS=1 swift test --package-path TriageKit --filter KeychainTests` also tests the
@@ -230,7 +231,7 @@ keep working.
 
 ## The iPhone app
 
-It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists, the messages with their files,
+It runs on iPhones and iPads with iOS or iPadOS 17 or later. Where this page says iPhone, it also means the iPad. So far it has the sign-in, the tabs, the lists, the messages with their files,
 reports and polls, the commands for messages with *Undo*, the search, the moments, the rules, sharing and printing,
 background checks with notifications, About with the licenses, and the demo. The scheme `ClassAppTriageiOS` starts debug
 builds with `--invented`, as on the Mac.
@@ -243,6 +244,28 @@ A debug build is called *Triage debug* under the icon, from `iOS/Invented/InfoPl
 `iOS/App/PrivacyInfo.xcprivacy` tells Apple why the app uses `UserDefaults`. An API from Apple's
 [list](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api), such as the
 dates of files or the free space, needs an entry there too.
+
+### Tabs and columns
+
+`MainScreen` arranges the messages by the size of the window, never by the model of the device. `Arrangement` has the
+numbers, and the rules for them in `ArrangementTests`:
+
+| Window | Layout |
+|---|---|
+| Narrow, such as an iPhone, or an app next to another one on an iPad | `MainTabs`: one thing after the other |
+| Wide and low, such as a large iPhone that lies on its side | `MainTabs`: the list and the message side by side |
+| Wide and high, such as an iPad | `MainColumns`: the inboxes in a sidebar, the list and the message, as on the Mac. In portrait, a button shows the sidebar |
+
+Both layouts show the state of `MainScreenModel`, so what is open stays open when the window changes. The app has one
+window, because all screens share that state. The system remembers which columns were hidden.
+
+### iOS 17
+
+- **`App/OlderSystems.swift`** has what differs before iOS 26: the buttons of sheets, and the background of the floating
+  bars. `MainTabs` and `InboxTitle` have a second form too. `observedValues` in `TriageKit` stands in for `Observations`.
+- **An SF Symbol that iOS 17 lacks shows nothing,** and the compiler does not say so. Apple renamed several in iOS 18:
+  write `doc.text` and not `text.document`.
+- **Xcode's newest simulator hides the differences.** Try a change on a device with iOS 17, or download its simulator.
 
 ### Install it on your iPhone
 
@@ -300,7 +323,7 @@ simulators, write the UDID of yours instead of `booted`. These arguments work as
 
 To see stored messages without a connection, start the app once, wait until it has loaded them, and start it again with
 `--keep --offline`. `--later-offline --message=1001` shows a message that is not stored. A large iPhone, such as an
-iPhone 18 Pro Max, has a wide window with `--landscape`.
+iPhone 18 Pro Max, has a wide window with `--landscape`. Turn an iPad in the simulator itself: it ignores the argument.
 
 `--tap-on` finds what VoiceOver finds. SwiftUI only offers that after accessibility is switched on in the simulator, once:
 
@@ -370,7 +393,7 @@ selected and open is in `MainWindowModel` on the Mac, and in `MainScreenModel` a
   feature also go into the one in `Shared/`.
 - **A text that names the device** varies by device in the catalog, with one entry each for the Mac, the iPhone and the
   iPad. A plural does not fit into the entry for *Other*.
-- **No API newer than iOS 26** without an availability check. CI tests with iOS 26.
+- **No API newer than macOS 26 and [iOS 17](#ios-17)** without an availability check. CI tests with iOS 26.
 
 ### One folder per feature: the iPhone
 
@@ -388,7 +411,9 @@ These files list the features, with one line for each:
 | File | Lists |
 |---|---|
 | `App/AppModel.swift` | The models that live as long as the app, and `start()` |
-| `App/MainTabs.swift` | The tabs and the sheets |
+| `App/MainTabs.swift` | The tabs |
+| `App/MainColumns.swift` | The same parts for a large window: the sidebar, the list and the open message |
+| `App/MainScreen.swift` | The sheets over both |
 | `Settings/SettingsSheet.swift` | The sections of the settings |
 | `Messages/MessageList.swift` | What every list of messages shows, and, in `menu(for:)`, the menu that a touch and hold opens |
 | `App/FloatingBar.swift` | The bars above the tab bar |

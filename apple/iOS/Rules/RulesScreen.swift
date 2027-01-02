@@ -142,10 +142,10 @@ struct RulesScreen: View {
                 Label(.Rules.share, systemImage: "square.and.arrow.up")
             }
             Divider()
-            Button(.Rules.copyJSON, systemImage: "document.on.document") {
+            Button(.Rules.copyJSON, systemImage: "doc.on.doc") {
                 if let text = try? RulesFile(editor.config).text() { UIPasteboard.general.string = text }
             }
-            Button(.Rules.pasteJSON, systemImage: "document.on.clipboard") {
+            Button(.Rules.pasteJSON, systemImage: "doc.on.clipboard") {
                 let text = UIPasteboard.general.string ?? ""
                 replaceRules { () throws(RulesFileProblem) in try RulesFile(text: text) }
             }

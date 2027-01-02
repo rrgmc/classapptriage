@@ -58,9 +58,9 @@ struct RuleEditor: View {
             .navigationTitle(Text(draft.ruleID == nil ? .Rules.newTitle : .Rules.editTitle))
             .toolbarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { CancelButton { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(.Rules.save, role: .confirm) {
+                    Button(.Rules.save, role: .confirmIfKnown) {
                         save(draft.change)
                         dismiss()
                     }

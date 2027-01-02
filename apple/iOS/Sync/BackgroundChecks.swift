@@ -52,7 +52,7 @@ final class BackgroundChecks {
         self.starting = starting
         observer = Task { [weak self] in
             guard let services = self?.services else { return }
-            for await mayCheck in Observations({ Self.mayCheck(services) }) where !mayCheck {
+            for await mayCheck in observedValues({ Self.mayCheck(services) }) where !mayCheck {
                 self?.scheduler.cancelRequest()
             }
         }

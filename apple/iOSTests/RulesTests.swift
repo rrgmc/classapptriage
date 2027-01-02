@@ -44,10 +44,12 @@ struct RulesTests {
         #expect(app.model.services.rules.config == imported.config)
         #expect(rules.editor.config.important.count + rules.editor.config.routine.count >= 4)
 
-        // What the system gets for a file, as the export does.
-        let exported = try await RulesFile(rules.editor.config).exported(as: .json)
-        #expect(try RulesFile(data: exported) == imported)
-        if path.contains("apple") { #expect(try exported == Data(contentsOf: url)) }
+        // What the system gets for a file, as the export does. Older systems cannot be asked for it.
+        if #available(iOS 18.2, *) {
+            let exported = try await RulesFile(rules.editor.config).exported(as: .json)
+            #expect(try RulesFile(data: exported) == imported)
+            if path.contains("apple") { #expect(try exported == Data(contentsOf: url)) }
+        }
         app.remove()
     }
 

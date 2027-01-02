@@ -2,9 +2,9 @@
 
 SDKROOT = iphoneos
 SUPPORTED_PLATFORMS = iphoneos iphonesimulator
-IPHONEOS_DEPLOYMENT_TARGET = 26.0
-// Only the iPhone. The Mac has its own app, with the same bundle ID.
-TARGETED_DEVICE_FAMILY = 1
+IPHONEOS_DEPLOYMENT_TARGET = 17.0
+// The iPhone and the iPad. The Mac has its own app, with the same bundle ID.
+TARGETED_DEVICE_FAMILY = 1,2
 SUPPORTS_MACCATALYST = NO
 SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
 SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
@@ -36,9 +36,10 @@ INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.education
 INFOPLIST_KEY_NSHumanReadableCopyright = MIT License
 // For an upload. The app only uses the encryption of the system: HTTPS and the Keychain.
 INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO
-INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
 INFOPLIST_KEY_UILaunchScreen_Generation = YES
-INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+// An app that shares the screen of an iPad has to turn every way.
+INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
 LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
 
 // A simulator needs no team. To install the app on an iPhone, Local.xcconfig only has to set

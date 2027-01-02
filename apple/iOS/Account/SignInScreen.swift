@@ -182,7 +182,7 @@ struct RenewSessionSheet: View {
         NavigationStack {
             SignInScreen(isRenewing: true)
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(role: .cancel) { dismiss() } }
+                    ToolbarItem(placement: .cancellationAction) { CancelButton { dismiss() } }
                 }
         }
         .interactiveDismissDisabled(account.isWorking)
