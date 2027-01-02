@@ -31,6 +31,7 @@
             if let id = InventedMode.value(of: "--message").flatMap({ Int($0) }) {
                 await openMessage(id, in: app.screen)
             }
+            await openFeatures(app)
             if InventedMode.has("--renew") { app.screen.isSigningIn = true }
             if InventedMode.has("--settings") { app.screen.isInSettings = true }
             if InventedMode.has("--landscape") {
