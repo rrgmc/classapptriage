@@ -65,7 +65,9 @@ struct SelectionModifier: ViewModifier {
                     let all = Set(messages.map(\.key))
                     let hasAll = selected.isSuperset(of: all)
                     ToolbarItem(placement: .topBarLeading) {
-                        Button(hasAll ? .Actions.deselectAll : .Actions.selectAll) { reading.selected = hasAll ? [] : all }
+                        // A longer word would cut the title off.
+                        Button(hasAll ? .Actions.none : .Actions.all) { reading.selected = hasAll ? [] : all }
+                            .accessibilityLabel(Text(hasAll ? .Actions.deselectAll : .Actions.selectAll))
                             .disabled(messages.isEmpty)
                     }
                     ToolbarItem(placement: .topBarTrailing) {

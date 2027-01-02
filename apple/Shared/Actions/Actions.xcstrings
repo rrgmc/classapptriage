@@ -1,6 +1,24 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "all" : {
+      "comment" : "On the iPhone, a button above the list during the selection, as short as possible. It selects all messages",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Todas"
+          }
+        }
+      }
+    },
     "cameTooLate" : {
       "comment" : "Above the list, after Undo",
       "extractionState" : "manual",
@@ -260,7 +278,7 @@
       }
     },
     "deselectAll" : {
-      "comment" : "On the iPhone, a button above the list during the selection",
+      "comment" : "On the iPhone, what VoiceOver says for the button \"None\" above the list during the selection",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -439,6 +457,24 @@
         }
       }
     },
+    "none" : {
+      "comment" : "On the iPhone, a button above the list during the selection, as short as possible. It deselects all messages",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nenhuma"
+          }
+        }
+      }
+    },
     "ok" : {
       "comment" : "A button that closes a notice",
       "extractionState" : "manual",
@@ -524,7 +560,7 @@
       }
     },
     "selectAll" : {
-      "comment" : "On the iPhone, a button above the list during the selection",
+      "comment" : "On the iPhone, what VoiceOver says for the button \"All\" above the list during the selection",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
