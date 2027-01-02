@@ -12,6 +12,7 @@ struct SettingsSheet: View {
                 RulesSection()
                 MessagesToLoadSection(services: screen.services)
                 AccountSections(services: screen.services)
+                AboutSection()
                 #if DEBUG
                     if InventedMode.isOn, !screen.isDemo { InventedSection() }
                 #endif
