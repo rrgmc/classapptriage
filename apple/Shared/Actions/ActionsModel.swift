@@ -30,8 +30,16 @@ final class ActionsModel {
         var includesHidden: Bool
     }
 
+    /// A deletion that Undo can still take back.
+    struct HeldDeletion: Equatable, Identifiable {
+        let id: UUID
+        /// How many messages it deletes.
+        var count: Int
+    }
+
     /// One command, for Undo and Redo.
     private final class Step {
+        let id = UUID()
         let kind: ChangeKind
         var keys: [MessageKey]
         /// The changes in the queue. Empty after Undo.
@@ -49,6 +57,9 @@ final class ActionsModel {
     var question: DeleteAllQuestion?
     /// Set when Undo came too late, because the server already had the deletion.
     var cameTooLate = false
+    /// The last deletion that the server does not have yet, for an app without an Edit menu. After Undo, it is the
+    /// one before.
+    private(set) var heldDeletion: HeldDeletion?
 
     /// The window's undo manager.
     @ObservationIgnored weak var undoManager: UndoManager?
@@ -102,13 +113,15 @@ final class ActionsModel {
 
     private func carryOut(_ step: Step) {
         cameTooLate = false
-        steps.append(step)
+        // Without an undo manager, only a deletion can be taken back.
+        if undoManager != nil || step.kind == .deleted { steps.append(step) }
         apply(step)
     }
 
     private func apply(_ step: Step) {
         step.isDone = true
         if step.kind == .deleted { deselect(step) }
+        showHeldDeletion()
         offerUndo(of: step) { [weak self] in self?.undo($0) }
         let changes = services.changes
         enqueue { step.changes = Set((try? await changes.add(step.kind, to: step.keys))?.map(\.id) ?? []) }
@@ -116,6 +129,7 @@ final class ActionsModel {
 
     private func undo(_ step: Step) {
         step.isDone = false
+        showHeldDeletion()
         offerUndo(of: step) { [weak self] in self?.apply($0) }
         enqueue { [weak self] in
             switch step.kind {
@@ -124,6 +138,24 @@ final class ActionsModel {
             case .deleted: await self?.takeBack(step)
             }
         }
+    }
+
+    /// Takes ``heldDeletion`` back. There is no Redo for it.
+    func undoDeletion() {
+        guard let step = heldStep else { return }
+        drop(step)
+        enqueue { [weak self] in await self?.takeBack(step) }
+    }
+
+    /// Stops offering to take deletions back. They are sent as usual.
+    func forgetDeletions() {
+        for step in steps where step.kind == .deleted { drop(step) }
+    }
+
+    private var heldStep: Step? { steps.last { $0.kind == .deleted && $0.isDone } }
+
+    private func showHeldDeletion() {
+        heldDeletion = heldStep.map { HeldDeletion(id: $0.id, count: $0.keys.count) }
     }
 
     /// Makes the opposite change. The first one may have reached the server.
@@ -194,6 +226,7 @@ final class ActionsModel {
     private func drop(_ step: Step) {
         undoManager?.removeAllActions(withTarget: step)
         steps.removeAll { $0 === step }
+        showHeldDeletion()
     }
 
     private func deselect(_ step: Step) {

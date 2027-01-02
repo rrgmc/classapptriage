@@ -30,7 +30,7 @@ struct DeleteAllQuestionModifier: ViewModifier {
     func body(content: Content) -> some View {
         content.confirmationDialog(
             Text(.Actions.deleteAllTitle(count: actions.question?.keys.count ?? 0)), isPresented: isAsking,
-            presenting: actions.question
+            titleVisibility: .visible, presenting: actions.question
         ) { question in
             Button(.Actions.deleteAllConfirm, role: .destructive) { actions.deleteAll(question) }
         } message: { question in

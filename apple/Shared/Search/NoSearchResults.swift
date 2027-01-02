@@ -2,8 +2,10 @@ import SwiftUI
 import TriageKit
 
 /// Says that the search found nothing.
-struct NoSearchResults: View {
+struct NoSearchResults<Action: View>: View {
     let search: SearchModel
+    /// What may find more.
+    @ViewBuilder let action: Action
 
     var body: some View {
         if search.isFinished {
@@ -16,9 +18,7 @@ struct NoSearchResults: View {
             } description: {
                 Text(.Search.nothingFoundHelp)
             } actions: {
-                if search.scope == .mailbox {
-                    Button(.Search.searchInbox) { search.scope = .inbox }
-                }
+                action
             }
         }
     }

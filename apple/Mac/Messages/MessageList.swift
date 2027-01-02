@@ -70,7 +70,11 @@ struct MessageList: View {
 
     @ViewBuilder private var emptyList: some View {
         if window.search.isActive {
-            NoSearchResults(search: window.search)
+            NoSearchResults(search: window.search) {
+                if window.search.scope == .mailbox {
+                    Button(.Search.searchInbox) { window.search.scope = .inbox }
+                }
+            }
         } else if window.inbox?.lastSync == nil {
             if services.sync.isSyncing || !services.library.isLoaded {
                 ProgressView()

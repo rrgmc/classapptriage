@@ -67,6 +67,54 @@
         }
       }
     },
+    "foundShort" : {
+      "comment" : "On the iPhone, the title of the list, next to buttons",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld Found"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld Found"
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld encontradas"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld encontrada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%(count)lld encontradas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "nothingFound" : {
       "comment" : "The list is empty",
       "extractionState" : "manual",
@@ -95,13 +143,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "The search covers the messages on this iPad, and the full text of those that were opened or loaded for offline reading."
+                  "value" : "Try fewer or other words. The search covers the messages on this iPad, and the full text of those that were opened or loaded for offline reading."
                 }
               },
               "iphone" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "The search covers the messages on this iPhone, and the full text of those that were opened or loaded for offline reading."
+                  "value" : "Try fewer or other words. The search covers the messages on this iPhone, and the full text of those that were opened or loaded for offline reading."
                 }
               },
               "mac" : {
@@ -119,13 +167,13 @@
               "ipad" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "A busca abrange as mensagens deste iPad e o texto completo das que foram abertas ou carregadas para leitura offline."
+                  "value" : "Tente usar menos palavras ou outras. A busca abrange as mensagens deste iPad e o texto completo das que foram abertas ou carregadas para leitura offline."
                 }
               },
               "iphone" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "A busca abrange as mensagens deste iPhone e o texto completo das que foram abertas ou carregadas para leitura offline."
+                  "value" : "Tente usar menos palavras ou outras. A busca abrange as mensagens deste iPhone e o texto completo das que foram abertas ou carregadas para leitura offline."
                 }
               },
               "mac" : {
@@ -189,6 +237,78 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buscar em toda a caixa de entrada"
+          }
+        }
+      }
+    },
+    "start" : {
+      "comment" : "On the iPhone, before something is typed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search Messages"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar mensagens"
+          }
+        }
+      }
+    },
+    "startHelp" : {
+      "comment" : "On the iPhone, below start",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The search covers the Important and Routine messages of this inbox that are on this iPad. It also works without a connection."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The search covers the Important and Routine messages of this inbox that are on this iPhone. It also works without a connection."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The search covers the Important and Routine messages of this inbox that are on this Mac. It also works without a connection."
+                }
+              }
+            }
+          }
+        },
+        "pt-BR" : {
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A busca abrange as mensagens importantes e de rotina desta caixa de entrada que estão neste iPad. Ela também funciona sem conexão."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A busca abrange as mensagens importantes e de rotina desta caixa de entrada que estão neste iPhone. Ela também funciona sem conexão."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A busca abrange as mensagens importantes e de rotina desta caixa de entrada que estão neste Mac. Ela também funciona sem conexão."
+                }
+              }
+            }
           }
         }
       }
