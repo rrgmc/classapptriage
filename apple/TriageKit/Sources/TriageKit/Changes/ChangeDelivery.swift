@@ -125,6 +125,26 @@ public final class ChangeDelivery {
         }
     }
 
+    /// Waits until the server has everything that waits, also the deletions that are still held. It is for an app
+    /// that the system may stop soon, and returns when a change cannot be sent now. That one stays in the store.
+    ///
+    /// Canceling the caller ends the waiting, and not a request that is under way.
+    public func sendWaitingChanges() async {
+        while let client = account.client, sync?.isOnline == true,
+            let next = try? await store.waitingChanges().map(\.sendAfter).min()
+        {
+            do {
+                // The timer may wake up at the same time. The runs follow each other, so nothing is sent twice.
+                try await clock.sleep(until: next.addingTimeInterval(Self.joiningTime))
+                try await sendDueChanges(with: client)
+            } catch {
+                if problem == .sessionExpired, account.client === client { account.expire() }
+                return
+            }
+            if problem != nil { return }
+        }
+    }
+
     /// Cancels the request that is under way. Use it only when the account is deleted.
     func stop() async {
         timer?.cancel()
