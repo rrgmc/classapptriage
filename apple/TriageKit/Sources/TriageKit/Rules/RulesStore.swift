@@ -12,8 +12,15 @@ public final class RulesStore {
     /// Keeps the rules in `folder`, which a logout leaves alone.
     public init(folder: URL) {
         file = folder.appending(path: "rules.json")
-        config = (try? Data(contentsOf: file)).flatMap { try? TriageConfig(json: $0) } ?? .default
+        config = Self.read(file)
     }
+
+    private static func read(_ file: URL) -> TriageConfig {
+        (try? Data(contentsOf: file)).flatMap { try? TriageConfig(json: $0) } ?? .default
+    }
+
+    /// Reads the file again. An app that starts before the first unlock of an iPhone could not read it.
+    public func reload() { config = Self.read(file) }
 
     public func save(_ config: TriageConfig) throws {
         try FileManager.default.createDirectory(

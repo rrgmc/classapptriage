@@ -99,7 +99,9 @@ final class BackgroundChecks {
     /// what is already stored, and returns at once.
     private func check() async -> Bool {
         guard let starting else { return true }
-        await starting.value
+        // The start can take long, such as before the first unlock of the iPhone.
+        try? await withoutWaitingWhenCanceled { await starting.value }
+        if Task.isCancelled { return false }
         guard Self.mayCheck(services) else {
             scheduler.cancelRequest()
             return true

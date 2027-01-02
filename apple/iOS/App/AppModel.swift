@@ -22,6 +22,7 @@ final class AppModel {
     /// Whether the person sees the app. iOS can also start it, or let it go on, without a screen.
     @ObservationIgnored private(set) var isInFront = false
     @ObservationIgnored private var wasLeft = false
+    @ObservationIgnored private let tokenStore: any TokenStore
     @ObservationIgnored private var logoutObserver: Task<Void, Never>?
     /// Opens the demo. Nil inside it.
     @ObservationIgnored var startDemo: (() -> Void)?
@@ -29,7 +30,9 @@ final class AppModel {
     @ObservationIgnored var exitDemo: (() -> Void)?
 
     init(environment: TriageEnvironment? = nil, isDemo: Bool = false) {
-        services = TriageServices(environment ?? Self.defaultEnvironment())
+        let environment = environment ?? Self.defaultEnvironment()
+        tokenStore = environment.tokenStore
+        services = TriageServices(environment)
         screen = MainScreenModel(services: services, isDemo: isDemo)
         rules = RulesModel(services: services)
         notifications = NotificationsModel()
@@ -44,7 +47,8 @@ final class AppModel {
         notifications.start(self)
         let canSync = { [weak self] in self?.isInFront == true || self?.screen.isDemo == true }
         services.sync.loadsContents = canSync()
-        let starting = Task {
+        let starting = Task { [services, tokenStore] in
+            if await FirstUnlock.wait(for: tokenStore) { services.rules.reload() }
             await services.start(syncing: false)
             if canSync() { services.sync.sync() }
         }

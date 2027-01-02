@@ -1,5 +1,5 @@
 /// Does `work`. When the caller is canceled, this cancels `work` too, and throws without waiting for its end.
-func withoutWaitingWhenCanceled(_ work: @escaping @Sendable () async throws -> Void) async throws {
+public func withoutWaitingWhenCanceled(_ work: @escaping @Sendable () async throws -> Void) async throws {
     let (ends, continuation) = AsyncStream.makeStream(of: Result<Void, any Error>.self)
     let task = Task {
         do {

@@ -1,7 +1,10 @@
+import ClassAppTriage
 import Foundation
 import InventedClassApp
+import Security
 import Testing
 import TriageKit
+import os
 
 @testable import ClassAppTriageiOS
 
@@ -268,6 +271,29 @@ struct BackgroundCheckTests {
         app.remove()
     }
 
+    @Test func aStartBeforeTheFirstUnlockWaits() async throws {
+        let rules = TriageConfig(important: [], routine: [])
+        let store = LockedTokenStore()
+        var environment = app.environment
+        environment.tokenStore = store
+        let model = AppModel(environment: environment)
+        // The app could not read the rules when it started.
+        try services.rules.save(rules)
+        try launch(model)
+        let time = try scheduler(model).startCheck()
+        try await until { store.reads > 0 }
+        time.isOver()
+        try await until { time.success != nil }
+        #expect(time.success == false && model.services.account.state == .starting)
+        #expect(app.server.operations.isEmpty)
+
+        store.unlock()
+        try await until { model.services.account.state == .signedIn }
+        #expect(model.services.rules.config == rules)
+        #expect(try await check(model))
+        app.remove()
+    }
+
     @Test func theDemoNeverChecks() async throws {
         let demo = DemoSession()
         #expect(demo.model.backgroundChecks == nil)
@@ -289,4 +315,24 @@ struct BackgroundCheckTests {
         #expect(identifiers == ["\(try #require(Bundle.main.bundleIdentifier)).check-messages"])
         #expect(Bundle.main.object(forInfoDictionaryKey: "UIBackgroundModes") as? [String] == ["fetch"])
     }
+}
+
+/// The Keychain of an iPhone that was not unlocked since its restart.
+private final class LockedTokenStore: TokenStore {
+    private let state = OSAllocatedUnfairLock(initialState: (isLocked: true, reads: 0))
+    var reads: Int { state.withLock { $0.reads } }
+
+    func unlock() { state.withLock { $0.isLocked = false } }
+
+    func load() throws -> StoredSession? {
+        let isLocked = state.withLock {
+            $0.reads += 1
+            return $0.isLocked
+        }
+        if isLocked { throw KeychainError(status: errSecInteractionNotAllowed) }
+        return InventedServer.signedIn
+    }
+
+    func save(_ session: StoredSession) {}
+    func clear() {}
 }
