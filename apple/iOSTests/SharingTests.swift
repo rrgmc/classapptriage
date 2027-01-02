@@ -135,6 +135,15 @@ struct SharingTests {
         app.remove()
     }
 
+    @Test func nothingIsSharedAfterALogout() async throws {
+        let message = try await open(1002)
+        sharing.share(message, as: .pdf)
+        sharing.cancel()
+        await sharing.waitUntilDone()
+        #expect(sharing.shared == nil && sharing.failure == nil && !sharing.isWorking)
+        app.remove()
+    }
+
     @Test func aMessageIsCopiedAsText() async throws {
         let message = try await open(1007)
         let pasteboard = UIPasteboard.withUniqueName()

@@ -26,43 +26,58 @@ final class SharingModel: SharePreparing {
     func share(_ message: ListedMessage, as form: ShareForm) {
         run { [self] in
             switch form {
-            case .text: shared = try await prepareText(of: message)
-            case .attachments: shared = try await prepareAttachments(of: message)
+            case .text: return try await prepareText(of: message)
+            case .attachments: return try await prepareAttachments(of: message)
             case .picture, .pdf:
                 let document = try await document(of: message)
-                guard await goesOnWithoutImages(document) else { return }
-                shared = try await form == .pdf ? preparePDF(of: document) : preparePictures(of: document)
+                guard await goesOnWithoutImages(document) else { return nil }
+                return try await form == .pdf ? preparePDF(of: document) : preparePictures(of: document)
             }
         }
     }
 
     func share(_ files: [RemoteFile], of moment: Moment) {
-        run { [self] in shared = try await prepare(files, title: moment.entity?.fullname ?? "") }
+        run { [self] in try await prepare(files, title: moment.entity?.fullname ?? "") }
     }
 
     func copyText(of message: ListedMessage, to pasteboard: UIPasteboard = .general) {
         run { [self] in
-            if let text = try await prepareText(of: message).text { pasteboard.string = text }
+            if let text = try await prepareText(of: message).text, !Task.isCancelled { pasteboard.string = text }
+            return nil
         }
     }
 
     func print(_ message: ListedMessage) {
         run { [self] in
             let document = try await document(of: message)
-            guard await goesOnWithoutImages(document) else { return }
-            MessagePrinting.present(document)
+            if await goesOnWithoutImages(document), !Task.isCancelled { MessagePrinting.present(document) }
+            return nil
         }
     }
 
     /// Waits until something is shared, or could not be.
     func waitUntilDone() async { await task?.value }
 
-    private func run(_ work: @escaping () async throws -> Void) {
+    /// Ends everything, such as at logout. What is being prepared then shows nothing later.
+    func cancel() {
+        task?.cancel()
+        goOnWithoutImages(false)
+        shared = nil
+        failure = nil
+    }
+
+    /// Does the work, and opens the share sheet with its result.
+    private func run(_ work: @escaping () async throws -> Shareable?) {
         if isWorking { return }
         isWorking = true
         task = Task {
             defer { isWorking = false }
-            do { try await work() } catch { failure = SharingFailure(error) }
+            do {
+                let result = try await work()
+                if !Task.isCancelled { shared = result }
+            } catch {
+                if !Task.isCancelled { failure = SharingFailure(error) }
+            }
         }
     }
 
