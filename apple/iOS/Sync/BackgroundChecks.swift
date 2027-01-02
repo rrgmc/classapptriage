@@ -90,9 +90,9 @@ final class BackgroundChecks {
     private func run(_ time: any CheckTime) {
         // Now, so that a check that ends early is not the last one.
         requestNext()
-        let check = Task { await check() }
-        time.isOver = { check.cancel() }
-        Task { time.end(success: await check.value) }
+        let running = Task { await check() }
+        time.isOver = { running.cancel() }
+        Task { time.end(success: await running.value) }
     }
 
     /// Returns whether the messages were loaded, or did not have to be. When it is canceled, it stops the sync, notifies
