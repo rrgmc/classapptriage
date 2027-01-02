@@ -4,92 +4,19 @@ import Observation
 import TriageKit
 import UniformTypeIdentifiers
 
-/// How a message is shared.
-enum ShareForm: CaseIterable {
-    case text, picture, pdf, attachments
-}
-
-/// Something that is ready for the share menu of the system.
-struct Shareable {
-    /// Such as the subject of an email.
-    var title: String
-    var text: String?
-    var files: [URL] = []
-
-    var items: [Any] { text.map { [$0] } ?? files }
-}
-
-enum SharingProblem: Error {
-    /// A file is not on this device and could not be loaded.
-    case filesNotLoaded
-    /// The message itself could not be loaded.
-    case messageNotLoaded
-}
-
-/// Prepares messages and moments for other apps, for PDF files and for paper.
-///
-/// Nothing here contains the recipients of a message: see ``SharedMessage``.
+/// Shares, exports and prints messages and moments, with the menus and the dialogs of the Mac.
 @Observable
-final class SharingModel {
+final class SharingModel: SharePreparing {
     /// Something is being loaded for sharing, exporting or printing.
     private(set) var isWorking = false
     /// The view that the share menu points to.
     @ObservationIgnored weak var anchor: NSView?
 
-    @ObservationIgnored private let services: TriageServices
+    @ObservationIgnored let services: TriageServices
     @ObservationIgnored private var picker: NSSharingServicePicker?
     @ObservationIgnored private var pickerDelegate: PickerDelegate?
 
     init(services: TriageServices) { self.services = services }
-
-    // MARK: - Preparing
-
-    /// The parts of a message that can be shared. A message that was never opened is not loaded here,
-    /// because nobody knows whether that marks it as read.
-    func content(of message: ListedMessage) async throws -> (message: SharedMessage, detail: MessageDetail) {
-        guard let detail = try? await services.store.detail(of: message.key) else { throw SharingProblem.messageNotLoaded }
-        let shared = SharedMessage(
-            detail, body: MessageBody(parsing: detail.body), unsupported: UnsupportedContent.of(message.message))
-        return (shared, detail)
-    }
-
-    func document(of message: ListedMessage) async throws -> MessageDocument {
-        await MessageDocument.load(try await content(of: message).message, key: message.key, files: services.files)
-    }
-
-    /// One picture for each page.
-    func preparePictures(of document: MessageDocument) async throws -> Shareable {
-        let pictures = MessagePages(document, format: .picture).pictures()
-        let files = pictures.enumerated().map { index, data in
-            (document.fileName + (pictures.count > 1 ? " \(index + 1)" : "") + ".jpg", data)
-        }
-        return Shareable(title: document.message.title, files: try await services.sharedFiles.write(files))
-    }
-
-    func preparePDF(of document: MessageDocument) async throws -> Shareable {
-        let file = (document.fileName + ".pdf", MessagePages(document, format: .pdf).pdf())
-        return Shareable(title: document.message.title, files: try await services.sharedFiles.write([file]))
-    }
-
-    func prepareText(of message: ListedMessage) async throws -> Shareable {
-        let content = try await content(of: message).message
-        return Shareable(title: content.title, text: content.plainText(.app))
-    }
-
-    func prepareAttachments(of message: ListedMessage) async throws -> Shareable {
-        let (content, detail) = try await content(of: message)
-        let files = detail.medias.compactMap { Attachment($0, owner: .message(message.key))?.file }
-        return try await prepare(files, title: content.title)
-    }
-
-    /// Photos and videos of a moment, without its caption.
-    func prepare(_ files: [RemoteFile], title: String) async throws -> Shareable {
-        do {
-            return Shareable(title: title, files: try await services.sharedFiles.copy(files))
-        } catch {
-            throw SharingProblem.filesNotLoaded
-        }
-    }
 
     // MARK: - Commands
 
@@ -169,18 +96,10 @@ final class SharingModel {
     }
 
     private func show(_ error: any Error) {
+        let failure = SharingFailure(error)
         let alert = NSAlert()
-        switch error {
-        case SharingProblem.filesNotLoaded:
-            alert.messageText = String(localized: .Sharing.filesFailed)
-            alert.informativeText = String(localized: .Sharing.needsConnection)
-        case SharingProblem.messageNotLoaded:
-            alert.messageText = String(localized: .Reader.unavailable)
-            alert.informativeText = String(localized: .Sharing.openFirst)
-        default:
-            alert.messageText = String(localized: .Sharing.failed)
-            alert.informativeText = error.localizedDescription
-        }
+        alert.messageText = failure.title
+        alert.informativeText = failure.message
         alert.runModal()
     }
 

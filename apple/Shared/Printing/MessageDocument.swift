@@ -1,9 +1,10 @@
-import AppKit
 import ClassApp
+import CoreGraphics
+import Foundation
 import TriageKit
 
 /// A message with its pictures, ready to be laid out on pages.
-struct MessageDocument {
+nonisolated struct MessageDocument {
     var message: SharedMessage
     /// The pictures inside the text.
     var pictures: [URL: CGImage] = [:]
@@ -13,7 +14,7 @@ struct MessageDocument {
     var lacksImages = false
 
     /// Loads the pictures, from this device when they were seen before.
-    static func load(_ message: SharedMessage, key: MessageKey, files: FileCache) async -> MessageDocument {
+    @MainActor static func load(_ message: SharedMessage, key: MessageKey, files: FileCache) async -> MessageDocument {
         let owner = FileOwner.message(key)
         var document = MessageDocument(message: message)
         func image(_ file: RemoteFile) async -> CGImage? {

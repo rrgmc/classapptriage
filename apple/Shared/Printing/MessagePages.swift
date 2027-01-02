@@ -1,11 +1,16 @@
-import AppKit
 import ClassApp
 import ImageIO
 import TriageKit
 import UniformTypeIdentifiers
 
+#if os(macOS)
+    import AppKit
+#else
+    import UIKit
+#endif
+
 /// The size of a page and of its text, in points.
-struct PageFormat: Equatable {
+nonisolated struct PageFormat: Equatable {
     var size: CGSize
     var margin: CGFloat
     var textSize: CGFloat
@@ -13,8 +18,19 @@ struct PageFormat: Equatable {
     var contentWidth: CGFloat { size.width - 2 * margin }
     var contentBottom: CGFloat { size.height - margin }
 
-    /// The paper that the Mac prints on.
-    static var pdf: PageFormat { PageFormat(size: NSPrintInfo.shared.paperSize, margin: 54, textSize: 11.5) }
+    /// The margins of the paper that a message is printed on.
+    static let paperMargin: CGFloat = 54
+    static let paperTextSize: CGFloat = 11.5
+
+    static var pdf: PageFormat {
+        PageFormat(size: PageDrawing.paperSize, margin: paperMargin, textSize: paperTextSize)
+    }
+
+    /// The part of a printed page inside the margins. It has none of its own.
+    static func inside(width: CGFloat, height: CGFloat) -> PageFormat {
+        PageFormat(
+            size: CGSize(width: width.rounded(.down), height: height.rounded(.down)), margin: 0, textSize: paperTextSize)
+    }
 
     /// The shape of a phone screen, because pictures are mostly read there.
     static let picture = PageFormat(size: CGSize(width: 540, height: 960), margin: 32, textSize: 16)
@@ -26,7 +42,9 @@ struct PageFormat: Equatable {
 ///
 /// It is always dark on white, whatever the look of the app. Text is split between its lines. Pictures are
 /// never split.
-final class MessagePages {
+///
+/// It is not bound to the main actor, because an iPhone draws printed pages on other threads.
+nonisolated final class MessagePages {
     private enum Item {
         case text(TextBlock, NSRange, CGPoint)
         case picture(CGImage, CGRect)
@@ -44,10 +62,14 @@ final class MessagePages {
     private let title: String
     private var gap: CGFloat { format.textSize * 0.8 }
 
-    private static let secondary = NSColor(white: 0.3, alpha: 1)
-    private static let link = NSColor(srgbRed: 0.08, green: 0.4, blue: 0.75, alpha: 1)
+    private static let secondary = PlatformColor(white: 0.3, alpha: 1)
+    private static let link = PlatformColor(srgbRed: 0.08, green: 0.4, blue: 0.75, alpha: 1)
 
-    init(_ document: MessageDocument, format: PageFormat, words: SharedMessage.Words = .app) {
+    @MainActor convenience init(_ document: MessageDocument, format: PageFormat) {
+        self.init(document, format: format, words: .app)
+    }
+
+    init(_ document: MessageDocument, format: PageFormat, words: SharedMessage.Words) {
         self.format = format
         title = document.message.title
         startPage()
@@ -92,14 +114,14 @@ final class MessagePages {
     }
 
     private func styled(
-        _ text: String, scale: CGFloat = 1, isBold: Bool = false, color: NSColor = .black
+        _ text: String, scale: CGFloat = 1, isBold: Bool = false, color: PlatformColor = .black
     ) -> NSAttributedString {
         let paragraph = NSMutableParagraphStyle()
         paragraph.lineSpacing = 2
         return NSAttributedString(
             string: text,
             attributes: [
-                .font: NSFont.systemFont(ofSize: format.textSize * scale, weight: isBold ? .semibold : .regular),
+                .font: PlatformFont.systemFont(ofSize: format.textSize * scale, weight: isBold ? .semibold : .regular),
                 .foregroundColor: color, .paragraphStyle: paragraph,
             ])
     }
@@ -179,12 +201,11 @@ final class MessagePages {
                 block.manager.drawGlyphs(
                     forGlyphRange: glyphs, at: CGPoint(x: origin.x + point.x, y: origin.y + point.y))
             case .picture(let image, let frame):
-                NSImage(cgImage: image, size: frame.size).draw(
-                    in: frame.offsetBy(dx: origin.x, dy: origin.y), from: .zero, operation: .sourceOver, fraction: 1,
-                    respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high.rawValue])
+                PageDrawing.draw(image, in: frame.offsetBy(dx: origin.x, dy: origin.y))
             case .rule(let y):
-                NSColor(white: 0.75, alpha: 1).setFill()
-                CGRect(x: origin.x + format.margin, y: origin.y + y, width: format.contentWidth, height: 0.75).fill()
+                PageDrawing.fill(
+                    CGRect(x: origin.x + format.margin, y: origin.y + y, width: format.contentWidth, height: 0.75),
+                    with: PlatformColor(white: 0.75, alpha: 1))
             }
         }
     }
@@ -194,10 +215,7 @@ final class MessagePages {
         context.saveGState()
         context.translateBy(x: 0, y: height)
         context.scaleBy(x: 1, y: -1)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: true)
-        draw(index)
-        NSGraphicsContext.restoreGraphicsState()
+        PageDrawing.draw(in: context) { draw(index) }
         context.restoreGState()
     }
 
@@ -227,7 +245,7 @@ final class MessagePages {
                     bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                     bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)
             else { return nil }
-            context.setFillColor(.white)
+            context.setFillColor(gray: 1, alpha: 1)
             context.fill(CGRect(x: 0, y: 0, width: context.width, height: context.height))
             context.scaleBy(x: scale, y: scale)
             draw(index, in: context, height: height)
@@ -243,7 +261,7 @@ final class MessagePages {
 }
 
 /// A text that is laid out in one long column.
-private final class TextBlock {
+private nonisolated final class TextBlock {
     struct Line {
         var glyphs: NSRange
         var frame: CGRect
@@ -268,7 +286,7 @@ private final class TextBlock {
         manager.enumerateLineFragments(forGlyphRange: manager.glyphRange(for: container)) { frame, _, _, glyphs, _ in
             let characters = self.manager.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
             let isBlank = string.substring(with: characters).allSatisfy(\.isWhitespace)
-            let font = self.storage.attribute(.font, at: characters.location, effectiveRange: nil) as? NSFont
+            let font = self.storage.attribute(.font, at: characters.location, effectiveRange: nil) as? PlatformFont
             let isHeading = (font?.pointSize ?? 0) > textSize
             self.lines.append(
                 Line(glyphs: glyphs, frame: frame, isBlank: isBlank, staysWithNext: isBlank || isHeading))
