@@ -80,7 +80,7 @@ func key(_ messageID: Int, inbox: Int = InventedContent.inboxIDs[0]) -> MessageK
     MessageKey(inboxID: inbox, messageID: messageID)
 }
 
-/// The tabs of an app in a window of any size, such as one that no simulator has.
+/// The messages of an app in a window of any size, such as one that no simulator has.
 @MainActor
 final class TestWindow {
     enum Width {
@@ -88,14 +88,28 @@ final class TestWindow {
         case narrow
         /// As on a large iPhone that lies on its side: the list and the message side by side.
         case wide
+        /// As on an iPad: in portrait, in landscape, and with two thirds of the screen next to another app.
+        case tablet
+        case tabletLandscape
+        case tabletShared
 
-        var size: CGSize { self == .narrow ? CGSize(width: 375, height: 667) : CGSize(width: 932, height: 430) }
+        var size: CGSize {
+            switch self {
+            case .narrow: CGSize(width: 375, height: 667)
+            case .wide: CGSize(width: 932, height: 430)
+            case .tablet: CGSize(width: 768, height: 1024)
+            case .tabletLandscape: CGSize(width: 1024, height: 768)
+            case .tabletShared: CGSize(width: 678, height: 768)
+            }
+        }
     }
 
     private let window: UIWindow
     private let controller: UIViewController
 
     init(_ app: TestApp, _ width: Width, textSize: UIContentSizeCategory = .large) throws {
+        // The system remembers which columns were hidden, also from the window of another test.
+        UserDefaults.standard.removeObject(forKey: "com.apple.UIKit.UISplitViewController.Root")
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         window = UIWindow(windowScene: scene)
         controller = UIHostingController(rootView: MainScreen(screen: app.model.screen).environment(app.model))
@@ -107,6 +121,7 @@ final class TestWindow {
 
     func resize(_ width: Width) {
         controller.traitOverrides.horizontalSizeClass = width == .narrow ? .compact : .regular
+        controller.traitOverrides.verticalSizeClass = width == .wide ? .compact : .regular
         window.frame = CGRect(origin: .zero, size: width.size)
         window.layoutIfNeeded()
     }
@@ -139,8 +154,13 @@ final class TestWindow {
         return ((view as? View).map { [$0] } ?? []) + view.subviews.flatMap { views(type, in: $0) }
     }
 
-    /// The list, if it is on the screen.
-    var list: UIView? { views(UICollectionView.self, in: window).first { isVisible($0) } }
+    /// The lists on the screen, from left to right: the sidebar, if there is one, and the messages.
+    var lists: [UICollectionView] {
+        func left(_ view: UIView) -> CGFloat { view.convert(view.bounds, to: window).minX }
+        return views(UICollectionView.self, in: window).filter(isVisible).sorted { left($0) < left($1) }
+    }
+    /// The list of messages, if it is on the screen.
+    var list: UIView? { collection }
     /// What scrolls the open message, if it is on the screen.
     var message: UIScrollView? {
         views(UIScrollView.self, in: window).first { !($0 is UICollectionView || $0 is UITextView) && isVisible($0) }
@@ -159,7 +179,7 @@ final class TestWindow {
         return shown(by: controller)
     }
 
-    private var collection: UICollectionView? { views(UICollectionView.self, in: window).first { isVisible($0) } }
+    private var collection: UICollectionView? { lists.last }
 
     /// The rows that the list shows now.
     var rowCount: Int {
@@ -167,7 +187,7 @@ final class TestWindow {
     }
     var isEditing: Bool { collection?.isEditing == true }
 
-    /// Does what a finger on a row does.
+    /// Does what a finger on a row does, in the list of messages.
     func tapRow(_ row: Int) throws {
         let list = try #require(collection)
         let path = IndexPath(item: row, section: 0)

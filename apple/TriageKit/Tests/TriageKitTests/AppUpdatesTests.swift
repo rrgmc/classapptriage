@@ -1,6 +1,6 @@
 import Foundation
-import Synchronization
 import Testing
+import os
 
 @testable import TriageKit
 
@@ -8,8 +8,8 @@ import Testing
 @Suite struct AppUpdatesTests {
     /// The latest release on GitHub.
     private final class Release: Sendable {
-        let manifest = Mutex<String?>(nil)
-        let fetches = Mutex(0)
+        let manifest = OSAllocatedUnfairLock<String?>(initialState: nil)
+        let fetches = OSAllocatedUnfairLock(initialState: 0)
 
         func fetch() -> String? {
             fetches.withLock { $0 += 1 }
