@@ -43,6 +43,16 @@ import Testing
             source: .init(currentVersion: version) { release.fetch() })
     }
 
+    /// What "Download" opens: the file for this system or, without one, the page of the release. The iPhone app
+    /// never checks.
+    private var download: URL {
+        #if os(macOS)
+            URL(string: "https://example.com/app.dmg")!
+        #else
+            URL(string: "https://example.com/releases/v1.2.0")!
+        #endif
+    }
+
     @Test func aNewerVersionIsAnnounced() async {
         let updates = updates()
         #expect(updates.announced == nil)
@@ -50,8 +60,7 @@ import Testing
         #expect(
             updates.announced
                 == AppUpdate(
-                    version: "1.2.0", notes: "Added\n\n• New: things.",
-                    downloadURL: URL(string: "https://example.com/app.dmg")!))
+                    version: "1.2.0", notes: "Added\n\n• New: things.", downloadURL: download))
     }
 
     @Test func itAsksOnceADay() async {

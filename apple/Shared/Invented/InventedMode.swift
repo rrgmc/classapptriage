@@ -1,6 +1,6 @@
 #if DEBUG
-    import AppKit
     import ClassApp
+    import Foundation
     import InventedClassApp
     import TriageKit
 
@@ -45,30 +45,9 @@
                 folder: folder, defaults: UserDefaults(suiteName: suite)!,
                 tokenStore: MemoryTokenStore(has("--signed-out") ? nil : InventedServer.signedIn))
             environment.clientConfiguration.locale = AppModel.serverLanguage
-            environment.updates = value(of: "--update").map(inventedUpdate)
             if !has("--signed-out") { AppSettings(defaults: environment.defaults).lastLogin = InventedServer.signedIn.login }
             if has("--demo-rules") { DemoSession.saveRules(in: environment) }
             return environment
-        }
-
-        /// A release of the app that does not exist.
-        private static func inventedUpdate(version: String) -> AppUpdates.Source {
-            let manifest = """
-                {"schema": 1, "version": "\(version)", "url": "https://example.com/releases/v\(version)", "assets": {},
-                 "notes": "### Added\\n\\n- **Mac:** invented things, such as `this one`.\\n- Android: more of them, with \
-                a line that is long enough to need a second one.\\n\\n### Fixed\\n\\n- Nothing that was real."}
-                """
-            return AppUpdates.Source(currentVersion: "1.0.0") { manifest }
-        }
-
-        /// Keeps the tests and the pictures from taking the focus and from showing their windows.
-        static func prepareApp() {
-            if PictureMode.isOn { NSApp.setActivationPolicy(.accessory) }
-            QuietWindows.prepare()
-        }
-
-        static func appDidStart(_ app: AppModel) async {
-            if PictureMode.isOn { await PictureMode.run(app) }
         }
     }
 #endif

@@ -1,16 +1,17 @@
 # Plan: Triage for ClassApp, for the iPhone
 
-A native iPhone app in Swift with the features of the Mac app, arranged the way other iPhone apps are. Nothing
-is built yet. The [Mac app](mac-app.md) is the reference for the behavior, and Apple's
+A native iPhone app in Swift with the features of the Mac app, arranged the way other iPhone apps are. It is
+being built: see [Milestones](#milestones). The [Mac app](mac-app.md) is the reference for the behavior, and Apple's
 [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/designing-for-ios)
 decide how each feature works on an iPhone. Apple's pages were read on January 1, 2027. Read them again before
 a submission.
 
-## To decide first
+## Decisions of the owner
 
-These are the owner's decisions. The first one matters most.
+Decided on January 1, 2027:
 
-1. **How people get the app.** Milestones I1 to I6 are the same for every way.
+1. **How people get the app.** First only on the owner's own iPhone, installed from Xcode. TestFlight or the App Store
+   stays open until I7. Milestones I1 to I6 are the same for every way.
 
    | Way | What it means |
    |---|---|
@@ -18,18 +19,20 @@ These are the owner's decisions. The first one matters most.
    | TestFlight | A build works for [90 days](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/). Up to 100 internal testers, who need a role in the developer's team, or up to 10,000 external ones after a [review](https://developer.apple.com/testflight/) |
    | App Store | Everybody can install it. Apple reviews every version, and can refuse the app for the reasons under [Risks](#risks-in-the-review) |
 
-   **Proposal:** use it on your own iPhone first, and decide about the App Store after that.
-2. **The name.** Apple's rule on names is stricter than the risk so far: see [Risks](#risks-in-the-review).
-   `CLAUDE.md` has two reserve names without "ClassApp".
-3. **The label under the icon.** A Home Screen has little room, and Android already shortens the name there.
-   **Proposal:** *Triage* and *Triagem* under the icon, and the full name everywhere else.
-4. **iPad.** **Proposal:** iPhone only at first. An iPad can run an iPhone app, and the App Store then asks for no
-   iPad pictures.
+2. **The name** is that of the other apps: *Triage for ClassApp* and *Triagem para ClassApp*. It can still change
+   before a first upload, because Apple's rule on names is strict: see [Risks](#risks-in-the-review). `CLAUDE.md` has
+   two reserve names without "ClassApp".
+3. **The label under the icon** is *Triage* and *Triagem*, because a Home Screen has little room. The full name is
+   used everywhere else.
+4. **iPhone only** for now. An iPad can run an iPhone app, and the App Store then asks for no iPad pictures.
+5. **Look and wording:** where this plan leaves them open, the milestone chooses, and the owner reviews pictures later.
+6. **I6** is split. What needs neither an iPhone nor a real account is prepared for the owner, who does the rest of I6,
+   and I7.
 
 ## Technical choices
 
 - **SwiftUI, iOS 26 or later.** `TriageKit` already names iOS 26. UIKit only where SwiftUI lacks something.
-- **One project.** `ClassAppTriage.xcodeproj` gets the targets for the iPhone app and its tests, in `apple/iOS` and
+- **One project.** `ClassAppTriage.xcodeproj` has the targets for the iPhone app and its tests, in `apple/iOS` and
   `apple/iOSTests`, with one folder per feature as in `apple/Mac`.
 - **The bundle ID** is that of the Mac app, `com.rrgmc.classapptriage`, with `.debug` for debug builds. Apple wants
   [the same one](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-platforms/) if both apps
@@ -49,7 +52,7 @@ These are the owner's decisions. The first one matters most.
 The package holds everything without screens: session, Keychain, storage, sync, queue of changes, rules, search,
 polls, moments, files and shared messages. It uses no AppKit and has one `#if os(macOS)`, for the Mac's login
 Keychain. `InventedClassApp`, the demo's server, is in the same package. `classapp-lib` and `personal-ai-shared` also
-name iOS. **Nobody has compiled `TriageKit` for iOS yet.** I1 does.
+name iOS. Since I1, its tests also pass in an iPhone simulator.
 
 These parts need a change or a check:
 
@@ -59,19 +62,22 @@ These parts need a change or a check:
 | `AppSettings` | *Check in the background*, on or off. iOS does not let the app choose an interval |
 | `KeychainTokenStore` | Nothing. The entry is readable [after the first unlock and stays on this device](https://developer.apple.com/documentation/security/ksecattraccessibleafterfirstunlockthisdeviceonly), which background work needs |
 | `MailStore`, `FileCache` | Nothing. iOS [encrypts new files until the first unlock](https://developer.apple.com/documentation/uikit/encrypting-your-app-s-files) by default. The stricter levels would stop a background check while the phone is locked |
-| The start of the app | Check whether the Keychain entry outlives the app when it is deleted. If so, a first start without a database deletes it |
+| The start of the app | Done in I1. The Keychain entry outlives the app when it is deleted, as a test in the simulator showed. A first start without a data folder therefore deletes it: see `FirstStart` |
 
 ### `apple/Mac`: part of it, through a new folder
 
-Code that both apps need moves to `apple/Shared`, a folder that belongs to both targets. Its types then need no
-`public`, and its string catalogs keep working. Move a file only when an iPhone screen needs it, in a commit that
-changes nothing in the Mac app.
+Code that both apps need is in `apple/Shared`, a folder that belongs to both targets. Its types need no `public`, and
+its string catalogs keep working. Move a file only when an iPhone screen needs it, in a commit that changes nothing in
+the Mac app. [`apple/README.md`](../../apple/README.md#code-for-both-apps) has the rules.
+
+I1 moved what the sign-in, the lists and the demo need: `AppHost`, `DemoSession`, `DemoLogin`, `FilePicture`,
+`InventedMode`, and the texts and small views of the account, the lists and the sync. The rest follows:
 
 | Mac code | For the iPhone |
 |---|---|
-| `ActionsModel`, `SearchModel`, `MomentsModel`, `RulesModel`, `DemoSession`, `AppHost`, `DemoLogin` | Shared, after they are separated from `MainWindowModel`, `AppModel` and the preview |
+| `ActionsModel`, `SearchModel`, `MomentsModel`, `RulesModel` | Shared, after they are separated from `MainWindowModel` and the preview |
 | `NotificationsModel`, `SystemNotificationCenter` | Shared, apart from the few lines that open windows |
-| `FilePicture`, `PictureDecoder`, the poll and report views, the rule editor | Shared, where they look right on a phone |
+| `PictureDecoder`, the poll and report views, the rule editor | Shared, where they look right on a phone |
 | `MessagePages` | Shared. Fonts, colors and drawing get a small layer for each system |
 | `BodyText` | A version for iOS with `UITextView`. The styles are shared |
 | `BackgroundChecks` | New for iOS |
@@ -132,7 +138,7 @@ Each one is done when its tests pass, the app builds without warnings, both lang
 looked at in light and dark mode with invented data, the Mac app's tests still pass, and the documents say what is
 true. Each one is merged into `master`.
 
-- [ ] **I1. Project and sign-in.** The targets, `apple/Shared`, debug builds with `--invented`, the sign-in with its
+- [x] **I1. Project and sign-in.** The targets, `apple/Shared`, debug builds with `--invented`, the sign-in with its
   one-time code, the tabs, the lists and the demo.
   *Done when* `TriageKit` passes its tests in an iPhone simulator, CI builds and tests the iPhone app, a change in
   `apple/Mac` alone does not start that job, and the demo opens from the sign-in without any connection.
@@ -201,7 +207,7 @@ the app has to be worth building for the owner's own iPhone.
 
 ## Not checked
 
-- Whether `TriageKit` compiles for iOS, and how long a check takes with a real account.
+- How long a check takes with a real account.
 - How often iOS runs the background checks of this app.
 - Whether a ClassApp password fills in by itself. Apple's automatic way needs a file on the website of ClassApp, so
   people may have to pick the password themselves.

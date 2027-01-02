@@ -414,15 +414,51 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The messages can’t be saved on this Mac. Check the free space on the disk."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The messages can’t be saved on this iPad. Check the free storage space."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The messages can’t be saved on this iPhone. Check the free storage space."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The messages can’t be saved on this Mac. Check the free space on the disk."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Não foi possível salvar as mensagens neste Mac. Verifique o espaço livre no disco."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível salvar as mensagens neste iPad. Verifique o espaço de armazenamento livre."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível salvar as mensagens neste iPhone. Verifique o espaço de armazenamento livre."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Não foi possível salvar as mensagens neste Mac. Verifique o espaço livre no disco."
+                }
+              }
+            }
           }
         }
       }

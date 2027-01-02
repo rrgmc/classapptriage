@@ -9,7 +9,8 @@ struct MessageList: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            SyncNotice(window: window).layoutPriority(1)
+            ActionsNotice(window: window).layoutPriority(1)
+            SyncNotice(services: services, inbox: window.inbox) { window.isSigningIn = true }.layoutPriority(1)
             list
         }
         .modifier(SearchModifier(window: window))
@@ -36,7 +37,7 @@ struct MessageList: View {
                     .tag(message.key)
             }
             if !messages.isEmpty, window.inbox?.hasMore == true {
-                LoadOlderButton(window: window)
+                LoadOlderButton(services: services, inbox: window.inbox)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .selectionDisabled()
@@ -82,25 +83,14 @@ struct MessageList: View {
                     window.mailbox?.kind == .routine ? .Messages.noRoutine : .Messages.noImportant,
                     systemImage: "tray")
             } actions: {
-                if window.inbox?.hasMore == true { LoadOlderButton(window: window) }
+                if window.inbox?.hasMore == true { LoadOlderButton(services: services, inbox: window.inbox) }
             }
         }
     }
 }
 
-private struct LoadOlderButton: View {
-    let window: MainWindowModel
-
-    var body: some View {
-        Button(.Messages.loadOlder) { window.loadOlderMessages() }
-            .disabled(!window.canLoadOlderMessages)
-    }
-}
-
 extension MainWindowModel {
-    var canLoadOlderMessages: Bool {
-        inbox?.hasMore == true && services.account.state == .signedIn && !services.sync.isSyncing
-    }
+    var canLoadOlderMessages: Bool { services.canLoadOlderMessages(of: inbox) }
 
     func loadOlderMessages() {
         guard let id = inbox?.id else { return }

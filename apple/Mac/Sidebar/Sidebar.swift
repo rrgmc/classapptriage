@@ -25,32 +25,11 @@ struct Sidebar: View {
     }
 }
 
-extension ViewerEntity {
-    /// The name, and whether the school has disabled it.
-    var title: String { disabled ? String(localized: .Sidebar.disabledInbox(name: fullname)) : fullname }
-}
-
 extension MailboxKind {
     /// The mailboxes that the app offers.
     static var available: [MailboxKind] { allCases.filter(\.isAvailable) }
 
     var isAvailable: Bool { self != .moments || MomentsFeature.isAvailable }
-
-    var title: LocalizedStringResource {
-        switch self {
-        case .important: .Sidebar.important
-        case .routine: .Sidebar.routine
-        case .moments: .Sidebar.moments
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .important: "exclamationmark.bubble"
-        case .routine: "tray"
-        case .moments: "photo.on.rectangle"
-        }
-    }
 
     var shortcut: KeyboardShortcut {
         switch self {

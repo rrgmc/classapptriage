@@ -1,7 +1,7 @@
 // The build settings that every target shares.
 
-// The name of the app that people see, also of its file. Mac/App/InfoPlist.xcstrings has it in every
-// language. CLAUDE.md lists the other places.
+// The name of the app that people see, also of its file. Mac/App/InfoPlist.xcstrings and
+// iOS/App/InfoPlist.xcstrings have it in every language. CLAUDE.md lists the other places.
 APP_NAME = Triage for ClassApp
 
 SDKROOT = macosx

@@ -17,7 +17,7 @@ struct MailboxMenuItems: View {
                 Toggle(isOn: isShown(inboxID: inbox.id, in: window)) { Text(inbox.inbox.title) }
             }
         } else {
-            Button(.Sidebar.noInbox) {}
+            Button(.Mailboxes.noInbox) {}
                 .disabled(true)
         }
     }

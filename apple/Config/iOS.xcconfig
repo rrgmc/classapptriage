@@ -1,0 +1,45 @@
+// The iPhone app.
+
+SDKROOT = iphoneos
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+// Only the iPhone. The Mac has its own app, with the same bundle ID.
+TARGETED_DEVICE_FAMILY = 1
+SUPPORTS_MACCATALYST = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
+
+PRODUCT_NAME = $(APP_NAME)
+PRODUCT_MODULE_NAME = ClassAppTriageiOS
+
+// The name under the icon, where a Home Screen has little room. iOS/App/InfoPlist.xcstrings has it in every
+// language.
+APP_SHORT_NAME = Triage
+
+// A debug build has its own data and Keychain entries.
+PRODUCT_BUNDLE_IDENTIFIER = com.rrgmc.classapptriage$(BUNDLE_ID_SUFFIX)
+BUNDLE_ID_SUFFIX[config=Debug] = .debug
+
+// It has its own name too, from the texts of the Info.plist in iOS/Invented instead of those in iOS/App.
+// A text that is added to one of the two files goes into both.
+EXCLUDED_SOURCE_FILE_NAMES[config=Debug] = */iOS/App/InfoPlist.xcstrings
+EXCLUDED_SOURCE_FILE_NAMES[config=Release] = */iOS/Invented/InfoPlist.xcstrings
+
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_CFBundleDisplayName = $(APP_SHORT_NAME)
+INFOPLIST_KEY_LSApplicationCategoryType = public.app-category.education
+INFOPLIST_KEY_NSHumanReadableCopyright = MIT License
+INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES
+INFOPLIST_KEY_UILaunchScreen_Generation = YES
+INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks
+
+// A simulator needs no team. To install the app on an iPhone, Local.xcconfig only has to set
+// DEVELOPMENT_TEAM: Xcode then makes the certificate and the profile.
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY[sdk=iphoneos*] = Apple Development
+
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+SWIFT_EMIT_LOC_STRINGS = YES
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+STRING_CATALOG_GENERATE_SYMBOLS = YES

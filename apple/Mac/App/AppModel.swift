@@ -64,7 +64,7 @@ final class AppModel {
 
     private static func defaultEnvironment() -> TriageEnvironment {
         #if DEBUG
-            if let invented = InventedMode.environment { return invented }
+            if let invented = InventedMode.macEnvironment { return invented }
         #endif
         let bundleID = Bundle.main.bundleIdentifier ?? "com.rrgmc.classapptriage"
         var environment = TriageEnvironment(
@@ -75,14 +75,5 @@ final class AppModel {
         environment.clientConfiguration.userAgent = "classapptriage-mac/\(Self.version)"
         environment.updates = .github(currentVersion: Self.version)
         return environment
-    }
-
-    /// The language of the server's messages, which follows the language of the app.
-    static var serverLanguage: String {
-        Bundle.main.preferredLocalizations.first?.hasPrefix("pt") == true ? "pt" : "en"
-    }
-
-    static var version: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
     }
 }
