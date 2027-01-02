@@ -96,13 +96,3 @@ struct RuleEditor: View {
         .help(Text(.Rules.chooseLabels))
     }
 }
-
-extension RuleDraft.Problem {
-    var text: LocalizedStringResource {
-        switch self {
-        case .noName: .Rules.problemName
-        case .noCondition: .Rules.problemCondition
-        case .invalidID: .Rules.problemID
-        }
-    }
-}

@@ -30,6 +30,8 @@ final class MainScreenModel {
     let isDemo: Bool
     /// What the tabs with messages have open, with one for each.
     let readings: [AppTab: ReadingModel]
+    let moments: MomentsModel
+    let sharing: SharingModel
     let actions: ActionsModel
     let search: SearchModel
 
@@ -47,13 +49,15 @@ final class MainScreenModel {
             guard inboxID != oldValue else { return }
             remember()
             endSelection()
-            closeMessages()
+            closeContent()
         }
     }
 
     /// Whether the sheet to renew an expired session is open.
     var isSigningIn = false
     var isInSettings = false
+    /// The rule that is made from a message, while its editor is open.
+    var ruleDraft: RuleDraft?
 
     init(services: TriageServices, isDemo: Bool = false) {
         self.services = services
@@ -63,11 +67,14 @@ final class MainScreenModel {
             .routine: ReadingModel(services: services),
             .search: ReadingModel(services: services),
         ]
+        moments = MomentsModel(files: services.files, preview: FilePreview(files: services.files))
+        sharing = SharingModel(services: services)
         actions = ActionsModel(services: services)
         search = SearchModel(store: services.store)
         actions.screen = self
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.retryMessage() }
+            if self?.tab == .moments { self?.momentsFeed?.refresh() }
         }
     }
 
@@ -92,8 +99,12 @@ final class MainScreenModel {
         reading?.key = key
     }
 
-    func closeMessages() {
+    /// Closes what is open from an inbox: messages, a moment, a rule that is being made, and what is being shared.
+    private func closeContent() {
         for reading in readings.values { reading.key = nil }
+        moments.selection = nil
+        ruleDraft = nil
+        sharing.cancel()
     }
 
     /// Ends the selection of several messages.
@@ -106,7 +117,7 @@ final class MainScreenModel {
         isSigningIn = false
         isInSettings = false
         endSelection()
-        closeMessages()
+        closeContent()
         search.end()
         // No text of a message stays in the memory.
         Task { await search.run(in: nil) }

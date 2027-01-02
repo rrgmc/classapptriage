@@ -67,11 +67,7 @@ private struct MomentHeader: View {
                 likeButton
             }
             if let problem = feed.likeProblem, problem.momentID == moment.id {
-                Label { Text(plain: text(for: problem.problem)) } icon: {
-                    Image(systemName: problem.problem == .noConnection ? "wifi.slash" : "exclamationmark.triangle")
-                }
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+                LikeProblemLabel(problem: problem.problem)
             }
         }
     }
@@ -86,43 +82,6 @@ private struct MomentHeader: View {
             }
         }
         .disabled(feed.liking.contains(moment.id))
-    }
-
-    private func text(for problem: SyncProblem) -> LocalizedStringResource {
-        switch problem {
-        case .noConnection: .Moments.likeOffline
-        case .sessionExpired: .Moments.likeExpired
-        case .server(let message): .Moments.likeServer(message: message)
-        case .unexpectedAnswer, .storage: .Moments.likeFailed
-        }
-    }
-}
-
-/// Keeps the place of a photo or video free until it is loaded, so that nothing moves.
-private struct MediaFrame<Content: View>: View {
-    let file: MomentFile
-    /// The width and the height of the picture, when they are known better.
-    var ratio: Double?
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        Color.clear
-            .aspectRatio(ratio ?? file.aspectRatio ?? 4.0 / 3, contentMode: .fit)
-            .overlay { content }
-            .clipShape(.rect(cornerRadius: 8))
-            .frame(maxHeight: 640, alignment: .leading)
-    }
-}
-
-private struct SmallPicture: View {
-    let file: MomentFile
-
-    var body: some View {
-        FilePicture(file: file.thumbnail) { image, _ in
-            image.resizable().scaledToFill()
-        } placeholder: { _ in
-            Rectangle().fill(.quaternary)
-        }
     }
 }
 
@@ -191,14 +150,6 @@ private struct MomentVideo: View {
             .help(Text(.Moments.playVideo))
             .accessibilityLabel(Text(.Moments.playVideo))
         }
-    }
-}
-
-private struct NeedsConnection: View {
-    var body: some View {
-        Label(.Moments.needsConnection, systemImage: "wifi.slash")
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

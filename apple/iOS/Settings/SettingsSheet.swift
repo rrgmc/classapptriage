@@ -9,6 +9,8 @@ struct SettingsSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                RulesSection()
+                MessagesToLoadSection(services: screen.services)
                 AccountSections(services: screen.services)
                 #if DEBUG
                     if InventedMode.isOn, !screen.isDemo { InventedSection() }

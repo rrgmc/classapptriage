@@ -88,6 +88,7 @@ struct MessageRows<Rest: View>: View {
     /// What opens when a message is touched and held. Each feature has one line here, and its items in its folder.
     @ViewBuilder private func menu(for message: ListedMessage) -> some View {
         ActionsContextMenuItems(actions: screen.actions, message: message)
+        NewRuleButton(screen: screen, message: message)
     }
 
     /// The open message or, while several can be selected, the selected ones.

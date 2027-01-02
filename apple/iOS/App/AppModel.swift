@@ -13,6 +13,7 @@ final class AppModel {
 
     let services: TriageServices
     let screen: MainScreenModel
+    let rules: RulesModel
     let sendAfterLeaving: SendAfterLeaving
 
     /// Opens the demo. Nil inside it.
@@ -23,6 +24,7 @@ final class AppModel {
     init(environment: TriageEnvironment? = nil, isDemo: Bool = false) {
         services = TriageServices(environment ?? Self.defaultEnvironment())
         screen = MainScreenModel(services: services, isDemo: isDemo)
+        rules = RulesModel(services: services)
         sendAfterLeaving = SendAfterLeaving(services: services, actions: screen.actions)
     }
 

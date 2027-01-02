@@ -138,6 +138,14 @@ final class TestWindow {
         view.convert(view.bounds, to: window).intersection(window.bounds).width > 100
     }
 
+    /// What covers the tabs, such as a sheet.
+    var sheet: UIViewController? {
+        func shown(by controller: UIViewController) -> UIViewController? {
+            controller.presentedViewController ?? controller.children.lazy.compactMap(shown).first
+        }
+        return shown(by: controller)
+    }
+
     private var collection: UICollectionView? { views(UICollectionView.self, in: window).first { isVisible($0) } }
 
     /// The rows that the list shows now.

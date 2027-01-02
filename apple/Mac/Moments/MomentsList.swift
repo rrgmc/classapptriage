@@ -57,7 +57,7 @@ private struct MomentsFeedView: View {
             window.preview.toggle(file)
             return .handled
         }
-        .overlay { if feed.moments.isEmpty { emptyFeed } }
+        .overlay { if feed.moments.isEmpty { EmptyFeed(feed: feed) } }
         .task(
             id: Occasion(
                 isOnline: window.services.sync.isOnline, isSignedIn: window.services.account.state == .signedIn)
@@ -65,41 +65,6 @@ private struct MomentsFeedView: View {
         .onChange(of: feed.moments.map(\.id), initial: true) { _, ids in
             // Looking at a moment has no effect on the server, so the newest one opens by itself.
             if moments.selection.map({ !ids.contains($0) }) ?? true { moments.selection = ids.first }
-        }
-    }
-
-    @ViewBuilder private var emptyFeed: some View {
-        if feed.isRefreshing {
-            ProgressView()
-        } else if feed.problem != nil {
-            ContentUnavailableView {
-                Label(.Moments.notLoaded, systemImage: "photo.on.rectangle")
-            } actions: {
-                Button(.Moments.tryAgain) { feed.refresh() }
-            }
-        } else if feed.isLoaded {
-            ContentUnavailableView(.Moments.none, systemImage: "photo.on.rectangle")
-        }
-    }
-}
-
-/// The last row. It loads older moments as soon as it comes into view.
-private struct MoreMoments: View {
-    let feed: MomentsFeed
-
-    private struct Occasion: Equatable {
-        var count: Int
-        var isRefreshing: Bool
-    }
-
-    var body: some View {
-        if feed.problem != nil, !feed.isLoadingMore {
-            Button(.Moments.loadMore) { feed.loadMore() }
-        } else {
-            ProgressView()
-                .controlSize(.small)
-                .accessibilityLabel(Text(.Moments.loadingMore))
-                .task(id: Occasion(count: feed.moments.count, isRefreshing: feed.isRefreshing)) { feed.loadMore() }
         }
     }
 }
@@ -142,19 +107,7 @@ struct MomentRow: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: spokenText(files, caption)))
-    }
-
-    /// The whole row in one sentence, for VoiceOver.
-    private func spokenText(_ files: [MomentFile], _ caption: String) -> String {
-        var parts = [moment.entity?.fullname ?? "", caption]
-        if let date = moment.created { parts.append(date.formatted(.relative(presentation: .named))) }
-        let videos = files.count(where: \.isVideo)
-        if files.count > videos { parts.append(String(localized: .Moments.photos(count: files.count - videos))) }
-        if videos > 0 { parts.append(String(localized: .Moments.videos(count: videos))) }
-        if moment.likes > 0 { parts.append(String(localized: .Moments.likes(count: moment.likes))) }
-        if moment.liked { parts.append(String(localized: .Moments.liked)) }
-        return parts.filter { !$0.isEmpty }.joined(separator: ", ")
+        .accessibilityLabel(Text(verbatim: moment.spokenText(files: files)))
     }
 }
 
@@ -197,14 +150,5 @@ private struct MomentThumbnail: View {
                 .padding(4)
             }
         }
-    }
-}
-
-extension Moment {
-    /// The caption without styles, in one line per paragraph.
-    var captionText: String {
-        MessageBody(parsing: content ?? "").parts.compactMap { part in
-            if case .text(let text) = part { String(text.characters) } else { nil }
-        }.joined(separator: "\n")
     }
 }

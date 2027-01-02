@@ -207,6 +207,45 @@ import Testing
         for rule in file.config.important + file.config.routine { #expect(RuleDraft(rule).rule == rule) }
     }
 
+    /// The files `rules-0.8.1.json` of the Android app and `rules-apple.json` of the Mac and the iPhone have these rules.
+    private var rulesOfTheFiles: TriageConfig {
+        TriageConfig(
+            important: [
+                TriageRule(name: "urgent \"now\"", summaryContains: ["urgente", "atenção"]),
+                TriageRule(
+                    name: "", labels: ["Direção"], labelIDs: [7], senders: ["Secretaria"], senderIDs: [9_000_000_000],
+                    summaryPrefixes: ["Reunião"], summaryContains: ["pais"]),
+            ],
+            routine: [TriageRule(name: "sem campos"), TriageRule(name: "meals", labels: ["Alimentação", "Lanche"])])
+    }
+
+    private var tests: URL { URL(filePath: #filePath).deletingLastPathComponent() }
+
+    /// The Android app writes these files: see `RulesFileTest.kt`.
+    @Test func filesOfTheAndroidAppHaveTheSameRules() throws {
+        let folder = tests.appending(path: "../../../../android/app/src/test/resources").standardized
+        #expect(try RulesFile(contentsOf: folder.appending(path: "rules-0.8.1.json")).config == rulesOfTheFiles)
+        #expect(try RulesFile(contentsOf: folder.appending(path: "rules-0.8.1-default.json")).config == .default)
+    }
+
+    /// The Mac and the iPhone run this test, so both write the same file, byte for byte.
+    @Test func theMacAndTheIPhoneWriteTheSameFile() throws {
+        let url = tests.appending(path: "Files/rules-apple.json")
+        #expect(try RulesFile(rulesOfTheFiles).text() == String(contentsOf: url, encoding: .utf8))
+        #expect(try RulesFile(contentsOf: url).config == rulesOfTheFiles)
+    }
+
+    /// The Android app refuses a file with a key that it does not know.
+    @Test func aFileHasOnlyTheKeysOfTheFormat() throws {
+        let rules = try #require(
+            JSONSerialization.jsonObject(with: RulesFile(rulesOfTheFiles).data()) as? [String: [[String: Any]]])
+        #expect(Set(rules.keys) == ["important", "routine"])
+        #expect(
+            Set(rules.values.joined().flatMap(\.keys)) == [
+                "name", "labels", "labelIds", "senders", "senderIds", "summaryPrefixes", "summaryContains",
+            ])
+    }
+
     @Test(arguments: [
         ("", RulesFileProblem.empty),
         (" \n", .empty),

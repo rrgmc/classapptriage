@@ -8,9 +8,9 @@ enum MissingPart: Hashable {
     /// Something inside the text.
     case unknown
 
-    /// Each app says with its own `PollsFeature` whether it shows polls.
+    /// The polls are not among them: see `PollsSection`.
     static func parts(of message: Message, messageBody: MessageBody) -> [MissingPart] {
-        let known = UnsupportedContent.of(message, showsPolls: PollsFeature.isAvailable).map(MissingPart.known)
+        let known = UnsupportedContent.of(message, showsPolls: true).map(MissingPart.known)
         if !known.isEmpty { return known }
         // The place of a poll in the text can hold an unknown object.
         return messageBody.hasUnknownObjects && message.surveysCount == 0 ? [.unknown] : []
