@@ -8,7 +8,11 @@ struct MailboxTab: View {
     let kind: MailboxKind
 
     var body: some View {
-        TabFrame(screen: screen) { MessageList(screen: screen, kind: kind) }
+        if let reading = screen.readings[AppTab(kind)] {
+            ReadingSplit(screen: screen, reading: reading) {
+                MessageList(screen: screen, reading: reading, kind: kind)
+            }
+        }
     }
 }
 

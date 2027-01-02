@@ -22,8 +22,9 @@ struct DemoBar: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        // Above the messages that scroll below it, as the tab bar is.
-        .glassEffect(in: .rect(cornerRadius: 24))
+        // Above the messages that scroll below it, as the tab bar is. The tint keeps their words from showing
+        // through its own.
+        .glassEffect(.regular.tint(Color(.systemBackground).opacity(0.7)), in: .rect(cornerRadius: 24))
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
     }

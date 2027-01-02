@@ -1,6 +1,9 @@
 import Foundation
 import InventedClassApp
+import SwiftUI
+import Testing
 import TriageKit
+import UIKit
 
 @testable import ClassAppTriageiOS
 
@@ -61,5 +64,78 @@ func until(_ condition: () -> Bool) async throws {
     while !condition() {
         if ContinuousClock.now > end { throw TookTooLong() }
         try await Task.sleep(for: .milliseconds(10))
+    }
+}
+
+func key(_ messageID: Int, inbox: Int = InventedContent.inboxIDs[0]) -> MessageKey {
+    MessageKey(inboxID: inbox, messageID: messageID)
+}
+
+/// The tabs of an app in a window of any size, such as one that no simulator has.
+@MainActor
+final class TestWindow {
+    enum Width {
+        /// As on most iPhones: one thing after the other.
+        case narrow
+        /// As on a large iPhone that lies on its side: the list and the message side by side.
+        case wide
+
+        var size: CGSize { self == .narrow ? CGSize(width: 375, height: 667) : CGSize(width: 932, height: 430) }
+    }
+
+    private let window: UIWindow
+    private let controller: UIViewController
+
+    init(_ app: TestApp, _ width: Width, textSize: UIContentSizeCategory = .large) throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        window = UIWindow(windowScene: scene)
+        controller = UIHostingController(rootView: MainTabs(screen: app.model.screen).environment(app.model))
+        controller.traitOverrides.preferredContentSizeCategory = textSize
+        window.rootViewController = controller
+        resize(width)
+        window.isHidden = false
+    }
+
+    func resize(_ width: Width) {
+        controller.traitOverrides.horizontalSizeClass = width == .narrow ? .compact : .regular
+        window.frame = CGRect(origin: .zero, size: width.size)
+        window.layoutIfNeeded()
+    }
+
+    func close() {
+        window.isHidden = true
+        window.rootViewController = nil
+    }
+
+    /// Lets the views follow what changed.
+    func update() async throws {
+        try await Task.sleep(for: .milliseconds(20))
+        window.layoutIfNeeded()
+    }
+
+    private func views<View: UIView>(_ type: View.Type, in view: UIView) -> [View] {
+        if view.isHidden { return [] }
+        return ((view as? View).map { [$0] } ?? []) + view.subviews.flatMap { views(type, in: $0) }
+    }
+
+    /// The list, if it is on the screen.
+    var list: UIView? { views(UICollectionView.self, in: window).first { isVisible($0) } }
+    /// What scrolls the open message, if it is on the screen.
+    var message: UIScrollView? {
+        views(UIScrollView.self, in: window).first { !($0 is UICollectionView || $0 is UITextView) && isVisible($0) }
+    }
+    var texts: [UITextView] { message.map { views(UITextView.self, in: $0) } ?? [] }
+
+    private func isVisible(_ view: UIView) -> Bool {
+        view.convert(view.bounds, to: window).intersection(window.bounds).width > 100
+    }
+
+    /// Does what the back button does.
+    func goBack() throws {
+        func navigation(in controller: UIViewController) -> [UINavigationController] {
+            ((controller as? UINavigationController).map { [$0] } ?? []) + controller.children.flatMap(navigation)
+        }
+        let pushed = try #require(navigation(in: controller).first { $0.viewControllers.count > 1 })
+        pushed.popViewController(animated: false)
     }
 }

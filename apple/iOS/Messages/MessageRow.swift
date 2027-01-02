@@ -7,22 +7,25 @@ import TriageKit
 /// the rule that chose its mailbox.
 ///
 /// An unread message has a dot and bold text. A read one is gray as a whole, so that the difference is easy
-/// to see in a long list. With the largest letters, the picture leaves its place to the words.
+/// to see in a long list. The one that is open next to the list is not, because its row is gray. With the
+/// largest letters, the picture leaves its place to the words.
 struct MessageRow: View {
     let message: ListedMessage
+    var isOpen = false
 
     @Environment(\.dynamicTypeSize.isAccessibilitySize) private var hasLargestLetters
     @ScaledMetric(relativeTo: .headline) private var dotSize = 10
     @ScaledMetric(relativeTo: .headline) private var pictureSize = 40
 
     private var isUnread: Bool { message.isRead == false }
+    private var isGray: Bool { !isUnread && !isOpen }
 
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             dot
             if !hasLargestLetters {
                 PersonPicture(name: message.otherParty, picture: message.picture, size: pictureSize)
-                    .opacity(isUnread ? 1 : 0.65)
+                    .opacity(isGray ? 0.65 : 1)
                     .padding(.trailing, 4)
             }
             VStack(alignment: .leading, spacing: 4) {
@@ -30,7 +33,7 @@ struct MessageRow: View {
                 Text(verbatim: message.summary)
                     .font(.subheadline)
                     .fontWeight(isUnread ? .medium : .regular)
-                    .foregroundStyle(isUnread ? .primary : .secondary)
+                    .foregroundStyle(isGray ? .secondary : .primary)
                     .lineLimit(hasLargestLetters ? 4 : 2)
                 footer
             }
@@ -39,6 +42,7 @@ struct MessageRow: View {
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: message.spokenText))
+        .accessibilityAddTraits(isOpen ? [.isButton, .isSelected] : .isButton)
     }
 
     /// In the middle of the first line.
@@ -68,8 +72,8 @@ struct MessageRow: View {
                 Text(verbatim: message.otherParty)
                     .font(.headline)
                     .fontWeight(isUnread ? .semibold : .regular)
-                    .foregroundStyle(isUnread ? .primary : .secondary)
-                    .lineLimit(hasLargestLetters ? 2 : 1)
+                    .foregroundStyle(isGray ? .secondary : .primary)
+                    .lineLimit(hasLargestLetters ? 3 : 1)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !hasLargestLetters { Spacer(minLength: 4) }

@@ -17,6 +17,23 @@
             }
         }
 
+        /// Scrolls the longest view that is no list, such as a message: 0 is its top, and 1 its end.
+        static func scroll(to part: Double) async {
+            // The pictures of a message may still be loading.
+            try? await Task.sleep(for: .seconds(1.5))
+            func scrollViews(in view: UIView) -> [UIScrollView] {
+                ((view as? UIScrollView).map { [$0] } ?? []) + view.subviews.flatMap(scrollViews)
+            }
+            func length(_ view: UIScrollView) -> CGFloat {
+                let insets = view.adjustedContentInset
+                return view.contentSize.height + insets.top + insets.bottom - view.bounds.height
+            }
+            let windows = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
+            let found = windows.flatMap(scrollViews).filter { $0.window != nil && !($0 is UICollectionView) }
+            guard let view = found.max(by: { length($0) < length($1) }) else { return }
+            view.contentOffset.y = max(0, length(view)) * part - view.adjustedContentInset.top
+        }
+
         /// Whether something in `parent` took the tap. A control of UIKit, such as a button in a toolbar, takes
         /// it for the texts inside it.
         private static func tap(_ label: String, in parent: NSObject, control: UIControl?) -> Bool {

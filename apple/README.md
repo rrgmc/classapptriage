@@ -229,8 +229,8 @@ keep working.
 
 ## The iPhone app
 
-It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists of messages and the demo. The
-scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
+It runs on iPhones with iOS 26 or later. So far it has the sign-in, the tabs, the lists, the messages with their files
+and reports, and the demo. The scheme `ClassAppTriageiOS` starts debug builds with `--invented`, as on the Mac.
 
 **To install it on your iPhone,** put your team into `Local.xcconfig`, as in `DEVELOPMENT_TEAM = ABCDE12345`. Xcode then
 makes the certificate and the profile. A simulator needs no team. Without `--invented`, a debug build connects to
@@ -254,15 +254,20 @@ xcrun simctl io booted screenshot picture.png
 
 With several simulators, write the UDID of yours instead of `booted`. These arguments work as on the Mac: `--signed-out`,
 `--offline`, `--slow`, `--expired`, `--reject`, `--keep`, `--data=name`, `--demo-rules`, `--demo`, `--inbox=102`,
-`--sign-in=code@example.com`, `--password=wrong`, `--later-offline`, `--later-expired` and `--renew`. The iPhone app
-also has these:
+`--message=1002`, `--sign-in=code@example.com`, `--password=wrong`, `--later-offline`, `--later-expired` and `--renew`.
+The iPhone app also has these:
 
 | Argument | Effect |
 |---|---|
 | `--tab=routine` | Opens a tab: `important`, `routine`, `moments` or `search` |
+| `--scroll=0.5` | Scrolls the open message: 0 is its top, and 1 its end |
 | `--settings` | Opens the settings, where *Invented* switches the faults and adds messages |
 | `--landscape` | Turns the screen |
-| `--tap-on="Settings/Log Out…"` | Taps what has these labels, one after the other |
+| `--tap-on="Settings/Log Out…"` | Taps what has these labels, one after the other. `--message=1002 --tap-on=Parque.jpg` opens a photo |
+
+To see stored messages without a connection, start the app once, wait until it has loaded them, and start it again with
+`--keep --offline`. `--later-offline --message=1001` shows a message that is not stored. A large iPhone, such as an
+iPhone 18 Pro Max, has a wide window with `--landscape`.
 
 `--tap-on` finds what VoiceOver finds. SwiftUI only offers that after accessibility is switched on in the simulator, once:
 
@@ -288,14 +293,14 @@ apple/
 ```
 
 `TriageServices` starts and connects everything in `TriageKit`. Each app has an `AppModel` that holds it. What is
-selected and open is in `MainWindowModel` on the Mac, and in `MainScreenModel` on the iPhone.
+selected and open is in `MainWindowModel` on the Mac, and in `MainScreenModel` and `ReadingModel` on the iPhone.
 
 ### Code for both apps
 
 - **Move a file to `Shared/` when the iPhone needs it**, in a commit that changes nothing in the Mac app. What only one
   app uses stays in the folder of that app, such as `Mac/Invented/InventedMode+Mac.swift`.
-- **`AppModel` and `NoticeRow`** are in both apps, under the same name. Code in `Shared/` uses them, so their members
-  that it needs must stay the same in both.
+- **`AppModel`, `NoticeRow` and `PollsFeature`** are in both apps, under the same name. Code in `Shared/` uses them, so
+  their members that it needs must stay the same in both. `BodyText` and `FilePreview` also have the same name in both.
 - **A string catalog moves as a whole.** An app cannot have two catalogs with the same name, so later texts of that
   feature also go into the one in `Shared/`.
 - **A text that names the device** varies by device in the catalog, with one entry each for the Mac, the iPhone and the
@@ -308,10 +313,9 @@ These are the places for the next milestones of the [plan](../docs/plans/ios-app
 
 | Milestone | Folders in `iOS/` | Where it connects |
 |---|---|---|
-| I2 | `Reader/` | The navigation is in `TabFrame`, in `App/MainTabs.swift`. The rows of `Messages/MessageList.swift` open a message |
-| I3 | `Actions/`, `Search/` | Swipes, context menu and selection in `Messages/MessageList.swift`, which also shows `SyncNotice`. `SearchTab` is a placeholder |
-| I4 | `Notifications/`, `Sync/` | `start()`, `pause()`, `resume()` and `stop()` in `App/AppModel.swift`, and `App/AppDelegate.swift` |
-| I5 | `Rules/`, `Moments/`, `Polls/`, `Sharing/`, `Printing/` | `MomentsTab` is a placeholder. The reader of I2 shows the polls |
+| I3 | `Actions/`, `Search/` | Swipes, context menu and selection in `Messages/MessageList.swift`, which also shows `SyncNotice`. Buttons for the open message in `Reader/MessageToolbar.swift`. `SearchTab` is a placeholder |
+| I4 | `Notifications/`, `Sync/` | `start()`, `pause()`, `resume()` and `stop()` in `App/AppModel.swift`, and `App/AppDelegate.swift`. `MainScreenModel.open` shows a message |
+| I5 | `Rules/`, `Moments/`, `Polls/`, `Sharing/`, `Printing/` | `MomentsTab` is a placeholder. Buttons and the menu for the open message in `Reader/MessageToolbar.swift`. The polls go below the reports, in `MessageContent` in `Reader/MessageScreen.swift`, and the shared views then replace `Polls/PollsFeature.swift` |
 
 These files list the features, with one line for each:
 
@@ -321,9 +325,16 @@ These files list the features, with one line for each:
 | `App/MainTabs.swift` | The tabs and the sheets |
 | `Settings/SettingsSheet.swift` | The sections of the settings |
 | `Messages/MessageList.swift` | What the list shows and the modifiers of it |
+| `Reader/MessageScreen.swift` | The parts of a message, in `MessageContent` |
+| `Reader/MessageToolbar.swift` | The buttons and the menu for the open message |
 | `Invented/InventedStart.swift` | The arguments that open a screen |
 
 The milestone that replaces the last placeholder deletes `App/Placeholder.swift` and its texts.
+
+**Messages on the iPhone.** Every tab that lists messages uses `ReadingSplit`, with the list in it, and has its own
+`ReadingModel` in `MainScreenModel.readings`. To open a message from anywhere, set `ReadingModel.key` or call
+`MainScreenModel.open`. An opened message counts as read, so nothing may set the key without a tap. Only the tab in
+front tries again to load a message that was missing.
 
 ### One folder per feature: the Mac
 

@@ -71,15 +71,15 @@ its string catalogs keep working. Move a file only when an iPhone screen needs i
 the Mac app. [`apple/README.md`](../../apple/README.md#code-for-both-apps) has the rules.
 
 I1 moved what the sign-in, the lists and the demo need: `AppHost`, `DemoSession`, `DemoLogin`, `FilePicture`,
-`InventedMode`, and the texts and small views of the account, the lists and the sync. The rest follows:
+`InventedMode`, and the texts and small views of the account, the lists and the sync. I2 moved what a message needs:
+its texts, `Attachment`, `MessageHeaderContent`, `MissingPart`, `ReportCard` and `BodyStyle`. The rest follows:
 
 | Mac code | For the iPhone |
 |---|---|
 | `ActionsModel`, `SearchModel`, `MomentsModel`, `RulesModel` | Shared, after they are separated from `MainWindowModel` and the preview |
 | `NotificationsModel`, `SystemNotificationCenter` | Shared, apart from the few lines that open windows |
-| `PictureDecoder`, the poll and report views, the rule editor | Shared, where they look right on a phone |
-| `MessagePages` | Shared. Fonts, colors and drawing get a small layer for each system |
-| `BodyText` | A version for iOS with `UITextView`. The styles are shared |
+| The poll views, the rule editor | Shared, where they look right on a phone |
+| `MessagePages` | Shared. Fonts and colors come from `BodyStyle`. Drawing gets a small layer for each system |
 | `BackgroundChecks` | New for iOS |
 | Window, menus, toolbar, Quick Look, sharing, printing, *Open at Login*, `QuietWindows` | New for iOS, or not needed |
 
@@ -101,7 +101,7 @@ stays visible, and never holds an action.
 | List | Sender, summary, label, age, icons, and the rule that matched. Pull to sync. Swipe to mark as read or delete. *Select* for several messages. Touch and hold for the same commands. A line at the top says when something is wrong with the sync |
 | Inbox | The title of the lists is a menu with the inboxes, when the account has several |
 | Message | Opens from the list. Body with links and pictures, attachments, reports and polls. Toolbar: mark as unread, delete, share, and a menu with *New Rule*, *Print* and *Open in ClassApp Web* |
-| Files | Quick Look for attachments and pictures, full screen for photos and videos |
+| Files | Quick Look, which fills the screen with photos and videos, and also plays sound |
 | Settings | A sheet from the toolbar: rules, notifications, messages to load, account and logout, About with the privacy policy and the licenses |
 | Rules | List and editor, reorder, import, export and reset |
 | Session expired | A sheet that asks for the password again and keeps the data |
@@ -109,8 +109,10 @@ stays visible, and never holds an action.
 
 - **Undo:** after a deletion, a bar offers *Undo* for the 30 seconds in which nothing was sent yet. iPhones have no
   Edit menu.
-- **Every size:** layouts follow the size of the window and never the model, and turn with the phone. On a wide
-  window, such as the inner display of an iPhone Duo, the list and the message are side by side.
+- **Every size:** layouts follow the size of the window and never the model, and turn with the phone. In a wide
+  window, the list and the message are side by side. The system says which windows are wide, with their
+  [size class](https://developer.apple.com/design/human-interface-guidelines/layout): a large iPhone that lies on its
+  side has one, and a smaller one does not.
 - **Accessibility:** VoiceOver, the largest text sizes, reduced motion, increased contrast, light and dark mode.
 
 ## Offline and background
@@ -142,7 +144,7 @@ true. Each one is merged into `master`.
   one-time code, the tabs, the lists and the demo.
   *Done when* `TriageKit` passes its tests in an iPhone simulator, CI builds and tests the iPhone app, a change in
   `apple/Mac` alone does not start that job, and the demo opens from the sign-in without any connection.
-- [ ] **I2. Reading.** The message with its text, pictures, attachments and reports, and reading without a connection.
+- [x] **I2. Reading.** The message with its text, pictures, attachments and reports, and reading without a connection.
   *Done when* every invented message opens with the largest text size and in a narrow and a wide window, and stored
   messages open in `--offline`.
 - [ ] **I3. Actions and search.** Read, unread, delete, selection, swipes, *Undo*, the two commands for all routine
@@ -211,4 +213,6 @@ the app has to be worth building for the owner's own iPhone.
 - How often iOS runs the background checks of this app.
 - Whether a ClassApp password fills in by itself. Apple's automatic way needs a file on the website of ClassApp, so
   people may have to pick the password themselves.
-- Whether the SDK for the iPhone Duo is needed earlier, and how the app looks on one.
+- Whether the SDK for the iPhone Duo is needed earlier, and how the app looks on one. I2 tested the wide window on an
+  iPhone 18 Pro Max.
+- Whether sound plays while a real iPhone is silent.
