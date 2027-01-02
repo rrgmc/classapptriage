@@ -75,14 +75,14 @@ struct RulesTests {
         return window
     }
 
-    private func list(in view: UIView) -> UICollectionView? {
-        view as? UICollectionView ?? view.subviews.lazy.compactMap(list).first
+    private func listView(in view: UIView) -> UICollectionView? {
+        view as? UICollectionView ?? view.subviews.lazy.compactMap(listView).first
     }
 
     @Test func aRuleIsMovedDeletedAndBroughtBack() async throws {
         let window = try showList()
-        try await until { list(in: window)?.numberOfSections == 2 }
-        let list = try #require(list(in: window))
+        try await until { listView(in: window)?.numberOfSections == 2 }
+        let list = try #require(listView(in: window))
         try await until { list.numberOfItems(inSection: 1) == 3 }
         #expect(names == "A|BCD")
         // What the system does when a finger lets go of a row.
