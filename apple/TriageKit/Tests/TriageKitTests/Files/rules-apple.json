@@ -1,0 +1,44 @@
+{
+  "important" : [
+    {
+      "name" : "urgent \"now\"",
+      "summaryContains" : [
+        "urgente",
+        "atenção"
+      ]
+    },
+    {
+      "labelIds" : [
+        7
+      ],
+      "labels" : [
+        "Direção"
+      ],
+      "name" : "",
+      "senderIds" : [
+        9000000000
+      ],
+      "senders" : [
+        "Secretaria"
+      ],
+      "summaryContains" : [
+        "pais"
+      ],
+      "summaryPrefixes" : [
+        "Reunião"
+      ]
+    }
+  ],
+  "routine" : [
+    {
+      "name" : "sem campos"
+    },
+    {
+      "labels" : [
+        "Alimentação",
+        "Lanche"
+      ],
+      "name" : "meals"
+    }
+  ]
+}

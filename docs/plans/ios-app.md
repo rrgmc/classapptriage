@@ -73,14 +73,13 @@ the Mac app. [`apple/README.md`](../../apple/README.md#code-for-both-apps) has t
 I1 moved what the sign-in, the lists and the demo need: `AppHost`, `DemoSession`, `DemoLogin`, `FilePicture`,
 `InventedMode`, and the texts and small views of the account, the lists and the sync. I2 moved what a message needs:
 its texts, `Attachment`, `MessageHeaderContent`, `MissingPart`, `ReportCard` and `BodyStyle`. I3 moved `ActionsModel`,
-`SearchModel` and their texts. The rest follows:
+`SearchModel` and their texts. I5 moved `RulesModel`, `MomentsModel`, the poll views, the small views of the moments,
+`MessagePages`, and the preparation of shared messages. The rest follows:
 
 | Mac code | For the iPhone |
 |---|---|
-| `MomentsModel`, `RulesModel` | Shared, after they are separated from `MainWindowModel` and the preview |
 | `NotificationsModel`, `SystemNotificationCenter` | Shared, apart from the few lines that open windows |
-| The poll views, the rule editor | Shared, where they look right on a phone |
-| `MessagePages` | Shared. Fonts and colors come from `BodyStyle`. Drawing gets a small layer for each system |
+| The rule editor, the lists of rules and moments | New for iOS, with the shared models and texts |
 | `BackgroundChecks` | New for iOS |
 | Window, menus, toolbar, Quick Look, sharing, printing, *Open at Login*, `QuietWindows` | New for iOS, or not needed |
 
@@ -160,7 +159,7 @@ true. Each one is merged into `master`.
   a message from a notification.
   *Done when* a check started from the debugger notifies each new Important message once, ends early when iOS stops it
   without losing anything, and works on a locked iPhone.
-- [ ] **I5. Rules, moments, polls and sharing.** The remaining screens, and printing.
+- [x] **I5. Rules, moments, polls and sharing.** The remaining screens, and printing.
   *Done when* rules files open in both directions between the iPhone, the Mac and Android, and a shared message names
   no recipient.
 - [ ] **I6. On a real iPhone** (the owner). About, licenses, icon, the privacy manifest, the privacy policy for the
@@ -221,4 +220,5 @@ the app has to be worth building for the owner's own iPhone.
 - Whether the SDK for the iPhone Duo is needed earlier, and how the app looks on one. I2 tested the wide window on an
   iPhone 18 Pro Max.
 - Whether sound plays while a real iPhone is silent.
+- How a message looks on paper from a real printer. I5 tested the pages and the system's preview.
 - Whether a real iPhone gives the app enough time to send a deletion that was made just before leaving.

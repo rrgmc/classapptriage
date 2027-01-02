@@ -253,6 +253,24 @@
         }
       }
     },
+    "deleted" : {
+      "comment" : "On an iPhone, next to the button that takes it back",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rule deleted"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regra excluída"
+          }
+        }
+      }
+    },
     "deleteRule" : {
       "comment" : "An action for one rule",
       "extractionState" : "manual",
@@ -513,6 +531,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regras de triagem"
+          }
+        }
+      }
+    },
+    "listTitle" : {
+      "comment" : "On an iPhone, the title of the list and of the row in the settings that opens it",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rules"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regras"
           }
         }
       }
@@ -900,15 +936,51 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your last change was not made. Check the free space on the disk."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your last change was not made. Check the free storage space of the iPad."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your last change was not made. Check the free storage space of the iPhone."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Your last change was not made. Check the free space on the disk."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sua última alteração não foi feita. Verifique o espaço livre no disco."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sua última alteração não foi feita. Verifique o espaço de armazenamento livre do iPad."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sua última alteração não foi feita. Verifique o espaço de armazenamento livre do iPhone."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Sua última alteração não foi feita. Verifique o espaço livre no disco."
+                }
+              }
+            }
           }
         }
       }
@@ -963,6 +1035,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "O valor de “%(place)@” é do tipo errado. Suas regras não mudaram."
+          }
+        }
+      }
+    },
+    "replaced" : {
+      "comment" : "On an iPhone, next to the button that takes it back, after an import or a reset",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rules replaced"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regras substituídas"
           }
         }
       }
@@ -1143,6 +1233,24 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Regras de triagem"
+          }
+        }
+      }
+    },
+    "undo" : {
+      "comment" : "On an iPhone, the button next to deleted and replaced",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desfazer"
           }
         }
       }

@@ -239,10 +239,10 @@ struct ReaderTests {
 
     // MARK: - Parts
 
-    @Test func aPollIsNamedUntilTheAppShowsIt() async throws {
+    @Test func onlyPartsThatTheAppDoesNotShowAreNamed() async throws {
         await app.start()
         let poll = try #require(services.library.message(key(1003))).message
-        #expect(MissingPart.parts(of: poll, messageBody: MessageBody()) == [.known(.poll)])
+        #expect(MissingPart.parts(of: poll, messageBody: MessageBody()).isEmpty)
         let others = try #require(services.library.message(key(1010))).message
         #expect(
             MissingPart.parts(of: others, messageBody: MessageBody(parsing: "<iframe></iframe>"))

@@ -1,6 +1,42 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "messagesToLoad" : {
+      "comment" : "A setting",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages to load"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensagens a carregar"
+          }
+        }
+      }
+    },
+    "messagesToLoadHelp" : {
+      "comment" : "Below the setting",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The newest messages of each inbox. Older ones can be loaded at the end of a list."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As mensagens mais recentes de cada caixa de entrada. As mais antigas podem ser carregadas no fim de uma lista."
+          }
+        }
+      }
+    },
     "title" : {
       "comment" : "The title of the settings, and the name of the button that opens them",
       "extractionState" : "manual",

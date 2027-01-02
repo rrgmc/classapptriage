@@ -8,23 +8,6 @@ extension MainWindowModel {
     var sharedMessage: ListedMessage? { reader.detail == nil ? nil : reader.listed }
 }
 
-extension ListedMessage {
-    var attachmentCount: Int { message.imagesCount + message.videosCount + message.audiosCount + message.filesCount }
-}
-
-extension ShareForm {
-    func title(for message: ListedMessage?) -> LocalizedStringResource {
-        switch self {
-        case .text: .Sharing.asText
-        case .picture: .Sharing.asImage
-        case .pdf: .Sharing.asPDF
-        case .attachments:
-            message.map { $0.attachmentCount > 0 ? .Sharing.attachmentsOnlyCount(count: $0.attachmentCount) : .Sharing.attachmentsOnly }
-                ?? .Sharing.attachmentsOnly
-        }
-    }
-}
-
 /// The forms in which a message can be shared, for every menu.
 private struct ShareFormItems: View {
     let window: MainWindowModel?

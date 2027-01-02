@@ -2,25 +2,27 @@ import ClassApp
 import SwiftUI
 import TriageKit
 
-enum PollsFeature {
-    static let isAvailable = true
-}
-
-/// The polls of the open message.
+/// The polls of the open message. An answer is final, so the app asks before it sends one.
 struct PollsSection: View {
-    let window: MainWindowModel
+    let services: TriageServices
     let message: ListedMessage
+    /// Whether the message has a page on the web.
+    let opensWeb: Bool
+    /// Asks for the password again.
+    let signIn: () -> Void
 
     var body: some View {
         if message.message.surveysCount > 0 {
-            PollsView(window: window, polls: window.services.polls.polls(of: message.key))
+            PollsView(services: services, polls: services.polls.polls(of: message.key), opensWeb: opensWeb, signIn: signIn)
         }
     }
 }
 
 private struct PollsView: View {
-    let window: MainWindowModel
+    let services: TriageServices
     let polls: MessagePolls
+    let opensWeb: Bool
+    let signIn: () -> Void
 
     /// The polls are loaded again when one of these changes.
     private struct Occasion: Equatable {
@@ -28,22 +30,27 @@ private struct PollsView: View {
         var isSignedIn: Bool
     }
 
-    private var isSignedIn: Bool { window.services.account.state == .signedIn }
+    private var isSignedIn: Bool { services.account.state == .signedIn }
 
     var body: some View {
         Group {
             if let known = polls.polls, !known.isEmpty {
                 ForEach(known) { PollCard(poll: $0, polls: polls) }
-                PollsStatus(window: window, polls: polls, isOpen: known.contains { $0.remaining > 0 })
+                PollsStatus(
+                    services: services, polls: polls, isOpen: known.contains { $0.remaining > 0 }, signIn: signIn)
             } else if polls.polls != nil {
                 // The list of messages promised a poll.
-                MissingPartNotice(part: .known(.poll), key: polls.key, opensWeb: !window.isDemo)
+                #if os(macOS)
+                    MissingPartNotice(part: .known(.poll), key: polls.key, opensWeb: opensWeb)
+                #else
+                    MissingPartsNotice(parts: [.known(.poll)], key: polls.key, opensWeb: opensWeb)
+                #endif
             } else if polls.isLoading || polls.problem == nil {
                 ProgressView()
                     .controlSize(.small)
                     .frame(maxWidth: .infinity)
             } else {
-                MissingPolls(window: window, polls: polls)
+                MissingPolls(services: services, polls: polls, opensWeb: opensWeb, signIn: signIn)
             }
         }
         .task(id: Occasion(isOnline: polls.isOnline, isSignedIn: isSignedIn)) { polls.load() }
@@ -52,8 +59,10 @@ private struct PollsView: View {
 
 /// Stands in for polls that are not on this device.
 private struct MissingPolls: View {
-    let window: MainWindowModel
+    let services: TriageServices
     let polls: MessagePolls
+    let opensWeb: Bool
+    let signIn: () -> Void
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -61,15 +70,32 @@ private struct MissingPolls: View {
             Label(polls.isOnline ? .Polls.loadFailed : .Polls.loadOffline, systemImage: MessageIcon.poll.systemImage)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            buttons
+        }
+    }
+
+    #if os(macOS)
+        private var buttons: some View {
             HStack {
-                if window.services.account.state != .signedIn {
-                    Button(.Reader.signIn) { window.isSigningIn = true }
-                } else {
-                    Button(.Polls.reload) { polls.load() }
-                }
+                loadButton
                 Button(.Reader.openInWeb) { openURL(polls.key.webURL) }
-                    .disabled(window.isDemo)
+                    .disabled(!opensWeb)
             }
+        }
+    #else
+        private var buttons: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                loadButton
+                if opensWeb { OpenInWebButton(key: polls.key) }
+            }
+        }
+    #endif
+
+    @ViewBuilder private var loadButton: some View {
+        if services.account.state != .signedIn {
+            Button(.Reader.signIn, action: signIn)
+        } else {
+            Button(.Polls.reload) { polls.load() }
         }
     }
 }
@@ -80,6 +106,13 @@ private struct PollCard: View {
     let polls: MessagePolls
     @State private var selected: Int?
     @State private var isAsking = false
+
+    #if os(macOS)
+        private static let insets = EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8)
+    #else
+        // The box already has the margins of the system.
+        private static let insets = EdgeInsets(top: 6, leading: 0, bottom: 0, trailing: 0)
+    #endif
 
     private var selectedOption: PollOption? { poll.options.first { $0.id == selected && !poll.chosen.contains($0.id) } }
 
@@ -98,7 +131,7 @@ private struct PollCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(8)
+            .padding(Self.insets)
         } label: {
             Label { Text(verbatim: poll.name) } icon: { Image(systemName: MessageIcon.poll.systemImage) }
                 .font(.headline)
@@ -114,19 +147,41 @@ private struct PollCard: View {
 
     @ViewBuilder private var openOptions: some View {
         ForEach(poll.options.filter { poll.chosen.contains($0.id) }) { ownAnswer($0) }
-        Picker(selection: $selected) {
-            ForEach(poll.options.filter { !poll.chosen.contains($0.id) }) { option in
-                Text(verbatim: option.value).tag(option.id as Int?)
-            }
-        } label: {
-            Text(verbatim: poll.name)
-        }
-        .pickerStyle(.radioGroup)
-        .labelsHidden()
-        .disabled(!polls.canAnswer)
+        choices(poll.options.filter { !poll.chosen.contains($0.id) })
+            .disabled(!polls.canAnswer)
         Button(.Polls.sendAndAsk) { isAsking = true }
             .disabled(selectedOption.map { !polls.canAnswer(poll, with: $0.id) } ?? true)
     }
+
+    #if os(macOS)
+        private func choices(_ options: [PollOption]) -> some View {
+            Picker(selection: $selected) {
+                ForEach(options) { Text(verbatim: $0.value).tag($0.id as Int?) }
+            } label: {
+                Text(verbatim: poll.name)
+            }
+            .pickerStyle(.radioGroup)
+            .labelsHidden()
+        }
+    #else
+        /// An iPhone has no radio buttons, so each option is a row with a circle.
+        private func choices(_ options: [PollOption]) -> some View {
+            ForEach(options) { option in
+                let isSelected = selected == option.id
+                Button { selected = option.id } label: {
+                    Label { Text(verbatim: option.value).multilineTextAlignment(.leading) } icon: {
+                        Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
+                            .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                    }
+                    // A row is high enough for a finger.
+                    .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    #endif
 
     @ViewBuilder private func closedOption(_ option: PollOption) -> some View {
         if poll.chosen.contains(option.id) { ownAnswer(option) } else {
@@ -159,10 +214,11 @@ private struct PollCard: View {
 
 /// What happened to the last answer, or why no answer is possible now.
 private struct PollsStatus: View {
-    let window: MainWindowModel
+    let services: TriageServices
     let polls: MessagePolls
     /// Whether one of the polls still takes answers.
     let isOpen: Bool
+    let signIn: () -> Void
 
     var body: some View {
         if polls.isAnswering {
@@ -179,7 +235,7 @@ private struct PollsStatus: View {
                 if problem == .sessionExpired { signInButton }
             }
         } else if isOpen, !polls.canAnswer {
-            if window.services.account.state != .signedIn {
+            if services.account.state != .signedIn {
                 notice("person.crop.circle.badge.exclamationmark", .Polls.needsSignIn) { signInButton }
             } else if !polls.isOnline {
                 notice("wifi.slash", .Polls.needsConnection) {}
@@ -194,7 +250,7 @@ private struct PollsStatus: View {
             .disabled(!polls.isOnline)
     }
 
-    private var signInButton: some View { Button(.Reader.signIn) { window.isSigningIn = true } }
+    private var signInButton: some View { Button(.Reader.signIn, action: signIn) }
 
     private func text(for problem: SyncProblem) -> LocalizedStringResource {
         switch problem {

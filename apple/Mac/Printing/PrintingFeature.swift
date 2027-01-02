@@ -22,9 +22,6 @@ final class MessagePrintView: NSView {
     private let document: MessageDocument
     private var pages: MessagePages
 
-    /// The margins of the paper, which the print dialog does not offer.
-    static let margin: CGFloat = 54
-
     init(_ document: MessageDocument) {
         self.document = document
         pages = MessagePages(document, format: Self.format(for: .shared))
@@ -40,11 +37,9 @@ final class MessagePrintView: NSView {
     /// The part of the paper inside the margins. The page itself has none.
     private static func format(for info: NSPrintInfo) -> PageFormat {
         let scale = max(info.scalingFactor, 0.1)
-        return PageFormat(
-            size: CGSize(
-                width: ((info.paperSize.width - info.leftMargin - info.rightMargin) / scale).rounded(.down),
-                height: ((info.paperSize.height - info.topMargin - info.bottomMargin) / scale).rounded(.down)),
-            margin: 0, textSize: 11.5)
+        return .inside(
+            width: (info.paperSize.width - info.leftMargin - info.rightMargin) / scale,
+            height: (info.paperSize.height - info.topMargin - info.bottomMargin) / scale)
     }
 
     private func follow(_ format: PageFormat) {
@@ -74,6 +69,8 @@ final class MessagePrintView: NSView {
     /// An operation that prints the message, or writes it to a file when `info` says so.
     static func operation(for document: MessageDocument, info: NSPrintInfo = .shared) -> NSPrintOperation {
         let info = info.copy() as? NSPrintInfo ?? info
+        // The print dialog does not offer the margins.
+        let margin = PageFormat.paperMargin
         info.leftMargin = margin
         info.rightMargin = margin
         info.topMargin = margin

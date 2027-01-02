@@ -26,12 +26,16 @@
                 services.sync.sync(again: true)
                 await services.sync.waitUntilDone()
             }
+            // Without a connection, the sync ends before the stored lists are there.
+            await services.library.reload()
+            app.screen.followLibrary()
             if let inbox = InventedMode.value(of: "--inbox").flatMap({ Int($0) }) { app.screen.inboxID = inbox }
             if let tab = InventedMode.value(of: "--tab").flatMap(AppTab.init(rawValue:)) { app.screen.tab = tab }
             if let id = InventedMode.value(of: "--message").flatMap({ Int($0) }) {
                 await openMessage(id, in: app.screen)
             }
             await InventedActions.run(app.screen)
+            await openFeatures(app)
             if InventedMode.has("--renew") { app.screen.isSigningIn = true }
             if InventedMode.has("--settings") { app.screen.isInSettings = true }
             if InventedMode.has("--landscape") {

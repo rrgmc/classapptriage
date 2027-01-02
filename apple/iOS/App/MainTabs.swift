@@ -17,6 +17,8 @@ struct MainTabs: View {
         }
         .sheet(isPresented: $screen.isSigningIn) { RenewSessionSheet() }
         .sheet(isPresented: $screen.isInSettings) { SettingsSheet(screen: screen) }
+        .modifier(NewRuleSheet(screen: screen))
+        .modifier(SharingSheets(sharing: screen.sharing))
         .onChange(of: library.inboxes, initial: true) { screen.followLibrary() }
         .onChange(of: library.isLoaded) { screen.followLibrary() }
         .onDisappear {
@@ -27,20 +29,5 @@ struct MainTabs: View {
 
     private func label(_ kind: MailboxKind) -> some View {
         Label { Text(kind.title) } icon: { Image(systemName: kind.systemImage) }
-    }
-}
-
-/// What a tab without messages has: its own navigation, the button for the settings and the bars above the tab bar.
-/// `ReadingSplit` has the same for a tab with messages.
-struct TabFrame<Content: View>: View {
-    let screen: MainScreenModel
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        NavigationStack {
-            content
-                .toolbar { SettingsToolbarItem(screen: screen) }
-                .safeAreaInset(edge: .bottom) { BottomBars(screen: screen) }
-        }
     }
 }

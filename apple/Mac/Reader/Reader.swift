@@ -57,7 +57,7 @@ private struct MessageContent: View {
                 .foregroundStyle(.secondary)
         }
         ForEach(reports) { ReportCard(report: $0) }
-        PollsSection(window: window, message: message)
+        PollsSection(services: window.services, message: message, opensWeb: !window.isDemo) { window.isSigningIn = true }
         ForEach(notices, id: \.self) { MissingPartNotice(part: $0, key: message.key, opensWeb: !window.isDemo) }
         if !files.isEmpty { AttachmentsSection(window: window, attachments: files) }
     }

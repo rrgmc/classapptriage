@@ -14,7 +14,7 @@ import TriageKit
 #endif
 
 /// Gives the text of a message the fonts and the indents of the system.
-enum BodyStyle {
+nonisolated enum BodyStyle {
     /// A `linkColor` is only needed where no text view chooses the color of the links.
     static func attributedString(
         for text: AttributedString, size: CGFloat, color: PlatformColor = .bodyText, linkColor: PlatformColor? = nil
@@ -91,19 +91,19 @@ enum BodyStyle {
 
 #if os(macOS)
     extension NSColor {
-        static var bodyText: NSColor { .labelColor }
+        nonisolated static var bodyText: NSColor { .labelColor }
     }
 
     extension NSFont {
-        fileprivate var italic: NSFont { NSFontManager.shared.convert(self, toHaveTrait: .italicFontMask) }
+        nonisolated fileprivate var italic: NSFont { NSFontManager.shared.convert(self, toHaveTrait: .italicFontMask) }
     }
 #else
     extension UIColor {
-        static var bodyText: UIColor { .label }
+        nonisolated static var bodyText: UIColor { .label }
     }
 
     extension UIFont {
-        fileprivate var italic: UIFont {
+        nonisolated fileprivate var italic: UIFont {
             let traits = fontDescriptor.symbolicTraits.union(.traitItalic)
             return fontDescriptor.withSymbolicTraits(traits).map { UIFont(descriptor: $0, size: pointSize) } ?? self
         }

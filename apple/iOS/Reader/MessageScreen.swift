@@ -64,7 +64,8 @@ private struct MessageContent: View {
             Text(.Reader.empty).foregroundStyle(.secondary)
         }
         ForEach(reports) { ReportCard(report: $0) }
-        // The polls go here. Until the app shows them, they are among the notices.
+        PollsSection(services: screen.services, message: message, opensWeb: !screen.isDemo) { screen.isSigningIn = true }
+            .buttonStyle(.bordered)
         if !notices.isEmpty { MissingPartsNotice(parts: notices, key: message.key, opensWeb: !screen.isDemo) }
         if !files.isEmpty { AttachmentsSection(preview: preview, attachments: files) }
     }
