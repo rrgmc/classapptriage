@@ -123,28 +123,6 @@ private struct SwitchReadButton: View {
     }
 }
 
-/// The swipe actions of a row, on the same sides as in Mail.
-struct ActionsRowModifier: ViewModifier {
-    let window: MainWindowModel
-    let message: ListedMessage
-
-    func body(content: Content) -> some View {
-        content
-            .swipeActions(edge: .leading) {
-                if message.canBeMarkedRead {
-                    Button(.Actions.markRead, systemImage: "envelope.open") { window.actions.markRead([message]) }
-                        .tint(.blue)
-                } else if message.canBeMarkedUnread {
-                    Button(.Actions.markUnread, systemImage: "envelope.badge") { window.actions.markUnread([message]) }
-                        .tint(.blue)
-                }
-            }
-            .swipeActions(edge: .trailing) {
-                Button(.Actions.delete, systemImage: "trash", role: .destructive) { window.actions.delete([message]) }
-            }
-    }
-}
-
 /// Goes around the list: takes the Delete key and Delete in the Edit menu, hands over the window's undo
 /// manager, and asks before everything is deleted.
 struct ActionsListModifier: ViewModifier {
@@ -158,28 +136,6 @@ struct ActionsListModifier: ViewModifier {
             .onChange(of: undoManager.map(ObjectIdentifier.init), initial: true) {
                 window.actions.undoManager = undoManager
             }
-            .confirmationDialog(
-                Text(.Actions.deleteAllTitle(count: window.actions.question?.keys.count ?? 0)), isPresented: isAsking,
-                presenting: window.actions.question
-            ) { question in
-                Button(.Actions.deleteAllConfirm, role: .destructive) { window.actions.deleteAll(question) }
-            } message: { question in
-                Text(verbatim: question.explanation)
-            }
-    }
-
-    private var isAsking: Binding<Bool> {
-        Binding { window.actions.question != nil } set: { if !$0 { window.actions.question = nil } }
-    }
-}
-
-extension ActionsModel.DeleteAllQuestion {
-    /// What the title does not say.
-    var explanation: String {
-        var parts: [LocalizedStringResource] = []
-        if includesHidden { parts.append(.Actions.deleteAllHidden) }
-        if hasMore { parts.append(.Actions.deleteAllOlder) }
-        parts.append(.Actions.deleteAllUndo(seconds: Int(ChangeDelivery.deletionHold)))
-        return parts.map { String(localized: $0) }.joined(separator: " ")
+            .modifier(DeleteAllQuestionModifier(actions: window.actions))
     }
 }

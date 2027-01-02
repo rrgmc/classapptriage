@@ -2,6 +2,19 @@ import Foundation
 import Observation
 import TriageKit
 
+/// The screen whose messages the commands change. Each app has its own.
+protocol ActionsScreen: AnyObject {
+    var inbox: InboxContents? { get }
+    /// The messages that the list shows, in its order.
+    var messages: [ListedMessage] { get }
+    /// The messages of the mailbox, also those that a search hides.
+    var wholeMailbox: [ListedMessage] { get }
+
+    /// Takes messages out of the selection just before they are deleted. `hidden` also has those of earlier
+    /// deletions, which the list may still show. The result brings the selection back after Undo.
+    func deselect(_ deleted: [MessageKey], hidden: Set<MessageKey>) -> (() -> Void)?
+}
+
 /// Marks messages as read or unread and deletes them, each as a step that Undo takes back.
 ///
 /// The changes are visible at once. `ChangeDelivery` sends them.
@@ -24,8 +37,8 @@ final class ActionsModel {
         /// The changes in the queue. Empty after Undo.
         var changes: Set<PendingChange.ID> = []
         var isDone = false
-        /// What was selected before a deletion, when the deletion changed it.
-        var selection: (mailbox: Mailbox?, keys: Set<MessageKey>)?
+        /// Selects what was selected before a deletion, when the deletion changed it.
+        var restoreSelection: (() -> Void)?
 
         init(kind: ChangeKind, keys: [MessageKey]) {
             self.kind = kind
@@ -39,7 +52,7 @@ final class ActionsModel {
 
     /// The window's undo manager.
     @ObservationIgnored weak var undoManager: UndoManager?
-    @ObservationIgnored weak var window: MainWindowModel?
+    @ObservationIgnored weak var screen: (any ActionsScreen)?
     @ObservationIgnored private let services: TriageServices
     /// The steps that can be undone or redone. The undo manager does not keep them alive.
     @ObservationIgnored private var steps: [Step] = []
@@ -74,10 +87,10 @@ final class ActionsModel {
 
     /// Asks first. All messages of the mailbox are meant, also those that a search hides.
     func askToDeleteAll() {
-        guard let window, let inbox = window.inbox, !window.wholeMailbox.isEmpty else { return }
-        let keys = window.wholeMailbox.map(\.key)
+        guard let screen, let inbox = screen.inbox, !screen.wholeMailbox.isEmpty else { return }
+        let keys = screen.wholeMailbox.map(\.key)
         question = DeleteAllQuestion(
-            keys: keys, hasMore: inbox.hasMore, includesHidden: !Set(keys).isSubset(of: window.messages.map(\.key)))
+            keys: keys, hasMore: inbox.hasMore, includesHidden: !Set(keys).isSubset(of: screen.messages.map(\.key)))
     }
 
     /// Deletes the messages of the question, without those that are gone by now.
@@ -95,7 +108,7 @@ final class ActionsModel {
 
     private func apply(_ step: Step) {
         step.isDone = true
-        if step.kind == .deleted { selectNext(after: step) }
+        if step.kind == .deleted { deselect(step) }
         offerUndo(of: step) { [weak self] in self?.undo($0) }
         let changes = services.changes
         enqueue { step.changes = Set((try? await changes.add(step.kind, to: step.keys))?.map(\.id) ?? []) }
@@ -125,7 +138,7 @@ final class ActionsModel {
         if taken.count < step.changes.count { cameTooLate = true }
         step.changes = []
         await services.library.reload()
-        restoreSelection(of: step)
+        step.restoreSelection?()
     }
 
     /// During Undo, the undo manager takes this as the step for Redo.
@@ -183,43 +196,11 @@ final class ActionsModel {
         steps.removeAll { $0 === step }
     }
 
-    // MARK: - Selection
-
-    /// Selects the message below the deleted ones or, without one, the message above them.
-    private func selectNext(after step: Step) {
-        guard let window, !window.selection.isDisjoint(with: step.keys) else { return }
-        step.selection = (window.mailbox, window.selection)
-        let remaining = window.selection.subtracting(step.keys)
-        if !remaining.isEmpty {
-            window.selection = remaining
-            return
-        }
+    private func deselect(_ step: Step) {
         // The list may still show the messages of the last deletion.
-        let deleted = Set(steps.filter { $0.kind == .deleted && $0.isDone }.flatMap(\.keys))
-        let list = window.messages.map(\.key)
-        let last = list.lastIndex { step.keys.contains($0) } ?? 0
-        let next = list.dropFirst(last).first { !deleted.contains($0) } ?? list.prefix(last).last { !deleted.contains($0) }
-        window.selection = next.map { [$0] } ?? []
+        let hidden = Set(steps.filter { $0.kind == .deleted && $0.isDone }.flatMap(\.keys))
+        if let restore = screen?.deselect(step.keys, hidden: hidden) { step.restoreSelection = restore }
     }
-
-    private func restoreSelection(of step: Step) {
-        guard let window, let selection = step.selection, selection.mailbox == window.mailbox else { return }
-        // A single message opens, which would mark an unread one as read.
-        if selection.keys.count == 1, let key = selection.keys.first,
-            services.library.message(key)?.isRead != true
-        {
-            return
-        }
-        window.selection = selection.keys
-    }
-}
-
-extension MainWindowModel {
-    /// The messages of the mailbox, also those that a search hides.
-    var wholeMailbox: [ListedMessage] { mailbox.map { services.library.messages(in: $0) } ?? [] }
-
-    /// Whether the mailbox has the commands for all of its messages.
-    var hasMailboxActions: Bool { mailbox?.kind == .routine }
 }
 
 extension ListedMessage {

@@ -33,7 +33,7 @@ struct MessageList: View {
         List(selection: $window.selection) {
             ForEach(messages) { message in
                 MessageRow(message: message)
-                    .modifier(ActionsRowModifier(window: window, message: message))
+                    .modifier(ActionsRowModifier(actions: window.actions, message: message))
                     .tag(message.key)
             }
             if !messages.isEmpty, window.inbox?.hasMore == true {

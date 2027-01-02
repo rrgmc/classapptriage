@@ -90,15 +90,51 @@
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The search covers the messages on this Mac, and the full text of those that were opened or loaded for offline reading."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The search covers the messages on this iPad, and the full text of those that were opened or loaded for offline reading."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The search covers the messages on this iPhone, and the full text of those that were opened or loaded for offline reading."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The search covers the messages on this Mac, and the full text of those that were opened or loaded for offline reading."
+                }
+              }
+            }
           }
         },
         "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A busca abrange as mensagens deste Mac e o texto completo das que foram abertas ou carregadas para leitura offline."
+          "variations" : {
+            "device" : {
+              "ipad" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A busca abrange as mensagens deste iPad e o texto completo das que foram abertas ou carregadas para leitura offline."
+                }
+              },
+              "iphone" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A busca abrange as mensagens deste iPhone e o texto completo das que foram abertas ou carregadas para leitura offline."
+                }
+              },
+              "mac" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "A busca abrange as mensagens deste Mac e o texto completo das que foram abertas ou carregadas para leitura offline."
+                }
+              }
+            }
           }
         }
       }
