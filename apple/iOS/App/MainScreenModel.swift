@@ -30,6 +30,7 @@ final class MainScreenModel {
     let isDemo: Bool
     /// What the tabs with messages have open, with one for each.
     let readings: [AppTab: ReadingModel]
+    let moments: MomentsModel
     let sharing: SharingModel
 
     /// The tab and the inbox are remembered for the next start.
@@ -56,9 +57,11 @@ final class MainScreenModel {
         self.services = services
         self.isDemo = isDemo
         readings = [.important: ReadingModel(services: services), .routine: ReadingModel(services: services)]
+        moments = MomentsModel(files: services.files, preview: FilePreview(files: services.files))
         sharing = SharingModel(services: services)
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.retryMessage() }
+            if self?.tab == .moments { self?.momentsFeed?.refresh() }
         }
     }
 
@@ -77,6 +80,7 @@ final class MainScreenModel {
 
     func closeMessages() {
         for reading in readings.values { reading.key = nil }
+        moments.selection = nil
     }
 
     /// Loads a message that could not be loaded before. Only the one in front, because it then counts as read.
