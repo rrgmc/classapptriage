@@ -31,7 +31,7 @@ cd apple && xcodebuild test -project ClassAppTriage.xcodeproj -scheme ClassAppTr
 - Any API behavior discovered while working (value formats, undocumented fields, error quirks) goes into `docs/API.md` §10 of `classapp-lib`, marked live-verified or schema-only.
 - Android: get the client from `AppContainer.client()`, which keeps one per session. Wrap calls that change something on the server in `runToEnd` (`data/Clients.kt`), since the client cancels the request of a canceled coroutine. User-visible strings live in `res/values/strings.xml` and `res/values-pt-rBR/strings.xml`; keep both updated.
 - Demo: all apps have a demo with invented messages, which *Try the demo* on the sign-in opens. They read the same file, `apple/TriageKit/Sources/InventedClassApp/Resources/demo/content.json`; change it with all apps in mind. The demo must never connect to anything, and never touch the session, settings or rules of the real app. A new server operation needs an answer in `InventedAnswers.swift` and in `android/.../demo/DemoServer.kt`. Keep the link to the demo small.
-- Privacy policy: `docs/privacy.html` and `docs/privacy-pt-BR.html` are public on GitHub Pages, and both apps link them. Change both, with their date, whenever the app stores or sends something else.
+- Privacy policy: `docs/privacy.html` and `docs/privacy-pt-BR.html` are public on GitHub Pages, and all the apps link them. Change both pages, with their date, whenever the app stores or sends something else.
 - Licenses: a new library of the Mac or the iPhone app needs a line in `apple/Shared/About/Licenses.swift`. On Android a plugin collects them; `ui/about/Licenses.kt` has those that it misses.
 - Mac: keep each feature in its folder in `apple/Mac`, with its own string catalog in `en` and `pt-BR`; the lists in `apple/Mac/App` get one line per feature. Change messages only through the queue of changes (`ChangeQueue`), never by calling the client from a view. Never fetch the content of an unread message ahead. Write nothing from a message to a log.
 - iPhone: the same rules as for the Mac, in `apple/iOS`; the lists are in `App/MainTabs.swift`, `App/AppModel.swift` and `Settings/SettingsSheet.swift`. Code that both apps need moves to `apple/Shared`, in a commit that changes nothing in the Mac app. Changes there and in `TriageKit` must pass the tests of both apps. No changelog fragment before people can get the app.
@@ -49,7 +49,7 @@ Never rename what installed copies depend on: the package name and bundle ID `co
 
 Reserve names without "ClassApp": *School Message Triage* / *Triagem de Recados*, and *Inbox Sieve* / *Peneira de Recados*.
 
-The app is unofficial, and all apps say so in the sign-in and in About (the iPhone app gets its About with I6). Never write that ClassApp approved, knows about or supports it. The icon has a shape and colors of its own. Never use a speech bubble with a colored crescent, which is ClassApp's mark.
+The app is unofficial, and all apps say so in the sign-in and in About. Never write that ClassApp approved, knows about or supports it. The icon has a shape and colors of its own. Never use a speech bubble with a colored crescent, which is ClassApp's mark.
 
 ## CI
 

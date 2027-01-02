@@ -166,6 +166,12 @@ true. Each one is merged into `master`.
   iPhone, and a trial with a real account.
   *Done when* the owner has used it for a week, and wrote down how late notifications came, whether the code and the
   password manager work, and what stays after the app was deleted. I1 to I5 only use invented data.
+  - **Done:** About with the licenses, the icon, the privacy manifest, the answer about encryption in `Info.plist`, and
+    the privacy policy in both languages.
+  - **Left for the owner:** install the app as
+    [`apple/README.md`](../../apple/README.md#install-it-on-your-iphone) says, sign in with the real account, use it
+    for a week, and write down the points above and those under [Not checked](#not-checked). Look at the icon on the
+    Home Screen, also in its clear and tinted looks. Read the privacy policy and the answer about encryption.
 - [ ] **I7. Distribution** (the owner), only for TestFlight or the App Store.
   *Done when* the steps under [What the App Store needs](#what-the-app-store-needs) are finished, and Apple has
   answered about the demo mode before the first submission.
@@ -174,7 +180,8 @@ I1 comes first, then I2. I3 and I5 can then run side by side. I4 needs I3, becau
 
 ## What the App Store needs
 
-Nothing here exists yet, apart from the demo, the icon and the texts for the Mac.
+These parts exist: the demo, the icon, the privacy manifest, the privacy policy, the answer about encryption, and the
+texts for the Mac. Nothing was created in Apple's systems.
 
 | What | Facts |
 |---|---|
@@ -183,14 +190,15 @@ Nothing here exists yet, apart from the demo, the icon and the texts for the Mac
 | Upload | By hand from Xcode at first, which needs no new secrets in GitHub. A job can follow |
 | Xcode | [Xcode 26 and the iOS 26 SDK](https://developer.apple.com/news/upcoming-requirements/) or later |
 | Version | The tag and the same build number as the Mac app. A second upload of a version needs a higher build number, which the formula does not give |
-| Privacy manifest | `PrivacyInfo.xcprivacy` is [needed on iOS](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files). The code uses `UserDefaults`, with the reason [`CA92.1`](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons). A search found no other API that needs a reason, also in the two libraries. No tracking |
+| Privacy manifest | Done: `iOS/App/PrivacyInfo.xcprivacy`. It is [needed on iOS](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files). The code uses `UserDefaults`, with the reason [`CA92.1`](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacyaccessedapitypes/nsprivacyaccessedapitypereasons). A search of the code after I5, also in the two libraries, and of the built app found no other API that needs a reason. Search again after a new library or feature. No tracking, and no collected data |
 | Privacy answers | Apple asks what [the developer and partners whose code is in the app](https://developer.apple.com/app-store/app-privacy-details/) can access. Neither gets anything, which points to *Data Not Collected*. Apple's page does not mention an app that only talks to somebody else's service, so the owner confirms it |
-| Privacy policy | [A link in the app and in the listing](https://developer.apple.com/app-store/review/guidelines/#5.1.1). The policy must name the iPhone, in both languages |
+| Privacy policy | [A link in the app and in the listing](https://developer.apple.com/app-store/review/guidelines/#5.1.1). Both exist: the link is in About, and the policy names the iPhone in both languages. When people can get the app, remove the sentence that it is still in development |
 | Demo | [Guideline 2.1(a)](https://developer.apple.com/app-store/review/guidelines/#2.1) accepts a demo mode only with Apple's prior approval. [`apple/app-store`](../../apple/app-store/README.md) has the draft of the request, for the Mac |
 | Texts | As for the Mac, with an iPhone's words. No other mobile platform may be named, [also not in the app](https://developer.apple.com/app-store/review/guidelines/#2.3.10) |
 | Pictures | At least one, and up to ten in each language. [1206 x 2622 pixels](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/) fits an iPhone 18 Pro. From April 2027, an app built with the iOS 27.1 SDK also needs pictures for the iPhone Duo |
 | Age, category | Apple works the rating out from a form. Category as in the Mac app: Education |
-| For the owner to answer | Encryption: the app uses the system's HTTPS and Keychain, and SHA-256 for file names, and no encryption of its own. Content rights: see below |
+| Encryption | `Info.plist` has `ITSAppUsesNonExemptEncryption` with *No*. The app uses the system's HTTPS and Keychain, and SHA-256 for file names, and no encryption of its own. Apple says that [the system's encryption typically needs no documents](https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations). The owner confirms it before an upload |
+| For the owner to answer | Content rights: see below |
 
 These rules ask for nothing more. Another way to sign in is
 [not required](https://developer.apple.com/app-store/review/guidelines/#4.8) from an app for one service where people
