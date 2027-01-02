@@ -30,12 +30,15 @@ final class MainScreenModel {
     let isDemo: Bool
     /// What the tabs with messages have open, with one for each.
     let readings: [AppTab: ReadingModel]
+    let actions: ActionsModel
+    let search: SearchModel
 
     /// The tab and the inbox are remembered for the next start.
     var tab = AppTab.important {
         didSet {
             guard tab != oldValue else { return }
             remember()
+            endSelection()
             retryMessage()
         }
     }
@@ -43,6 +46,7 @@ final class MainScreenModel {
         didSet {
             guard inboxID != oldValue else { return }
             remember()
+            endSelection()
             closeMessages()
         }
     }
@@ -54,13 +58,28 @@ final class MainScreenModel {
     init(services: TriageServices, isDemo: Bool = false) {
         self.services = services
         self.isDemo = isDemo
-        readings = [.important: ReadingModel(services: services), .routine: ReadingModel(services: services)]
+        readings = [
+            .important: ReadingModel(services: services),
+            .routine: ReadingModel(services: services),
+            .search: ReadingModel(services: services),
+        ]
+        actions = ActionsModel(services: services)
+        search = SearchModel(store: services.store)
+        actions.screen = self
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.retryMessage() }
         }
     }
 
     var inbox: InboxContents? { inboxID.flatMap { services.library.inbox($0) } }
+
+    /// The messages that the list of a tab shows, in its order.
+    func messages(in tab: AppTab) -> [ListedMessage] {
+        guard let inbox else { return [] }
+        if let kind = tab.kind { return inbox.messages(in: kind) }
+        // A search looks at Important and Routine.
+        return search.isActive ? search.results(in: inbox, kind: .important) : []
+    }
 
     /// What the tab in front has open.
     var reading: ReadingModel? { readings[tab] }
@@ -75,6 +94,22 @@ final class MainScreenModel {
 
     func closeMessages() {
         for reading in readings.values { reading.key = nil }
+    }
+
+    /// Ends the selection of several messages.
+    private func endSelection() {
+        for reading in readings.values { reading.selected = nil }
+    }
+
+    /// Forgets what the screens show, such as after a logout.
+    func reset() {
+        isSigningIn = false
+        isInSettings = false
+        endSelection()
+        closeMessages()
+        search.end()
+        // No text of a message stays in the memory.
+        Task { await search.run(in: nil) }
     }
 
     /// Loads a message that could not be loaded before. Only the one in front, because it then counts as read.

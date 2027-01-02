@@ -8,6 +8,7 @@ struct MessageToolbar: ToolbarContent {
     let message: ListedMessage
 
     var body: some ToolbarContent {
+        ActionsToolbarItems(actions: screen.actions, message: message)
         // An invented message has no page on the web, and the menu has nothing else yet.
         if !screen.isDemo {
             ToolbarItem(placement: .topBarTrailing) {
