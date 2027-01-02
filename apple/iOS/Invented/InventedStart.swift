@@ -45,6 +45,8 @@
                 await InventedTaps.scroll(to: part)
             }
             await InventedTaps.run()
+            // A script can wait for this line before it takes a picture.
+            print("--ready")
         }
 
         private static func hasLists(_ library: MailLibrary) -> Bool {

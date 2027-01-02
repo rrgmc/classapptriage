@@ -20,10 +20,9 @@
             let actions = screen.actions
             let messages = screen.selectedMessages + [screen.reading?.reader.listed].compactMap(\.self)
             if InventedMode.has("--mark-unread") { actions.markUnread(messages) }
-            if InventedMode.has("--delete") {
-                actions.delete(messages)
-                screen.reading?.selected = nil
-            }
+            if InventedMode.has("--delete") { actions.delete(messages) }
+            // As in the app, a command ends the selection.
+            if InventedMode.has("--mark-unread") || InventedMode.has("--delete") { screen.reading?.selected = nil }
             await actions.waitUntilDone()
             await InventedMode.misbehave(screen.services)
 
