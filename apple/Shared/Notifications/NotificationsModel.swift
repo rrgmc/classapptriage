@@ -27,12 +27,24 @@ final class NotificationsModel {
     /// On the Mac, opens the main window, also after it was closed. An iPhone opens the app by itself.
     @ObservationIgnored var openMainWindow: () -> Void = {}
     @ObservationIgnored private var app: AppModel?
+    /// Runs when the message of a clicked notification does not exist anymore.
+    @ObservationIgnored var messageIsGone: () -> Void = {}
     /// The steps run one after the other.
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var observers: [Task<Void, Never>] = []
     @ObservationIgnored private var isAsking = false
     /// The message of a clicked notification, until it is loaded.
     @ObservationIgnored private var messageToOpen: MessageKey?
+
+    /// Whether the app asks for the permission by itself, after the first messages. On an iPhone, a row above the list
+    /// offers it instead.
+    private static var asksAfterSync: Bool {
+        #if os(macOS)
+            true
+        #else
+            false
+        #endif
+    }
 
     init(center: (any NotificationCenterAccess)? = nil) { self.center = center ?? Self.defaultCenter() }
 
@@ -133,18 +145,28 @@ final class NotificationsModel {
     private func checkNewMessages(wasComplete: Bool) async {
         guard let services = app?.services else { return }
         await services.library.reload()
-        let new = (try? await services.store.takeNewNotable(from: services.library.inboxes)) ?? []
-        if services.settings.notifiesImportant {
-            await readPermission()
-            if permission == .allowed {
+        let inboxes = services.library.inboxes
+        if services.settings.notifiesImportant { await readPermission() }
+        var isHandled = true
+        if services.settings.notifiesImportant, permission == .allowed {
+            if let new = try? await services.store.newNotable(from: inboxes) {
                 for message in new { await center.post(notice(for: message)) }
-            } else if permission == .undetermined, wasComplete {
-                // The messages are on the screen now, so the person knows what the question is about. The
-                // answer can take a while, and nothing waits for it.
-                Task { await askForPermission() }
+            } else {
+                isHandled = false
             }
         }
-        if wasComplete { messageToOpen = messageToOpen.flatMap { services.library.message($0) == nil ? nil : $0 } }
+        // Only now. An app that the system stops before this line notifies the messages again, under the same ids,
+        // instead of never.
+        if isHandled { _ = try? await services.store.takeNewNotable(from: inboxes) }
+        await update()
+        if Self.asksAfterSync, services.settings.notifiesImportant, permission == .undetermined, wasComplete {
+            // The messages are on the screen now, so the person knows what the question is about. The
+            // answer can take a while, and nothing waits for it.
+            Task { await askForPermission() }
+        }
+        guard wasComplete, let key = messageToOpen, services.library.message(key) == nil else { return }
+        messageToOpen = nil
+        messageIsGone()
     }
 
     private func notice(for message: ListedMessage) -> ImportantNotice {
@@ -186,6 +208,8 @@ final class NotificationsModel {
     /// The click may have started the app, and the messages come later.
     private func openWaitingMessage() {
         guard let app, let key = messageToOpen, app.services.library.message(key) != nil else { return }
+        // Until the session is read, a message that is not stored could not be loaded.
+        guard app.services.account.state != .starting else { return }
         messageToOpen = nil
         app.show(key)
     }
