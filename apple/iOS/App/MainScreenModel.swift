@@ -1,4 +1,5 @@
 import ClassApp
+import ClassAppTriage
 import Observation
 import TriageKit
 
@@ -21,19 +22,29 @@ enum AppTab: String, Hashable, CaseIterable {
     var kind: MailboxKind? { MailboxKind(rawValue: rawValue) }
 }
 
-/// The state of the screens: the tab, the inbox that all tabs show, and the open sheets.
+/// The state of the screens: the tab, the inbox that all tabs show, the open messages and the open sheets.
 @Observable
 final class MainScreenModel {
     let services: TriageServices
     /// Whether the messages are invented, so that none of them has a page on the web.
     let isDemo: Bool
+    /// What the tabs with messages have open, with one for each.
+    let readings: [AppTab: ReadingModel]
 
     /// The tab and the inbox are remembered for the next start.
     var tab = AppTab.important {
-        didSet { if tab != oldValue { remember() } }
+        didSet {
+            guard tab != oldValue else { return }
+            remember()
+            retryMessage()
+        }
     }
     var inboxID: Int? {
-        didSet { if inboxID != oldValue { remember() } }
+        didSet {
+            guard inboxID != oldValue else { return }
+            remember()
+            closeMessages()
+        }
     }
 
     /// Whether the sheet to renew an expired session is open.
@@ -43,14 +54,40 @@ final class MainScreenModel {
     init(services: TriageServices, isDemo: Bool = false) {
         self.services = services
         self.isDemo = isDemo
+        readings = [.important: ReadingModel(services: services), .routine: ReadingModel(services: services)]
+        services.sync.afterSync { [weak self] report in
+            if report.problem == nil { self?.retryMessage() }
+        }
     }
 
     var inbox: InboxContents? { inboxID.flatMap { services.library.inbox($0) } }
 
-    /// Selects an inbox that exists.
+    /// What the tab in front has open.
+    var reading: ReadingModel? { readings[tab] }
+
+    /// Shows a message in the tab of its mailbox.
+    func open(_ key: MessageKey) {
+        guard let message = services.library.message(key) else { return }
+        inboxID = key.inboxID
+        tab = message.triage.category == .routine ? .routine : .important
+        reading?.key = key
+    }
+
+    func closeMessages() {
+        for reading in readings.values { reading.key = nil }
+    }
+
+    /// Loads a message that could not be loaded before. Only the one in front, because it then counts as read.
+    private func retryMessage() { reading?.reader.retry() }
+
+    /// Selects an inbox that exists, and closes messages that are gone.
     func followLibrary() {
         let library = services.library
-        guard library.isLoaded, inbox == nil else { return }
+        guard library.isLoaded else { return }
+        for reading in readings.values {
+            if let key = reading.key, library.message(key) == nil { reading.key = nil }
+        }
+        guard inbox == nil else { return }
         if let remembered = services.settings.selectedMailbox, library.inbox(remembered.inboxID) != nil {
             inboxID = remembered.inboxID
             tab = AppTab(remembered.kind)

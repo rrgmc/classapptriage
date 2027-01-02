@@ -2,23 +2,29 @@ import ClassApp
 import SwiftUI
 import TriageKit
 
-/// The messages of a mailbox. Pulling it down checks for new ones.
+/// The messages of a mailbox. Pulling it down checks for new ones, and a tap opens a message.
 struct MessageList: View {
     let screen: MainScreenModel
+    @Bindable var reading: ReadingModel
     let kind: MailboxKind
     private var services: TriageServices { screen.services }
 
     var body: some View {
         let messages = screen.inbox?.messages(in: kind) ?? []
-        List {
+        List(selection: $reading.key) {
             Section {
                 SyncNotice(services: services, inbox: screen.inbox) { screen.isSigningIn = true }
+                    .selectionDisabled()
                 if messages.isEmpty {
                     emptyList
                         .frame(maxWidth: .infinity, minHeight: 320)
                         .listRowSeparator(.hidden)
+                        .selectionDisabled()
                 } else {
-                    ForEach(messages) { MessageRow(message: $0) }
+                    ForEach(messages) { message in
+                        MessageRow(message: message, isOpen: message.key == reading.key)
+                            .accessibilityAction { reading.key = message.key }
+                    }
                     if screen.inbox?.hasMore == true { loadOlder }
                 }
             }
@@ -39,6 +45,7 @@ struct MessageList: View {
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
             .listRowSeparator(.hidden)
+            .selectionDisabled()
     }
 
     @ViewBuilder private var emptyList: some View {

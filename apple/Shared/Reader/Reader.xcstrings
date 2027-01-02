@@ -55,6 +55,24 @@
         }
       }
     },
+    "more" : {
+      "comment" : "The button for a menu with further commands. Spoken by VoiceOver",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mais"
+          }
+        }
+      }
+    },
     "noSelection" : {
       "comment" : "The reading pane without a message",
       "extractionState" : "manual",
