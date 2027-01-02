@@ -12,7 +12,7 @@
             if InventedMode.has("--demo"), app.exitDemo == nil { return AppHost.shared.startDemo() }
             let services = app.services
             // The lists are enough. The contents of the messages take longer.
-            while services.sync.isSyncing, app.screen.inbox?.lastSync == nil {
+            while services.sync.isSyncing, !hasLists(services.library) {
                 try? await Task.sleep(for: .milliseconds(50))
             }
             if let login = InventedMode.value(of: "--sign-in") {
@@ -28,14 +28,36 @@
             }
             if let inbox = InventedMode.value(of: "--inbox").flatMap({ Int($0) }) { app.screen.inboxID = inbox }
             if let tab = InventedMode.value(of: "--tab").flatMap(AppTab.init(rawValue:)) { app.screen.tab = tab }
+            if let id = InventedMode.value(of: "--message").flatMap({ Int($0) }) {
+                await openMessage(id, in: app.screen)
+            }
             if InventedMode.has("--renew") { app.screen.isSigningIn = true }
             if InventedMode.has("--settings") { app.screen.isInSettings = true }
             if InventedMode.has("--landscape") {
+                // The system refuses to turn the screen while another one slides in.
+                try? await Task.sleep(for: .seconds(1))
                 for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
-                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+                    scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight)) { print("--landscape: \($0)") }
                 }
             }
+            if let part = InventedMode.value(of: "--scroll").flatMap({ Double($0) }) {
+                await InventedTaps.scroll(to: part)
+            }
             await InventedTaps.run()
+        }
+
+        private static func hasLists(_ library: MailLibrary) -> Bool {
+            !library.inboxes.isEmpty && library.inboxes.allSatisfy { $0.lastSync != nil }
+        }
+
+        private static func openMessage(_ id: Int, in screen: MainScreenModel) async {
+            let library = screen.services.library
+            let keys = library.inboxes.map { MessageKey(inboxID: $0.id, messageID: id) }
+            guard let key = keys.first(where: { library.message($0) != nil }) else {
+                return print("--message: there is no message \(id)")
+            }
+            screen.open(key)
+            await screen.reading?.reader.waitUntilDone()
         }
     }
 
