@@ -121,7 +121,7 @@ final class MainScreenModel {
     func followAccount() async {
         let account = services.account
         var hadMessages = false
-        for await hasMessages in Observations({ account.state.showsMessages }) {
+        for await hasMessages in observedValues({ account.state.showsMessages }) {
             if hadMessages, !hasMessages { reset() }
             hadMessages = hasMessages
         }

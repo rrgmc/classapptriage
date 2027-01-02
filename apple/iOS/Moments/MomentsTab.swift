@@ -36,7 +36,7 @@ struct MomentsTab: View {
 }
 
 /// The feed, which loads more while it is scrolled. Pulling it down looks for new moments.
-private struct MomentsList: View {
+struct MomentsList: View {
     let screen: MainScreenModel
     @Bindable var moments: MomentsModel
     private var services: TriageServices { screen.services }
@@ -92,8 +92,7 @@ private struct MomentsList: View {
             feed?.refresh()
             await feed?.waitUntilDone()
         }
-        .navigationTitle(Text(MailboxKind.moments.title))
-        .modifier(InboxTitle(screen: screen))
+        .modifier(InboxTitle(screen: screen, title: MailboxKind.moments.title))
         .task(
             id: Occasion(
                 inboxID: screen.inboxID, isOnline: services.sync.isOnline,

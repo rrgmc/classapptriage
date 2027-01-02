@@ -17,7 +17,7 @@ struct ClassAppTriageApp: App {
     }
 }
 
-/// The sign-in, or the tabs with the messages.
+/// The sign-in, or the messages.
 private struct RootView: View {
     let screen: MainScreenModel
     @Environment(AppModel.self) private var app
@@ -27,7 +27,7 @@ private struct RootView: View {
         Group {
             switch account.state {
             case .starting: Color.clear
-            case let state where state.showsMessages: MainTabs(screen: screen)
+            case let state where state.showsMessages: MainScreen(screen: screen)
             default: SignInScreen()
             }
         }

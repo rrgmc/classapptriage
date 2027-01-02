@@ -18,8 +18,7 @@ struct MessageList: View {
                 loadOlder
             }
         }
-        .navigationTitle(Text(reading.title ?? kind.title))
-        .modifier(InboxTitle(screen: screen))
+        .modifier(InboxTitle(screen: screen, title: reading.title ?? kind.title))
         .toolbar { if kind == .routine, !reading.isSelecting { RoutineMenu(screen: screen) } }
     }
 

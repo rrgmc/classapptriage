@@ -62,7 +62,8 @@
             let control = parent as? UIControl ?? control
             if parent.isAccessibilityElement, parent.accessibilityLabel == label {
                 if let control {
-                    control.performPrimaryAction()
+                    control.sendActions(for: .primaryActionTriggered)
+                    control.sendActions(for: .touchUpInside)
                     return true
                 }
                 if parent.accessibilityActivate() { return true }

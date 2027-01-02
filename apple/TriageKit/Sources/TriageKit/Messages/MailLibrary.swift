@@ -30,7 +30,7 @@ public final class MailLibrary {
             for await _ in updates { await self?.reload() }
         }
         Task { [weak self] in
-            for await _ in Observations({ rules.config }) { await self?.reload() }
+            for await _ in observedValues({ rules.config }) { await self?.reload() }
         }
     }
 

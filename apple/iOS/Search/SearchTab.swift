@@ -13,7 +13,7 @@ struct SearchTab: View {
 }
 
 /// The messages that were found, with the same commands as the other lists.
-private struct SearchList: View {
+struct SearchList: View {
     let screen: MainScreenModel
     let reading: ReadingModel
     @Bindable private var search: SearchModel
@@ -34,8 +34,7 @@ private struct SearchList: View {
         MessageRows(screen: screen, reading: reading, messages: messages) {
             if messages.isEmpty { emptyList.modifier(EmptyListRow()) }
         }
-        .navigationTitle(Text(title(messages.count)))
-        .modifier(InboxTitle(screen: screen))
+        .modifier(InboxTitle(screen: screen, title: title(messages.count)))
         .searchable(
             text: $search.query, isPresented: $search.isPresented, placement: .navigationBarDrawer(displayMode: .always),
             prompt: Text(.Search.prompt))

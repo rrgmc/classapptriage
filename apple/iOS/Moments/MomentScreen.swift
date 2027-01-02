@@ -118,7 +118,7 @@ private struct MomentVideo: View {
             Button { moments.play(file.file) } label: {
                 Image(systemName: "play.fill").font(.title).padding(10)
             }
-            .buttonStyle(.glass)
+            .modifier(ButtonOnPicture())
             .buttonBorderShape(.circle)
             .accessibilityLabel(Text(.Moments.playVideo))
         }

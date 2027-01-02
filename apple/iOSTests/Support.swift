@@ -98,7 +98,7 @@ final class TestWindow {
     init(_ app: TestApp, _ width: Width, textSize: UIContentSizeCategory = .large) throws {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         window = UIWindow(windowScene: scene)
-        controller = UIHostingController(rootView: MainTabs(screen: app.model.screen).environment(app.model))
+        controller = UIHostingController(rootView: MainScreen(screen: app.model.screen).environment(app.model))
         controller.traitOverrides.preferredContentSizeCategory = textSize
         window.rootViewController = controller
         resize(width)

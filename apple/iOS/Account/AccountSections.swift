@@ -12,10 +12,14 @@ struct AccountSections: View {
         if let account = services.account.account {
             Section {
                 // It comes with the first sync.
-                if !account.fullname.isEmpty { LabeledContent(.Account.paneName, value: account.fullname) }
-                LabeledContent(.Account.login, value: account.login)
-                LabeledContent(.Account.paneState) {
+                if !account.fullname.isEmpty {
+                    LabeledContent { Text(verbatim: account.fullname) } label: { Text(.Account.paneName) }
+                }
+                LabeledContent { Text(verbatim: account.login) } label: { Text(.Account.login) }
+                LabeledContent {
                     Text(services.account.state == .signedIn ? .Account.stateSignedIn : .Account.stateExpired)
+                } label: {
+                    Text(.Account.paneState)
                 }
             }
             Section(.Account.paneInboxes) {

@@ -9,7 +9,7 @@ extension ShareForm {
         switch self {
         case .text: "text.alignleft"
         case .picture: "photo"
-        case .pdf: "text.document"
+        case .pdf: "doc.text"
         case .attachments: "paperclip"
         }
     }
@@ -44,7 +44,7 @@ struct ShareMessageButton: View {
                     .disabled(form == .attachments && message.attachmentCount == 0)
             }
             Divider()
-            Button(.Sharing.copyText, systemImage: "document.on.document") { sharing.copyText(of: message) }
+            Button(.Sharing.copyText, systemImage: "doc.on.doc") { sharing.copyText(of: message) }
         }
     }
 }

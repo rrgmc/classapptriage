@@ -16,22 +16,51 @@ struct MailboxTab: View {
     }
 }
 
-/// Names the inbox below the title. With several inboxes, the title is a menu that chooses one for all tabs.
+/// The title of a list, with the inbox below it. With several inboxes, the title is a menu that chooses one for all
+/// lists.
 struct InboxTitle: ViewModifier {
     let screen: MainScreenModel
+    let title: LocalizedStringResource
     private var isSelecting: Bool { screen.reading?.isSelecting == true }
+    private var inboxes: [InboxContents] { screen.services.library.inboxes }
+    private var hasMenu: Bool { inboxes.count > 1 && !isSelecting }
+    private var inboxName: Text { Text(verbatim: screen.inbox?.inbox.title ?? "") }
 
     func body(content: Content) -> some View {
-        let inboxes = screen.services.library.inboxes
-        content
-            .navigationSubtitle(Text(verbatim: screen.inbox?.inbox.title ?? ""))
-            .toolbarTitleDisplayMode(.inline)
-            .toolbar {
-                if inboxes.count > 1, !isSelecting {
-                    ToolbarTitleMenu { ForEach(inboxes) { item(for: $0) } }
+        let titled = content.navigationTitle(Text(title)).toolbarTitleDisplayMode(.inline)
+        if #available(iOS 26, *) {
+            titled
+                .navigationSubtitle(inboxName)
+                .toolbar { if hasMenu { ToolbarTitleMenu { items } } }
+        } else {
+            titled.toolbar {
+                ToolbarItem(placement: .principal) {
+                    if hasMenu { Menu { items } label: { ownTitle }.tint(.primary) } else { ownTitle }
                 }
             }
+        }
     }
+
+    /// The title and the inbox, before the system had a subtitle.
+    private var ownTitle: some View {
+        HStack(spacing: 6) {
+            VStack(spacing: 0) {
+                Text(title).font(.headline)
+                inboxName.font(.caption).foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            if hasMenu {
+                Image(systemName: "chevron.down.circle.fill")
+                    .imageScale(.small)
+                    .symbolRenderingMode(.hierarchical)
+                    .accessibilityHidden(true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var items: some View { ForEach(inboxes) { item(for: $0) } }
 
     private func item(for inbox: InboxContents) -> some View {
         let unread = inbox.unreadCount(in: .important) + inbox.unreadCount(in: .routine)

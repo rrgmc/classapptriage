@@ -18,7 +18,7 @@ struct PicturePlaceholder: View {
                 .controlSize(.small)
                 .frame(maxWidth: .infinity, minHeight: 80)
         case .failed:
-            Label(.Reader.pictureFailed, systemImage: "photo.badge.exclamationmark")
+            Label(.Reader.pictureFailed, systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.secondary)
         }
     }

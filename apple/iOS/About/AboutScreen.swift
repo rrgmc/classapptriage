@@ -15,8 +15,8 @@ struct AboutScreen: View {
         Form {
             header
             Section {
-                LabeledContent(.About.author, value: "Rangel Reale")
-                LabeledContent(.About.license) { Text(.About.licenseOfTheApp) }
+                LabeledContent { Text(verbatim: "Rangel Reale") } label: { Text(.About.author) }
+                LabeledContent { Text(.About.licenseOfTheApp) } label: { Text(.About.license) }
             }
             Section {
                 WebLink(.About.privacyPolicy, destination: PrivacyPolicy.url)

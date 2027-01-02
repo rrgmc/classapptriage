@@ -1,27 +1,32 @@
 import SwiftUI
 import TriageKit
 
-/// The tabs, with one line for each, and the sheets over them.
+/// The tabs, with one line for each.
 struct MainTabs: View {
     @Bindable var screen: MainScreenModel
-    private var library: MailLibrary { screen.services.library }
+
+    private var unread: Int { screen.inbox?.unreadCount(in: .important) ?? 0 }
 
     var body: some View {
-        TabView(selection: $screen.tab) {
-            Tab(value: .important) { MailboxTab(screen: screen, kind: .important) } label: { label(.important) }
-                .badge(screen.inbox?.unreadCount(in: .important) ?? 0)
-            Tab(value: .routine) { MailboxTab(screen: screen, kind: .routine) } label: { label(.routine) }
-            Tab(value: .moments) { MomentsTab(screen: screen) } label: { label(.moments) }
-            // The system gives this one its name, picture and place.
-            Tab(value: .search, role: .search) { SearchTab(screen: screen) }
+        if #available(iOS 18, *) {
+            TabView(selection: $screen.tab) {
+                Tab(value: .important) { MailboxTab(screen: screen, kind: .important) } label: { label(.important) }
+                    .badge(unread)
+                Tab(value: .routine) { MailboxTab(screen: screen, kind: .routine) } label: { label(.routine) }
+                Tab(value: .moments) { MomentsTab(screen: screen) } label: { label(.moments) }
+                // The system gives this one its name, picture and place.
+                Tab(value: .search, role: .search) { SearchTab(screen: screen) }
+            }
+        } else {
+            TabView(selection: $screen.tab) {
+                MailboxTab(screen: screen, kind: .important).tabItem { label(.important) }.badge(unread)
+                    .tag(AppTab.important)
+                MailboxTab(screen: screen, kind: .routine).tabItem { label(.routine) }.tag(AppTab.routine)
+                MomentsTab(screen: screen).tabItem { label(.moments) }.tag(AppTab.moments)
+                SearchTab(screen: screen).tabItem { Label(.Search.prompt, systemImage: "magnifyingglass") }
+                    .tag(AppTab.search)
+            }
         }
-        .sheet(isPresented: $screen.isSigningIn) { RenewSessionSheet() }
-        .sheet(isPresented: $screen.isInSettings) { SettingsSheet(screen: screen) }
-        .modifier(NewRuleSheet(screen: screen))
-        .modifier(SharingSheets(sharing: screen.sharing))
-        .modifier(MessageGoneAlert(screen: screen))
-        .onChange(of: library.inboxes, initial: true) { screen.followLibrary() }
-        .onChange(of: library.isLoaded) { screen.followLibrary() }
     }
 
     private func label(_ kind: MailboxKind) -> some View {
