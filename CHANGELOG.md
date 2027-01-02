@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-02
+
+### Added
+
+- iPhone and iPad: each release now has the app in development as an `.ipa` file, for iOS and iPadOS 17 or later. It has no signature, so you have to sign it with your own Apple Account before you can install it. The [README](https://github.com/rrgmc/classapptriage/blob/master/apple/README.md#install-it-from-a-release) says how.
+
+### Changed
+
+- The Android and Mac apps work as in 1.0.0.
+
 ## [1.0.0] - 2027-01-01
 
 ### Changed
