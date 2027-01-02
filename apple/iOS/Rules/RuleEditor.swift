@@ -104,6 +104,7 @@ private struct RuleField: View {
             Text(title)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
             TextField(text: $text, axis: .vertical) { Text(title) }
                 .labelsHidden()
