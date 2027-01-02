@@ -65,9 +65,12 @@ struct SearchTests {
         await app.start()
         let window = try TestWindow(app, .narrow)
         await search("reuniao")
-        try await until { window.rowCount == 1 }
-        try window.tapRow(0)
-        try await until { screen.readings[.search]?.key == key(1001) && window.message != nil }
+        // Before the message is there, the only row says that nothing was found.
+        try await until {
+            if screen.readings[.search]?.key == nil, window.rowCount == 1 { try? window.tapRow(0) }
+            return screen.readings[.search]?.key == key(1001)
+        }
+        try await until { window.message != nil }
         #expect(screen.readings[.important]?.key == nil)
         // The search field does not come back empty.
         try window.goBack()

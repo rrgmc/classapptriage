@@ -132,7 +132,8 @@ struct NotificationTests {
         let center = demo.model.notifications.center as! InventedNotificationCenter
         center.currentPermission = .allowed
         demo.server.behavior = .quick
-        demo.start(newsDelay: .seconds(1))
+        // After the first sync, also on an old iPad.
+        demo.start(newsDelay: .seconds(3))
         try await until { center.posted.count == 1 }
         try await until { center.badge > 0 }
         await demo.stop()

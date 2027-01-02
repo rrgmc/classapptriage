@@ -51,7 +51,9 @@ struct PollsTests {
         app.model.services.sync.sync()
         await app.sync()
         screen.reading?.key = nil
-        try await until { window.message == nil }
+        try await until { window.message == nil && window.list != nil }
+        // iOS 17 opens nothing while the message still moves out.
+        try await Task.sleep(for: .seconds(1))
         screen.open(key(1003))
         try await until { window.message != nil }
         await polls.waitUntilDone()
