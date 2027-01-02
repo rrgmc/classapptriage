@@ -8,10 +8,12 @@ struct MessageToolbar: ToolbarContent {
     let message: ListedMessage
 
     var body: some ToolbarContent {
-        // An invented message has no page on the web, and the menu has nothing else yet.
-        if !screen.isDemo {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu(.Reader.more, systemImage: "ellipsis") { OpenInWebButton(key: message.key) }
+        ToolbarItem(placement: .topBarTrailing) { ShareMessageButton(screen: screen, message: message) }
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu(.Reader.more, systemImage: "ellipsis") {
+                PrintButton(screen: screen, message: message)
+                // An invented message has no page on the web.
+                if !screen.isDemo { OpenInWebButton(key: message.key) }
             }
         }
     }

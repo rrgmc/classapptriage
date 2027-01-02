@@ -30,6 +30,7 @@ final class MainScreenModel {
     let isDemo: Bool
     /// What the tabs with messages have open, with one for each.
     let readings: [AppTab: ReadingModel]
+    let sharing: SharingModel
 
     /// The tab and the inbox are remembered for the next start.
     var tab = AppTab.important {
@@ -55,6 +56,7 @@ final class MainScreenModel {
         self.services = services
         self.isDemo = isDemo
         readings = [.important: ReadingModel(services: services), .routine: ReadingModel(services: services)]
+        sharing = SharingModel(services: services)
         services.sync.afterSync { [weak self] report in
             if report.problem == nil { self?.retryMessage() }
         }

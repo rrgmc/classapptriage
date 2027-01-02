@@ -17,6 +17,7 @@ struct MainTabs: View {
         }
         .sheet(isPresented: $screen.isSigningIn) { RenewSessionSheet() }
         .sheet(isPresented: $screen.isInSettings) { SettingsSheet(screen: screen) }
+        .modifier(SharingSheets(sharing: screen.sharing))
         .onChange(of: library.inboxes, initial: true) { screen.followLibrary() }
         .onChange(of: library.isLoaded) { screen.followLibrary() }
         .onDisappear {
